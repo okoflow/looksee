@@ -1,19 +1,5 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "extends": [
-    "ultracite/biome/core",
-    "ultracite/biome/next",
-    "ultracite/biome/react"
-  ],
-  "vcs": {
-    "root": "../.."
-  },
-  "files": {
-    "includes": ["!**/*.svg"]
-  },
-  "formatter": {
-    "lineWidth": 120
-  },
   "assist": {
     "actions": {
       "source": {
@@ -35,6 +21,17 @@
         "useSortedKeys": "off"
       }
     }
+  },
+  "extends": [
+    "ultracite/biome/core",
+    "ultracite/biome/next",
+    "ultracite/biome/react"
+  ],
+  "files": {
+    "includes": ["!**/*.svg"]
+  },
+  "formatter": {
+    "lineWidth": 120
   },
   "linter": {
     "rules": {
@@ -77,5 +74,8 @@
         }
       }
     }
-  ]
+  ],
+  "vcs": {
+    "root": "../.."
+  }
 }

@@ -1,3 +1,5 @@
+#:schema https://www.schemastore.org/pyproject.json
+
 [project]
 name = "looksee"
 version = "0.3.0"
@@ -11,32 +13,6 @@ dev = [
     "pytest-asyncio>=1.3",
     "ruff>=0.16.2,<0.18",
 ]
-
-[tool.uv]
-package = false
-override-dependencies = ["opencv-python; sys_platform == 'never'"]
-conflicts = [
-    [
-        { package = "looksee-inference", extra = "cpu" },
-        { package = "looksee-inference", extra = "gpu" },
-    ],
-]
-
-[tool.uv.workspace]
-members = ["apps/api", "apps/inference", "packages/shared", "ee/api"]
-
-[tool.pytest.ini_options]
-testpaths = ["packages/shared/tests", "apps/api/tests", "apps/inference/tests", "ee/api/tests"]
-addopts = "--import-mode=importlib"
-asyncio_mode = "auto"
-asyncio_default_fixture_loop_scope = "function"
-filterwarnings = ["error"]
-
-[tool.pyright]
-include = ["apps/api/src", "apps/inference/src", "packages/shared/src", "ee/api/src"]
-pythonVersion = "3.12"
-venvPath = "."
-venv = ".venv"
 
 [tool.ruff]
 line-length = 100
@@ -83,3 +59,29 @@ runtime-evaluated-base-classes = [
     "api.domain.workflow.filters.FilterNodeData",
     "api.domain.workflow.actions.ActionNodeData",
 ]
+
+[tool.pyright]
+include = ["apps/api/src", "apps/inference/src", "packages/shared/src", "ee/api/src"]
+pythonVersion = "3.12"
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+testpaths = ["packages/shared/tests", "apps/api/tests", "apps/inference/tests", "ee/api/tests"]
+addopts = "--import-mode=importlib"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = ["error"]
+
+[tool.uv]
+package = false
+override-dependencies = ["opencv-python; sys_platform == 'never'"]
+conflicts = [
+    [
+        { package = "looksee-inference", extra = "cpu" },
+        { package = "looksee-inference", extra = "gpu" },
+    ],
+]
+
+[tool.uv.workspace]
+members = ["apps/api", "apps/inference", "packages/shared", "ee/api"]
