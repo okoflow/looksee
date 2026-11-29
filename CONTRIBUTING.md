@@ -51,7 +51,7 @@ pnpm -C apps/studio dev
 
 Studio serves `http://localhost:3000`, the API `http://localhost:8000` with OpenAPI at `/docs`. `docker compose up -d --build` runs the whole stack from images instead.
 
-Model bundles are not committed. Place a directory under `models/` with a `manifest.json` and a `model.onnx`; the API discovers it on the next request.
+Model bundles are not committed. `docker compose up` installs the default bundle into an empty `models/`; for native services, run `uv run --package looksee-api python -m api.entrypoints.models_init` with `DEFAULT_MODEL_URL` and `DEFAULT_MODEL_SHA256` from `compose.yaml`, or place a directory under `models/` with a `manifest.json` and a `model.onnx`. The API discovers it on the next request.
 
 ## Checks
 
