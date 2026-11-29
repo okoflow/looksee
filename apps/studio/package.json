@@ -15,6 +15,7 @@
     "lint:fix": "ultracite fix",
     "lint:fsd": "steiger ./src",
     "lint:sg": "ast-grep test --skip-snapshot-tests && ast-grep scan --globs '!src/shared/ui/**' src",
+    "lint:unused": "knip",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit"
   },
