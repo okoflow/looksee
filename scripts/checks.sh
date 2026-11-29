@@ -68,6 +68,7 @@ python_checks() {
   step "Python formatting" uv run ruff format --check .
   step "Python types" uv run pyright
   step "Python tests" uv run pytest -q
+  step "Agent instructions" uv run python scripts/lint_harness.py
 
   if [[ $fast == false ]]; then
     step "Apply migrations" alembic upgrade head
