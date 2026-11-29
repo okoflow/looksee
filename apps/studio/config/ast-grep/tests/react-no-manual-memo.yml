@@ -1,0 +1,31 @@
+id: react-no-manual-memo
+
+valid:
+  - const total = items.length;
+  - |
+    const Field = ({ children }: FieldProps) => {
+      const register = useCallback((id: string) => {
+        return () => {};
+      }, []);
+
+      return <FieldContext value={{ register }}>{children}</FieldContext>;
+    };
+
+invalid:
+  - const total = useMemo(() => { return items.length; }, [items]);
+  - |
+    const List = ({ onPick }: ListProps) => {
+      const handlePick = useCallback(() => { onPick(); }, [onPick]);
+
+      return <Button onClick={handlePick} />;
+    };
+  - "const Row = memo(({ item }: RowProps) => { return <li>{item}</li>; });"
+  - const value = React.useMemo(() => { return compute(); }, []);
+  - |
+    const Field = ({ children }: FieldProps) => {
+      const handleRegister = useCallback((id: string) => {
+        return () => {};
+      }, []);
+
+      return <Button onClick={handleRegister}>{children}</Button>;
+    };

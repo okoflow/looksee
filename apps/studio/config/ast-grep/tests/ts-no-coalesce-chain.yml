@@ -1,0 +1,15 @@
+id: ts-no-coalesce-chain
+
+valid:
+  - const value = fn(first ?? second) ?? third;
+  - "const value = { a: first ?? second } ?? third;"
+  - const limit = options.limit ?? DEFAULT_LIMIT;
+  - const title = payload.title ?? null;
+  - const label = copy?.label ?? t(fallbackKey(field.kind ?? "text"));
+  - const name = [profile.firstName, profile.lastName].filter(Boolean).join(" ");
+
+invalid:
+  - const name = profile.name ?? profile.email ?? "guest";
+  - const locale = payload.locale ?? user.locale ?? DEFAULT_LOCALE;
+  - const value = (first ?? second) ?? third;
+  - const value = first ?? ((second ?? third));

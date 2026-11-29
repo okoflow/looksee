@@ -1,0 +1,16 @@
+id: styles-cn-object
+
+valid:
+  - '<div className={cn("grid", { "p-4": isActive })} />'
+  - <div className={other(isActive && "p-4")} />
+  - <div className={cn(isActive && className)} />
+  - <div className={cn(isActive && "__proto__")} />
+  - <div className={cn(isActive && "p-\x34")} />
+  - <div className={cn(isActive /* preserved */ && "p-4")} />
+  - '<Link className={cn("px-3", { "font-medium": link.active })} href={link.url} />'
+
+invalid:
+  - <div className={cn(isActive && "p-4")} />
+  - <div className={cn("grid", (isActive && "p-4"), className)} />
+  - export const classes = cn(isActive && "p-4");
+  - <Link className={cn("px-3", link.active && "font-medium")} href={link.url} />
