@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { assertNever } from "@/shared/lib/assert-never";
 import { alertQueryKeys } from "@/entities/alert";
@@ -40,9 +40,9 @@ export function useCameraChannel(cameraId: string | null): CameraChannel {
 
   const nextIdRef = useRef(0);
 
-  const clear = useCallback(() => {
+  const clear = () => {
     setItems([]);
-  }, []);
+  };
 
   useEffect(() => {
     let detectionTimer: ReturnType<typeof setTimeout> | null = null;

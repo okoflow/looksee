@@ -47,7 +47,7 @@ export function AssetPickerField({ id, onValueChange, value }: AssetPickerFieldP
         type="button"
         variant="outline"
       >
-        <span className={cn("truncate", value.length === 0 && "text-muted-foreground")}>
+        <span className={cn("truncate", { "text-muted-foreground": value.length === 0 })}>
           {value.length > 0 ? value : "Choose a video…"}
         </span>
 

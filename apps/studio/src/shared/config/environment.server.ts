@@ -25,10 +25,10 @@ const serverEnvironmentSchema = z.object({
 export function readServerApiUrl(): string {
   const variables = serverEnvironmentSchema.parse(process.env);
 
-  return (variables.SERVER_API_URL ?? variables.RUNTIME_API_URL ?? runtimeEnvironmentDefaults.apiUrl).replace(
-    TRAILING_SLASHES,
-    ""
-  );
+  const publicApiUrl = variables.RUNTIME_API_URL ?? runtimeEnvironmentDefaults.apiUrl;
+  const apiUrl = variables.SERVER_API_URL ?? publicApiUrl;
+
+  return apiUrl.replace(TRAILING_SLASHES, "");
 }
 
 export function readRuntimeEnvironment(): PublicRuntimeEnvironment {

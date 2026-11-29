@@ -45,19 +45,19 @@ function CredentialRows() {
 }
 
 export function CredentialsPage() {
-  const [createOpen, setCreateOpen] = useState(false);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
 
   return (
     <div className="flex flex-col">
-      <header className="flex h-12 shrink-0 items-center gap-2 border-b px-3">
-        <SidebarTrigger className="-ml-1" />
+      <header className="flex h-12 shrink-0 items-center gap-2 border-b pr-3 pl-2">
+        <SidebarTrigger />
 
         <h1 className="text-sm font-medium">Credentials</h1>
 
         <div className="ml-auto">
           <Button
             onClick={() => {
-              setCreateOpen(true);
+              setIsCreateOpen(true);
             }}
           >
             <PlusIcon data-icon="inline-start" />
@@ -88,7 +88,7 @@ export function CredentialsPage() {
         </div>
       </div>
 
-      <CreateCredentialDialog onOpenChange={setCreateOpen} open={createOpen} />
+      <CreateCredentialDialog onOpenChange={setIsCreateOpen} open={isCreateOpen} />
     </div>
   );
 }

@@ -65,10 +65,9 @@ export function CommentNode({ data, id, selected }: NodeProps<CommentFlowNode>) 
 
   return (
     <div
-      className={cn(
-        "group/comment relative w-56 rounded-lg border border-amber-200 bg-amber-50 transition-shadow",
-        selected && "ring-2 ring-amber-300/60"
-      )}
+      className={cn("group/comment relative w-56 rounded-lg border border-amber-200 bg-amber-50 transition-shadow", {
+        "ring-2 ring-amber-300/60": selected,
+      })}
       onDoubleClick={handleDoubleClick}
     >
       {isEditing ? (
@@ -93,7 +92,7 @@ export function CommentNode({ data, id, selected }: NodeProps<CommentFlowNode>) 
         aria-label="Delete comment"
         className={cn(
           "nodrag absolute top-1 right-1 text-amber-900/45 opacity-0 transition-opacity group-hover/comment:opacity-100 hover:bg-amber-900/10 hover:text-amber-900",
-          selected && "opacity-100"
+          { "opacity-100": selected }
         )}
         onClick={handleDelete}
         size="icon-xs"
