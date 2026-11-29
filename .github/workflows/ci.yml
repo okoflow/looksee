@@ -38,23 +38,8 @@ jobs:
       - name: Install dependencies
         run: uv sync --all-packages --extra cpu --locked
 
-      - name: Lint
-        run: uv run ruff check .
-
-      - name: Formatting
-        run: uv run ruff format --check .
-
-      - name: Types
-        run: uv run pyright
-
-      - name: Tests
-        run: uv run pytest -q
-
-      - name: Apply migrations
-        run: uv run --package looksee-api alembic -c apps/api/alembic.ini upgrade head
-
-      - name: Migrations match the ORM
-        run: uv run --package looksee-api alembic -c apps/api/alembic.ini check
+      - name: Checks
+        run: scripts/checks.sh python
 
     timeout-minutes: 20
 
@@ -87,10 +72,6 @@ jobs:
     name: Studio
     runs-on: ubuntu-latest
 
-    defaults:
-      run:
-        working-directory: apps/studio
-
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -107,21 +88,10 @@ jobs:
           cache-dependency-path: apps/studio/pnpm-lock.yaml
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm -C apps/studio install --frozen-lockfile
 
-      - name: Lint
-        run: pnpm lint
-
-      - name: Architecture lint
-        run: pnpm lint:fsd
-
-      - name: Typecheck
-        run: pnpm typecheck
-
-      - name: Build
-        run: pnpm build
-        env:
-          NEXT_TELEMETRY_DISABLED: "1"
+      - name: Checks
+        run: scripts/checks.sh studio
 
     timeout-minutes: 20
 
@@ -134,12 +104,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Compose file resolves
-        run: docker compose --env-file .env.example config --quiet
-        env:
-          POSTGRES_PASSWORD: ci-config-check
-          MTX_MEDIA_PASSWORD: ci-config-check
-          STORAGE_PASSWORD: ci-config-check
+      - name: Checks
+        run: scripts/checks.sh compose
 
     timeout-minutes: 5
 
