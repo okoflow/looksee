@@ -17,13 +17,12 @@ export {
   validateConnection,
 } from "./model/connection-rules";
 export {
-  type CameraShape,
   type CameraSourceNodeData,
   getCameraShapes,
   getRuntimeModelIds,
   getUpstreamCameraSource,
 } from "./model/graph-selectors";
-export { type GraphIssue, validateGraph } from "./model/graph-validation";
+export { validateGraph } from "./model/graph-validation";
 export {
   ALERT_COOLDOWN_LIMITS,
   AREA_FRACTION_LIMITS,
@@ -38,13 +37,11 @@ export {
 } from "./model/limits";
 export {
   NODE_POLICIES,
-  type NodePolicy,
   type OutputPort,
   type OutputPortId,
 } from "./model/node-policies";
-export { NODE_ROLES, type NodeRole } from "./model/node-roles";
+export { NODE_ROLES } from "./model/node-roles";
 export {
-  type CanvasComment,
   cameraStatusSchema,
   type IfElseCondition,
   type NodeData,

@@ -3,7 +3,7 @@ import type { ApiMutationOptions } from "@/shared/api";
 import type { LoginInput, SessionUser, SetupInput } from "../model/schema";
 import { getSessionUser, login, logout, setupOwner } from "./session";
 
-export const sessionQueryKeys = {
+const sessionQueryKeys = {
   root: ["session"] as const,
 };
 

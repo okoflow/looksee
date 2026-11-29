@@ -3,7 +3,7 @@ import { isoTimestampSchema, uuidSchema } from "@/shared/api";
 
 export const alertSeveritySchema = z.enum(["info", "warning", "critical"]);
 
-export const alertSchema = z.object({
+const alertSchema = z.object({
   id: uuidSchema,
   kind: z.string(),
   severity: alertSeveritySchema,
@@ -14,7 +14,7 @@ export const alertSchema = z.object({
 
 export const alertsSchema = z.array(alertSchema);
 
-export const alertScopeParamsSchema = z.object({
+const alertScopeParamsSchema = z.object({
   workflow_id: uuidSchema.optional(),
 });
 
@@ -23,5 +23,4 @@ export const alertListParamsSchema = alertScopeParamsSchema.extend({
 });
 
 export type AlertSeverity = z.infer<typeof alertSeveritySchema>;
-export type AlertScopeParams = z.infer<typeof alertScopeParamsSchema>;
 export type AlertListParams = z.infer<typeof alertListParamsSchema>;

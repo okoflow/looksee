@@ -22,7 +22,7 @@ export interface LiveFeedItem {
   variant: "event" | "alert";
 }
 
-export interface LiveFeed {
+interface LiveFeed {
   clear(): void;
   items: LiveFeedItem[];
 }
