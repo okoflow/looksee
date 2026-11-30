@@ -7,7 +7,9 @@ import logging
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING, Annotated, Protocol, TypedDict
+
+from pydantic import ConfigDict, Field, with_config
 
 from api.application.errors import PermissionDeniedError
 
@@ -22,6 +24,14 @@ type Purge = Callable[[datetime], Awaitable[int]]
 
 DEFAULT_RETENTION_DAYS = 30
 MAX_RETENTION_DAYS = 3650
+RetentionDays = Annotated[int, Field(ge=0, le=MAX_RETENTION_DAYS)]
+
+
+@with_config(ConfigDict(extra="forbid"))
+class RetentionChanges(TypedDict, total=False):
+    snapshots_days: RetentionDays
+    alerts_days: RetentionDays
+    deliveries_days: RetentionDays
 
 
 class RetainedKind(StrEnum):
@@ -51,7 +61,7 @@ class RetentionPolicy:
 class RetentionSettings(Protocol):
     async def get(self) -> RetentionPolicy: ...
 
-    async def save(self, policy: RetentionPolicy) -> RetentionPolicy: ...
+    async def save(self, changes: RetentionChanges) -> RetentionPolicy: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,12 +73,15 @@ class RetentionRule:
 async def update_retention_policy(
     settings: RetentionSettings,
     actor: Account,
-    policy: RetentionPolicy,
+    changes: RetentionChanges,
 ) -> RetentionPolicy:
     if actor.role != "owner":
         raise PermissionDeniedError("only the owner can change retention")
 
-    return await settings.save(policy)
+    if not changes:
+        return await settings.get()
+
+    return await settings.save(changes)
 
 
 async def purge_expired(

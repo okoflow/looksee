@@ -34,9 +34,9 @@ class MemoryRetentionSettings:
         self.reads += 1
         return self.policy
 
-    async def save(self, policy):
-        self.policy = policy
-        return policy
+    async def save(self, changes):
+        self.policy = replace(self.policy, **changes)
+        return self.policy
 
 
 def account(role):
@@ -100,7 +100,9 @@ async def test_owner_saves_a_new_policy():
     settings = MemoryRetentionSettings()
     policy = RetentionPolicy(snapshots_days=7, alerts_days=0, deliveries_days=14)
 
-    saved = await update_retention_policy(settings, account("owner"), policy)
+    saved = await update_retention_policy(
+        settings, account("owner"), {"snapshots_days": 7, "alerts_days": 0, "deliveries_days": 14}
+    )
 
     assert saved == policy
     assert settings.policy == policy
@@ -110,7 +112,7 @@ async def test_member_cannot_change_the_policy():
     settings = MemoryRetentionSettings()
 
     with pytest.raises(PermissionDeniedError):
-        await update_retention_policy(settings, account("member"), RetentionPolicy(alerts_days=1))
+        await update_retention_policy(settings, account("member"), {"alerts_days": 1})
 
     assert settings.policy == RetentionPolicy()
 

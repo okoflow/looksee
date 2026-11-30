@@ -1,12 +1,8 @@
 """Retention policy transport contract; 0 days keeps records forever."""
 
-from typing import Annotated
+from pydantic import BaseModel, ConfigDict
 
-from pydantic import BaseModel, ConfigDict, Field
-
-from api.application.retention import MAX_RETENTION_DAYS
-
-RetentionDays = Annotated[int, Field(ge=0, le=MAX_RETENTION_DAYS)]
+from api.application.retention import RetentionDays
 
 
 class RetentionSettingsBody(BaseModel):

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import asdict
 from typing import TYPE_CHECKING, Any, cast
 
 from sqlalchemy import delete, func
@@ -15,6 +16,8 @@ if TYPE_CHECKING:
 
     from sqlalchemy import CursorResult
     from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+    from api.application.retention import RetentionChanges
 
 _FINISHED_DELIVERY_STATUSES = ("sent", "failed")
 _SINGLETON_ID = 1
@@ -64,28 +67,31 @@ class SqlAlchemyRetentionSettings:
         if row is None:
             return RetentionPolicy()
 
-        return RetentionPolicy(
-            snapshots_days=row.snapshots_days,
-            alerts_days=row.alerts_days,
-            deliveries_days=row.deliveries_days,
-        )
+        return _policy(row)
 
-    async def save(self, policy: RetentionPolicy) -> RetentionPolicy:
-        values = {
-            "snapshots_days": policy.snapshots_days,
-            "alerts_days": policy.alerts_days,
-            "deliveries_days": policy.deliveries_days,
-        }
+    async def save(self, changes: RetentionChanges) -> RetentionPolicy:
+        # A first insert needs all three periods. On conflict only the edited fields belong to us.
+        initial = RetentionPolicy(**changes)
         statement = (
             insert(RetentionSettingsRow)
-            .values(id=_SINGLETON_ID, **values)
+            .values(id=_SINGLETON_ID, **asdict(initial))
             .on_conflict_do_update(
                 index_elements=[RetentionSettingsRow.id],
-                set_={**values, "updated_at": func.now()},
+                set_={**changes, "updated_at": func.now()},
             )
+            .returning(RetentionSettingsRow)
         )
         async with self._session_factory() as session:
-            await session.execute(statement)
+            row = (await session.scalars(statement)).one()
+            policy = _policy(row)
             await session.commit()
 
         return policy
+
+
+def _policy(row: RetentionSettingsRow) -> RetentionPolicy:
+    return RetentionPolicy(
+        snapshots_days=row.snapshots_days,
+        alerts_days=row.alerts_days,
+        deliveries_days=row.deliveries_days,
+    )

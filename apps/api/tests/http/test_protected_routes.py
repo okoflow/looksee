@@ -25,6 +25,7 @@ PROTECTED = [
     ("GET", "/assets"),
     ("GET", "/settings/retention"),
     ("PUT", "/settings/retention"),
+    ("PATCH", "/settings/retention"),
     ("GET", "/auth/me"),
 ]
 
