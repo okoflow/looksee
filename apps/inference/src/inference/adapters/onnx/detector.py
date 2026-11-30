@@ -6,6 +6,8 @@ import asyncio
 import logging
 import math
 import os
+from collections import defaultdict
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -142,30 +144,59 @@ def _open(
     return session, adapter
 
 
+@dataclass(frozen=True, slots=True)
+class _CachedDetector:
+    revision: tuple[int, int, int]
+    detector: Detector
+
+
+def _bundle_revision(directory: Path) -> tuple[int, int, int]:
+    # The library publishes immutable bundles by renaming the complete directory.
+    stat = directory.stat()
+    return stat.st_dev, stat.st_ino, stat.st_ctime_ns
+
+
 class DetectorRegistry:
-    """Load each immutable model id once and share its session across workers."""
+    """Share each installed bundle's session across workers that start with it."""
 
     def __init__(self, models_dir: Path) -> None:
         self._models_dir = models_dir
-        self._detectors: dict[str, Detector] = {}
-        self._load_locks: dict[str, asyncio.Lock] = {}
+        self._detectors: dict[str, _CachedDetector] = {}
+        self._load_locks: dict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
 
     async def get(self, model_id: str) -> Detector:
-        detector = self._detectors.get(model_id)
-        if detector is not None:
-            return detector
-
-        lock = self._load_locks.setdefault(model_id, asyncio.Lock())
-        async with lock:
-            detector = self._detectors.get(model_id)
-            if detector is None:
-                detector = await asyncio.to_thread(self._load, model_id)
-                self._detectors[model_id] = detector
-
-            return detector
-
-    def _load(self, model_id: str) -> Detector:
         model_path = bundle_model_path(self._models_dir, model_id)
+        async with self._load_locks[model_id]:
+            try:
+                current = await asyncio.to_thread(
+                    self._current, model_path, self._detectors.get(model_id)
+                )
+            except Exception:
+                self._detectors.pop(model_id, None)
+                raise
+
+            self._detectors[model_id] = current
+            return current.detector
+
+    def _current(self, model_path: Path, cached: _CachedDetector | None) -> _CachedDetector:
+        while True:
+            revision = _bundle_revision(model_path.parent)
+            if cached is not None and cached.revision == revision:
+                return cached
+
+            # A replacement can land between reading the manifest and opening the weights.
+            try:
+                detector = self._load(model_path)
+            except Exception:
+                if _bundle_revision(model_path.parent) != revision:
+                    continue
+                raise
+
+            if _bundle_revision(model_path.parent) == revision:
+                return _CachedDetector(revision, detector)
+
+    @staticmethod
+    def _load(model_path: Path) -> Detector:
         if not model_path.is_file():
             raise FileNotFoundError(f"model file not found: {model_path}")
 

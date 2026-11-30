@@ -1,9 +1,13 @@
+import asyncio
+import json
+from pathlib import Path
+
 import numpy as np
 import pytest
 
 from inference.adapters.onnx import detector as detector_module
 from inference.adapters.onnx.base import OnnxSignature, OnnxTensorSpec, UnsupportedModelError
-from inference.adapters.onnx.detector import Detector
+from inference.adapters.onnx.detector import Detector, DetectorRegistry
 
 ACCELERATED = ["CoreMLExecutionProvider", "CPUExecutionProvider"]
 CPU = ["CPUExecutionProvider"]
@@ -97,3 +101,63 @@ def test_does_not_retry_on_cpu_when_no_adapter_understands_the_model(
         Detector(tmp_path / "model.onnx", {0: "person"})
 
     assert opened == [ACCELERATED]
+
+
+def write_bundle(directory, label):
+    directory.mkdir()
+    (directory / "model.onnx").write_bytes(label.encode())
+    (directory / "manifest.json").write_text(json.dumps({"labels": [label]}))
+
+
+async def test_new_workers_share_the_reinstalled_bundle_and_running_workers_keep_their_session(
+    open_sessions, tmp_path
+):
+    opened = open_sessions(CPU)
+    bundle = tmp_path / "custom"
+    write_bundle(bundle, "car")
+    registry = DetectorRegistry(tmp_path)
+    running = await registry.get("custom")
+
+    bundle.rename(tmp_path / "previous")
+    write_bundle(bundle, "bus")
+    first, second = await asyncio.gather(registry.get("custom"), registry.get("custom"))
+
+    assert first is second
+    assert first.label_for(0) == "bus"
+    assert running.label_for(0) == "car"
+    assert opened == [CPU, CPU]
+
+    bundle.rename(tmp_path / "removed")
+    with pytest.raises(FileNotFoundError):
+        await registry.get("custom")
+
+
+@pytest.mark.parametrize("first_open_fails", [False, True], ids=["opened", "interrupted"])
+async def test_a_replacement_during_load_cannot_mix_old_labels_with_new_weights(
+    monkeypatch, open_sessions, tmp_path, first_open_fails
+):
+    opened = open_sessions(CPU)
+    initial_session = detector_module.ort.InferenceSession
+    bundle = tmp_path / "custom"
+    replacement = tmp_path / "replacement"
+    write_bundle(bundle, "car")
+    write_bundle(replacement, "bus")
+    weights = []
+
+    def open_while_replacing(model_path, **options):
+        if not weights:
+            bundle.rename(tmp_path / "previous")
+            replacement.rename(bundle)
+        weights.append(Path(model_path).read_bytes())
+        if first_open_fails and len(weights) == 1:
+            raise BrokenRunError("weights were replaced while opening")
+        return initial_session(model_path, **options)
+
+    monkeypatch.setattr(detector_module.ort, "InferenceSession", open_while_replacing)
+    registry = DetectorRegistry(tmp_path)
+    detector = await registry.get("custom")
+
+    assert detector.label_for(0) == "bus"
+    assert weights == [b"bus", b"bus"]
+    assert await registry.get("custom") is detector
+    assert len(opened) == (1 if first_open_fails else 2)
