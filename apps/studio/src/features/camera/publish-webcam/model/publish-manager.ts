@@ -102,6 +102,12 @@ export function stopWebcamPublish(cameraId: string) {
   releaseSessionStream(session);
 }
 
+export function stopAllWebcamSessions() {
+  for (const cameraId of sessions.keys()) {
+    stopWebcamPublish(cameraId);
+  }
+}
+
 async function attemptPublish(cameraId: string, session: PublishSession): Promise<void> {
   session.generation += 1;
 
