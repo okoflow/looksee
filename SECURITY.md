@@ -15,7 +15,7 @@ Report a vulnerability through [GitHub private vulnerability reporting](https://
 
 Include what helps reproduce and assess the issue:
 
-- The affected component (`api`, `inference`, `studio`, `shared`, `ee`, compose, or Docker images) and the commit or release version.
+- The affected component (`api`, `inference`, `studio`, `shared`, `ee`, Docker Compose, or Docker images) and the commit or release version.
 - Steps to reproduce, a proof of concept, or the request that triggers it.
 - The impact you expect, and the deployment shape it applies to (Docker Compose, native, behind a reverse proxy).
 
