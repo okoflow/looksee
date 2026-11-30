@@ -124,6 +124,23 @@ services:
       - "${MTX_WEBRTC_ICE_PORT:-8189}:8189/udp"
       - "127.0.0.1:9997:9997"
 
+  models-init:
+    restart: "no"
+    command: ["python", "-m", "api.entrypoints.models_init"]
+    environment:
+      MODELS_DIR: /models
+      # Set DEFAULT_MODEL_URL to an empty value to start without the default model.
+      DEFAULT_MODEL_URL: ${DEFAULT_MODEL_URL-https://github.com/okoflow/looksee/releases/download/model-dfine-s-coco-v1/dfine-s-coco.tar.gz}
+      DEFAULT_MODEL_SHA256: ${DEFAULT_MODEL_SHA256-dd55398761eb38a7d7a476d386cc7c97494bd85ca53ac51962a73bd4e5ffd07c}
+    image: ${REGISTRY:-looksee}/api:${TAG:-latest}
+    logging: *default-logging
+    user: "0:0"
+    volumes:
+      - ./models:/models
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+
   media-cache-init:
     restart: "no"
     entrypoint: ["sh", "-c", "rm -rf /cache/cdrom /cache/floppy /cache/usb && chown -R api:api /cache"]
@@ -192,6 +209,8 @@ services:
         condition: service_completed_successfully
       media-cache-init:
         condition: service_completed_successfully
+      models-init:
+        condition: service_completed_successfully
       storage-init:
         condition: service_completed_successfully
     healthcheck:
@@ -230,6 +249,8 @@ services:
         condition: service_healthy
       mediamtx:
         condition: service_started
+      models-init:
+        condition: service_completed_successfully
     healthcheck:
       <<: *healthcheck-defaults
       test:
