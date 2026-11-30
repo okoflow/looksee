@@ -90,6 +90,7 @@ class ModelLibrary:
         self._installer = installer
         self._on_change = on_change
         self._jobs: dict[str, _Job] = {}
+        self._removing: set[str] = set()
 
     def list(self) -> list[ModelListing]:
         return [self._listing(model) for model in self._available.values()]
@@ -97,6 +98,7 @@ class ModelLibrary:
     def start_install(self, model_id: str, actor: Account) -> ModelListing:
         _require_owner(actor)
         model = self._model(model_id)
+        self._require_not_removing(model_id)
         listing = self._listing(model)
         if listing.state is InstallState.INSTALLED:
             raise ResourceConflictError("model is already installed")
@@ -107,26 +109,41 @@ class ModelLibrary:
         self._jobs[model_id] = job
         job.task = asyncio.create_task(self._install(model, job), name=f"install-{model_id}")
 
-        return self._listing(model)
+        return ModelListing(model, InstallState.DOWNLOADING)
 
     async def remove(self, model_id: str, actor: Account, usage: ModelUsage) -> None:
         _require_owner(actor)
-        if self._listing_state(model_id) is InstallState.DOWNLOADING:
+        self._require_not_removing(model_id)
+        state = self._listing_state(model_id)
+        if state is InstallState.DOWNLOADING:
             raise ResourceConflictError("model is still downloading")
-        if not self._installer.is_installed(model_id):
+        if state is not InstallState.INSTALLED:
             raise ResourceNotFoundError("model is not installed")
 
-        workflows = await usage.workflows_using(model_id)
-        if workflows:
-            names = ", ".join(sorted(workflows))
-            raise ResourceConflictError(f"model is used by workflows: {names}")
+        self._removing.add(model_id)
+        try:
+            workflows = await usage.workflows_using(model_id)
+            if workflows:
+                names = ", ".join(sorted(workflows))
+                raise ResourceConflictError(f"model is used by workflows: {names}")
 
+            removal = asyncio.create_task(self._remove_bundle(model_id))
+            try:
+                await asyncio.shield(removal)
+            except asyncio.CancelledError:
+                # The filesystem thread keeps running after its caller disconnects.
+                await removal
+                raise
+        finally:
+            self._removing.remove(model_id)
+
+    async def _remove_bundle(self, model_id: str) -> None:
         await asyncio.to_thread(self._installer.remove, model_id)
         self._jobs.pop(model_id, None)
         self._on_change(model_id)
 
     async def wait(self) -> None:
-        """Wait for running installs; tests and shutdown use it."""
+        """Wait for the current install jobs to finish."""
         tasks = [job.task for job in self._jobs.values() if job.task is not None]
         await asyncio.gather(*tasks, return_exceptions=True)
 
@@ -153,10 +170,14 @@ class ModelLibrary:
 
         return model
 
+    def _require_not_removing(self, model_id: str) -> None:
+        if model_id in self._removing:
+            raise ResourceConflictError("model is being removed")
+
     def _listing(self, model: AvailableModel) -> ModelListing:
         job = self._jobs.get(model.id)
         state = self._listing_state(model.id)
-        if job is None:
+        if job is None or state is InstallState.INSTALLED:
             return ModelListing(model, state)
 
         return ModelListing(model, state, job.downloaded_bytes, job.error)

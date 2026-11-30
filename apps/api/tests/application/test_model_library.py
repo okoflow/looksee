@@ -1,5 +1,7 @@
 """Model library: install in the background, report progress, remove unused models."""
 
+import asyncio
+import threading
 from datetime import UTC, datetime
 from uuid import uuid4
 
@@ -116,6 +118,21 @@ async def test_installed_model_cannot_be_installed_again():
         lib.start_install("coco", account())
 
 
+async def test_manually_installed_model_has_no_stale_download_error_or_progress():
+    installer = FakeInstaller(fail_with=RuntimeError("offline"))
+    lib, _ = library(installer)
+    lib.start_install("coco", account())
+    await lib.wait()
+
+    installer.installed.add("coco")
+    [listing] = lib.list()
+    assert (listing.state, listing.error, listing.downloaded_bytes) == (
+        InstallState.INSTALLED,
+        None,
+        0,
+    )
+
+
 async def test_unknown_model_cannot_be_installed():
     lib, _ = library(FakeInstaller())
 
@@ -150,6 +167,7 @@ async def test_refuses_to_remove_a_model_a_workflow_uses():
         await lib.remove("coco", account(), FakeUsage(["Parking", "Doorway"]))
 
     assert installer.installed == {"coco"}
+    await lib.remove("coco", account(), FakeUsage())
 
 
 async def test_refuses_to_remove_a_model_that_is_not_installed():
@@ -157,3 +175,36 @@ async def test_refuses_to_remove_a_model_that_is_not_installed():
 
     with pytest.raises(ResourceNotFoundError):
         await lib.remove("coco", account(), FakeUsage())
+
+
+async def test_cancelling_a_removal_keeps_the_model_reserved_until_the_disk_work_finishes():
+    loop = asyncio.get_running_loop()
+    hidden = asyncio.Event()
+    finish = threading.Event()
+
+    class PausedInstaller(FakeInstaller):
+        def remove(self, model_id):
+            super().remove(model_id)
+            loop.call_soon_threadsafe(hidden.set)
+            if not finish.wait(timeout=5):
+                raise TimeoutError("removal did not finish")
+
+    lib, changed = library(PausedInstaller(installed={"coco"}))
+    removal = asyncio.create_task(lib.remove("coco", account(), FakeUsage()))
+    try:
+        await asyncio.wait_for(hidden.wait(), timeout=5)
+        removal.cancel()
+        await asyncio.sleep(0)
+
+        with pytest.raises(ResourceConflictError, match="being removed"):
+            lib.start_install("coco", account())
+        with pytest.raises(ResourceConflictError, match="being removed"):
+            await lib.remove("coco", account(), FakeUsage())
+    finally:
+        finish.set()
+
+    with pytest.raises(asyncio.CancelledError):
+        await removal
+    lib.start_install("coco", account())
+    await lib.wait()
+    assert changed == ["coco", "coco"]

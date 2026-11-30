@@ -126,6 +126,7 @@ def test_refuses_paths_outside_the_archive_root(tmp_path):
 
 def test_remove_partial_drops_interrupted_installs(tmp_path):
     (tmp_path / ".install-abc").mkdir()
+    (tmp_path / ".remove-xyz").mkdir()
     (tmp_path / "kept").mkdir()
 
     remove_partial(tmp_path)
@@ -140,7 +141,7 @@ def library_model(data, model_id="dfine-s-coco"):
         description="",
         class_count=2,
         size_bytes=len(data),
-        url="https://example.test/bundle.tar.gz",
+        url=f"https://example.test/{model_id}.tar.gz",
         sha256=hashlib.sha256(data).hexdigest(),
         license="Apache-2.0",
     )
@@ -165,6 +166,42 @@ def test_installer_reports_progress_and_installs_beside_other_bundles(tmp_path, 
     assert installer.is_installed("dfine-s-coco")
     assert installer.is_installed("people")
     assert reported == [len(data)]
+
+
+def test_overlapping_library_installs_keep_both_work_directories(tmp_path, monkeypatch):
+    installer = FilesystemModelInstaller(tmp_path)
+    first = bundle_archive("first")
+    second = bundle_archive("second")
+    first_model = library_model(first, "first")
+    second_model = library_model(second, "second")
+
+    def download(url, destination, progress):
+        if url == first_model.url:
+            installer.install(second_model, progress)
+            destination.write_bytes(first)
+        else:
+            destination.write_bytes(second)
+
+    monkeypatch.setattr(model_install, "download_archive", download)
+    installer.install(first_model, lambda _: None)
+
+    assert {path.name for path in tmp_path.iterdir()} == {"first", "second"}
+
+
+def test_ownership_failure_leaves_the_existing_catalog_unchanged(tmp_path, monkeypatch):
+    data = bundle_archive()
+    download, _ = serving(data)
+    monkeypatch.setattr(model_install.os, "geteuid", lambda: 0)
+
+    def deny_ownership(path, uid, gid):
+        raise PermissionError("read-only ownership")
+
+    monkeypatch.setattr(model_install.os, "chown", deny_ownership)
+    monkeypatch.setattr(model_install.os, "lchown", deny_ownership)
+    with pytest.raises(PermissionError):
+        install_default_model(tmp_path, pinned(data), download)
+
+    assert list(tmp_path.iterdir()) == []
 
 
 def test_installer_refuses_to_overwrite_an_existing_bundle(tmp_path, monkeypatch):
@@ -192,7 +229,7 @@ def test_installer_wraps_download_errors(tmp_path, monkeypatch):
     assert list(tmp_path.iterdir()) == []
 
 
-def test_installer_removes_a_bundle_and_rejects_unsafe_ids(tmp_path):
+def test_installer_removes_a_bundle(tmp_path):
     bundle = tmp_path / "people"
     bundle.mkdir()
     (bundle / "model.onnx").write_bytes(b"x")
@@ -201,7 +238,20 @@ def test_installer_removes_a_bundle_and_rejects_unsafe_ids(tmp_path):
     installer.remove("people")
 
     assert list(tmp_path.iterdir()) == []
-    assert not installer.is_installed("../etc")
+
+
+def test_an_unrecognized_directory_name_is_not_an_installed_model(tmp_path):
+    other = tmp_path / "My exports"
+    other.mkdir()
+    weights = other / "model.onnx"
+    weights.write_bytes(b"unmanaged")
+    installer = FilesystemModelInstaller(tmp_path)
+
+    assert not has_any_bundle(tmp_path)
+    assert not installer.is_installed(other.name)
+    with pytest.raises(ValueError):
+        installer.remove(other.name)
+    assert weights.read_bytes() == b"unmanaged"
 
 
 def test_hand_over_chowns_every_path_without_following_links(tmp_path, monkeypatch):

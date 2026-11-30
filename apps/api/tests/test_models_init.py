@@ -5,9 +5,10 @@ import httpx
 from api.entrypoints import models_init
 
 
-def test_empty_url_skips_the_install(monkeypatch, tmp_path):
+def test_empty_url_still_cleans_interrupted_work(monkeypatch, tmp_path):
     monkeypatch.setattr(models_init.settings, "default_model_url", "")
     monkeypatch.setattr(models_init.settings, "models_dir", tmp_path)
+    (tmp_path / ".install-interrupted").mkdir()
 
     assert models_init.main() == 0
     assert list(tmp_path.iterdir()) == []
