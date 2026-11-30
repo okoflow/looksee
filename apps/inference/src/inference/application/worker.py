@@ -92,7 +92,9 @@ class CameraWorker:
                     self._camera_id,
                     timeout,
                 )
+
                 await self._publish_errored_safely(f"no frames from stream within {timeout:g}s")
+
                 return
 
             stage = "worker start"
@@ -122,13 +124,17 @@ class CameraWorker:
                         self._camera_id,
                         timeout,
                     )
+
                     await self._publish_errored_safely(f"no frames from stream for {timeout:g}s")
+
                     return
         except asyncio.CancelledError:
             logger.info("worker cancelled camera=%s", self._camera_id)
+
             raise
         except Exception as exc:
             logger.exception("worker failed camera=%s stage=%s", self._camera_id, stage)
+
             await self._publish_errored_safely(self._failure_reason(stage, exc))
         finally:
             self._reader = None

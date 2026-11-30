@@ -46,6 +46,7 @@ def glob_base(glob: str) -> Path:
     for part in Path(glob).parts:
         if any(character in part for character in "*?[{"):
             break
+
         fixed.append(part)
 
     return ROOT.joinpath(*fixed)

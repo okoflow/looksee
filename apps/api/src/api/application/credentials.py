@@ -157,6 +157,7 @@ async def _translate_integrity_error(
 
     if not _is_name_conflict(exc):
         raise exc
+
     raise ResourceConflictError(f"Credential named '{name}' already exists") from None
 
 
@@ -165,6 +166,7 @@ def _is_name_conflict(exc: IntegrityError) -> bool:
     while cause is not None:
         if getattr(cause, "constraint_name", None) == _NAME_CONSTRAINT:
             return True
+
         cause = cause.__cause__
 
     return False

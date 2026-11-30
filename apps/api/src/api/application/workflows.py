@@ -195,6 +195,7 @@ async def _translate_integrity_error(
 
     if not _is_workflow_name_conflict(exc):
         raise exc
+
     raise ResourceConflictError(f"Workflow named '{workflow_name}' already exists") from None
 
 
@@ -203,6 +204,7 @@ def _is_workflow_name_conflict(exc: IntegrityError) -> bool:
     while cause is not None:
         if getattr(cause, "constraint_name", None) == _WORKFLOW_NAME_CONSTRAINT:
             return True
+
         cause = cause.__cause__
 
     return False

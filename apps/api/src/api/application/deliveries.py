@@ -109,6 +109,7 @@ class QueueingActions:
     ) -> None:
         if isinstance(action, LogAlertActionData | SnapshotActionData):
             await self._local_actions(identity, event, action, context)
+
             return
 
         request = DeliveryRequest(

@@ -30,6 +30,7 @@ async def run_snapshot(
     jpeg = await get_last_frame(event.camera_id)
     if jpeg is None:
         logger.warning("no recent frame for snapshot camera=%s", event.camera_id)
+
         return
 
     if config.annotate and event.detections:
@@ -55,6 +56,7 @@ def _annotate_jpeg(jpeg: bytes, event: DetectionEvent) -> bytes:
                 event.frame_height,
                 event.camera_id,
             )
+
             return jpeg
 
         draw = ImageDraw.Draw(image)

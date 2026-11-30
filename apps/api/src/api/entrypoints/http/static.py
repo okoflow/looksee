@@ -23,6 +23,7 @@ class AuthenticatedStaticFiles(StaticFiles):
             if user_id is None or not await self._user_exists(user_id):
                 response = JSONResponse({"detail": "authentication required"}, status_code=401)
                 await response(scope, receive, send)
+
                 return
 
         await super().__call__(scope, receive, send)

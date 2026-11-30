@@ -143,6 +143,7 @@ def _ensure_bucket_sync() -> None:
     client = _client()
     try:
         client.head_bucket(Bucket=settings.s3_bucket)
+
         return
     except ClientError as error:
         if error.response.get("Error", {}).get("Code") not in {"404", "NoSuchBucket", "NotFound"}:

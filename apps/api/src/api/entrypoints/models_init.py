@@ -49,13 +49,16 @@ def _hand_over() -> None:
 def _install_default() -> None:
     if not settings.default_model_url:
         logger.info("DEFAULT_MODEL_URL is empty; skipping the default model")
+
         return
 
     checksum = settings.default_model_sha256
     if checksum is None and settings.default_model_url == COCO_MODEL_URL:
         checksum = COCO_MODEL_SHA256
+
     if not checksum:
         logger.error("DEFAULT_MODEL_SHA256 is required with DEFAULT_MODEL_URL; skipping")
+
         return
 
     model = DefaultModel(

@@ -48,6 +48,7 @@ class DefaultModel:
 
 def has_any_bundle(models_dir: Path) -> bool:
     installer = FilesystemModelInstaller(models_dir)
+
     return any(
         installer.is_installed(weights.parent.name)
         for weights in models_dir.glob(f"*/{MODEL_FILENAME}")
@@ -62,10 +63,12 @@ def install_default_model(
     """Install `model` unless the directory already holds a bundle; True when installed."""
     if has_any_bundle(models_dir):
         logger.info("models directory already has a bundle; skipping the default model")
+
         return False
 
     install_bundle(models_dir, model.model_id, model.url, model.sha256, download)
     logger.info("installed default model %s", model.model_id)
+
     return True
 
 
@@ -191,6 +194,7 @@ def hand_over(models_dir: Path, uid: int, gid: int) -> None:
     """Give the models directory and every bundle in it to the API's user; root only."""
     if os.geteuid() != 0:
         logger.info("not running as root; leaving models directory ownership as is")
+
         return
 
     models_dir.mkdir(parents=True, exist_ok=True)

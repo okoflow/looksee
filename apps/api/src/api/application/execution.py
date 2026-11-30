@@ -78,7 +78,9 @@ class _EventExecutor:
 
         if isinstance(data, FilterNodeData):
             await self._walk_filter(node_id, data)
+
             return
+
         if isinstance(data, DetectData):
             if not data.passes(self._event):
                 return

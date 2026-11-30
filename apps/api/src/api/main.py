@@ -71,9 +71,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             await reconcile_task
 
         await broker.stop()
+
         await close_frame_store()
+
         await close_client()
+
         await close_rate_limiter()
+
         await engine.dispose()
 
 

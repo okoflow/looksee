@@ -159,6 +159,7 @@ class RtspReader:
         while not self._stop_requested.is_set():
             try:
                 self._frames.sync_q.put_nowait(frame)
+
                 return
             except queue.Full:
                 try:

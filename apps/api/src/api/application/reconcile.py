@@ -134,6 +134,7 @@ async def _reconcile_camera_paths(cameras: Sequence[Camera]) -> None:
         existing_names = await list_path_names()
     except httpx.HTTPError:
         logger.exception("mediamtx path listing failed")
+
         return
 
     plan = plan_camera_paths([camera.id for camera in cameras], existing_names)

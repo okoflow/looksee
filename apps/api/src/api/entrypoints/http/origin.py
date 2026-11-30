@@ -21,6 +21,7 @@ class TrustedOriginMiddleware:
             else:
                 response = JSONResponse({"detail": "untrusted origin"}, status_code=403)
                 await response(scope, receive, send)
+
             return
 
         await self._app(scope, receive, send)

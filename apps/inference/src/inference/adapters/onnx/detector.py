@@ -156,6 +156,7 @@ class _CachedDetector:
 def _bundle_revision(directory: Path) -> tuple[int, int, int]:
     # The library publishes immutable bundles by renaming the complete directory.
     stat = directory.stat()
+
     return stat.st_dev, stat.st_ino, stat.st_ctime_ns
 
 
@@ -176,6 +177,7 @@ class DetectorRegistry:
                 )
             except Exception:
                 self._detectors.pop(model_id, None)
+
                 raise
 
             self._detectors[model_id] = current
@@ -194,6 +196,7 @@ class DetectorRegistry:
             except Exception:
                 if _bundle_revision(model_path.parent) != revision:
                     continue
+
                 raise
 
             if _bundle_revision(model_path.parent) == revision:
