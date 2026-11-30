@@ -1,6 +1,6 @@
 """Fail when agent instructions point at files, scripts, or paths that do not exist.
 
-Checks AGENTS.md, CLAUDE.md, and everything under .claude/: `@` imports, relative
+Checks AGENTS.md, CLAUDE.md, and project instructions in .claude/: `@` imports, relative
 links, repository paths in backticks, `bun run` scripts, rule `paths:` globs, and
 hook commands in settings.json.
 """
@@ -25,10 +25,12 @@ HOOK_PATH = re.compile(r'"?\$CLAUDE_PROJECT_DIR"?/(?P<path>\S+?)(?:"|\s|$)')
 def instruction_files() -> list[Path]:
     claude = ROOT / ".claude"
     files = [ROOT / "AGENTS.md", ROOT / "CLAUDE.md"]
-    if claude.is_dir():
-        files += sorted(path for path in claude.rglob("*.md") if path.is_file())
+    for directory, children, names in claude.walk():
+        if directory == claude and "worktrees" in children:
+            children.remove("worktrees")
+        files.extend(directory / name for name in names if name.endswith(".md"))
 
-    return [path for path in files if path.is_file()]
+    return sorted(path for path in files if path.is_file())
 
 
 def rule_globs(text: str) -> list[str]:

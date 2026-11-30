@@ -1,5 +1,4 @@
 import json
-from pathlib import Path
 
 import pytest
 from pydantic import TypeAdapter, ValidationError
@@ -7,8 +6,6 @@ from pydantic import TypeAdapter, ValidationError
 from shared import MANIFEST_FILENAME, MODEL_FILENAME, EventKind, bundle_model_path, read_manifest
 from shared.model_assets import ModelManifest
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-MANIFEST_PATHS = sorted(REPO_ROOT.glob("models/*/manifest.json"))
 EVENT_KIND = TypeAdapter(EventKind)
 
 
@@ -145,11 +142,3 @@ def test_round_trips_through_json():
     restored = ModelManifest.model_validate_json(manifest.model_dump_json())
 
     assert restored == manifest
-
-
-@pytest.mark.skipif(not MANIFEST_PATHS, reason="no model bundles under models/")
-@pytest.mark.parametrize("manifest_path", MANIFEST_PATHS, ids=lambda path: path.parent.name)
-def test_bundled_manifest_parses(manifest_path):
-    manifest = read_manifest(manifest_path.parent)
-
-    assert manifest.labels

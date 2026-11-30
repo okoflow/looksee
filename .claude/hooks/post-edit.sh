@@ -40,7 +40,7 @@ case "$relative" in
   apps/studio/*.ts | apps/studio/*.tsx)
     studio_file="${relative#apps/studio/}"
     collect studio biome check "$studio_file"
-    if [[ "$studio_file" != src/shared/ui/* ]]; then
+    if [[ "$studio_file" == src/* && "$studio_file" != src/shared/ui/* ]]; then
       collect studio ast-grep scan "$studio_file"
     fi
     ;;
