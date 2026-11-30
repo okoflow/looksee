@@ -107,10 +107,7 @@ SELF_AUTHENTICATED_ROUTES = {
 
 
 def _requires(dependant, call):
-    return any(
-        dependency.call is call or _requires(dependency, call)
-        for dependency in dependant.dependencies
-    )
+    return any(dependency.call is call or _requires(dependency, call) for dependency in dependant.dependencies)
 
 
 def test_every_route_outside_auth_and_health_requires_a_session():
@@ -118,13 +115,10 @@ def test_every_route_outside_auth_and_health_requires_a_session():
     routes = [
         context
         for context in iter_route_contexts(app.routes)
-        if isinstance(context.original_route, APIRoute | APIWebSocketRoute)
-        and context.original_route not in public
+        if isinstance(context.original_route, APIRoute | APIWebSocketRoute) and context.original_route not in public
     ]
 
-    unprotected = {
-        context.path for context in routes if not _requires(context.dependant, get_current_user)
-    }
+    unprotected = {context.path for context in routes if not _requires(context.dependant, get_current_user)}
 
     assert unprotected == SELF_AUTHENTICATED_ROUTES
 
@@ -161,9 +155,7 @@ def _settings_variables():
 
 
 def test_env_example_lists_every_variable_compose_requires():
-    required = {
-        name for name, modifier in _compose_variables() if modifier is None or "?" in modifier
-    }
+    required = {name for name, modifier in _compose_variables() if modifier is None or "?" in modifier}
 
     assert required - _example_keys() == set()
 

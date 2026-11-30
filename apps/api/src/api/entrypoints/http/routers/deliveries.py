@@ -7,9 +7,7 @@ from api.application.deliveries import DeliveryHistory, DeliveryRecord, Delivery
 from api.application.errors import ResourceConflictError
 from api.entrypoints.http.dependencies import get_current_user, get_delivery_history
 
-router = APIRouter(
-    prefix="/deliveries", tags=["deliveries"], dependencies=[Depends(get_current_user)]
-)
+router = APIRouter(prefix="/deliveries", tags=["deliveries"], dependencies=[Depends(get_current_user)])
 HistoryDep = Annotated[DeliveryHistory, Depends(get_delivery_history)]
 
 

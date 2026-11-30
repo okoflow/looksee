@@ -110,8 +110,7 @@ class CountThresholdFilterData(FilterNodeData):
     def passes(self, event: DetectionEvent, runtime: FilterRuntime) -> bool:
         if len(self.polygon) >= 3:
             matched = sum(
-                point_in_polygon(_detection_center(event, detection), self.polygon)
-                for detection in event.detections
+                point_in_polygon(_detection_center(event, detection), self.polygon) for detection in event.detections
             )
         else:
             matched = len(event.detections)

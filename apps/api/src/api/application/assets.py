@@ -184,6 +184,4 @@ async def validate_assets_available(index: WorkflowGraphIndex) -> None:
             raise WorkflowGraphError(GraphErrorCode.ASSET_STORE_NOT_CONFIGURED, node_id=node_id)
 
         if await s3.head_asset(data.url) is None:
-            raise WorkflowGraphError(
-                GraphErrorCode.ASSET_UNAVAILABLE, node_id=node_id, key=data.url
-            )
+            raise WorkflowGraphError(GraphErrorCode.ASSET_UNAVAILABLE, node_id=node_id, key=data.url)

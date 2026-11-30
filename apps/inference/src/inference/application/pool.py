@@ -77,11 +77,7 @@ class WorkerPool:
             running = self._cameras.get(command.camera_id)
             if running is not None and _is_same_active_run(running, command):
                 replay_worker = running.worker
-            elif (
-                running is not None
-                and not running.task.done()
-                and await running.worker.apply(command)
-            ):
+            elif running is not None and not running.task.done() and await running.worker.apply(command):
                 running.command = command
                 applied_in_place = True
             else:
@@ -193,9 +189,7 @@ class WorkerPool:
                 )
 
     async def _publish_stopped(self, command: StartStream, stop_revision: int) -> None:
-        await self._output.publish_worker_event(
-            WorkerStopped(**run_identity_fields(command, revision=stop_revision))
-        )
+        await self._output.publish_worker_event(WorkerStopped(**run_identity_fields(command, revision=stop_revision)))
 
     def _cancel(
         self,

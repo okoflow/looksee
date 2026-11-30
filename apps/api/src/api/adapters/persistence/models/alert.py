@@ -17,9 +17,7 @@ class Alert(Base, UUIDMixin, TimestampMixin):
         Index("ix_alerts_workflow_created", "workflow_id", "created_at"),
     )
 
-    workflow_id: Mapped[UUID | None] = mapped_column(
-        ForeignKey("workflows.id", ondelete="SET NULL")
-    )
+    workflow_id: Mapped[UUID | None] = mapped_column(ForeignKey("workflows.id", ondelete="SET NULL"))
     camera_id: Mapped[UUID | None] = mapped_column(ForeignKey("cameras.id", ondelete="SET NULL"))
     kind: Mapped[str]
     severity: Mapped[AlertSeverity] = mapped_column(

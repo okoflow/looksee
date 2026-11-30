@@ -60,9 +60,7 @@ def _client() -> Any:
     )
 
 
-async def _run_operation[Result](
-    operation: Callable[..., Result], *args: Any, **kwargs: Any
-) -> Result:
+async def _run_operation[Result](operation: Callable[..., Result], *args: Any, **kwargs: Any) -> Result:
     try:
         return await asyncio.to_thread(operation, *args, **kwargs)
     except (BotoCoreError, ClientError, OSError) as error:
@@ -128,15 +126,11 @@ async def upload_asset(key: str, fileobj: BinaryIO, content_type: str) -> None:
 
 
 async def download_asset(key: str, destination: Path) -> None:
-    await _run_operation(
-        lambda: _client().download_file(settings.s3_bucket, _object_key(key), str(destination))
-    )
+    await _run_operation(lambda: _client().download_file(settings.s3_bucket, _object_key(key), str(destination)))
 
 
 async def delete_asset(key: str) -> None:
-    await _run_operation(
-        lambda: _client().delete_object(Bucket=settings.s3_bucket, Key=_object_key(key))
-    )
+    await _run_operation(lambda: _client().delete_object(Bucket=settings.s3_bucket, Key=_object_key(key)))
 
 
 def _ensure_bucket_sync() -> None:

@@ -141,15 +141,11 @@ class TestApplyWorkerEvent:
             status=CameraStatus.PENDING,
         )
         fake_session.seed(row)
-        row.start_command = desired.model_copy(update={"workflow_id": workflow.id}).model_dump(
-            mode="json"
-        )
+        row.start_command = desired.model_copy(update={"workflow_id": workflow.id}).model_dump(mode="json")
 
         return row
 
-    async def test_started_event_activates_camera_and_broadcasts(
-        self, effects, fake_session, camera, desired
-    ):
+    async def test_started_event_activates_camera_and_broadcasts(self, effects, fake_session, camera, desired):
         event = event_for(desired, workflow_id=camera.workflow_id)
 
         await apply_worker_event(fake_session, event)
@@ -163,12 +159,8 @@ class TestApplyWorkerEvent:
             )
         ]
 
-    async def test_errored_event_records_reason_and_warns(
-        self, effects, fake_session, camera, desired, caplog
-    ):
-        event = event_for(
-            desired, WorkerErrored, workflow_id=camera.workflow_id, reason="decode failed"
-        )
+    async def test_errored_event_records_reason_and_warns(self, effects, fake_session, camera, desired, caplog):
+        event = event_for(desired, WorkerErrored, workflow_id=camera.workflow_id, reason="decode failed")
 
         await apply_worker_event(fake_session, event)
 
@@ -176,9 +168,7 @@ class TestApplyWorkerEvent:
         assert effects.realtime[0][1]["reason"] == "decode failed"
         assert f"worker errored camera={camera.id} reason=decode failed" in caplog.text
 
-    async def test_unchanged_status_rolls_back_but_still_broadcasts(
-        self, effects, fake_session, camera, desired
-    ):
+    async def test_unchanged_status_rolls_back_but_still_broadcasts(self, effects, fake_session, camera, desired):
         camera.status = CameraStatus.ACTIVE
 
         await apply_worker_event(fake_session, event_for(desired, workflow_id=camera.workflow_id))
@@ -194,32 +184,24 @@ class TestApplyWorkerEvent:
         assert effects.realtime == []
         assert effects.commands == []
 
-    async def test_orphan_worker_is_stopped_and_logged(
-        self, effects, fake_session, desired, caplog
-    ):
+    async def test_orphan_worker_is_stopped_and_logged(self, effects, fake_session, desired, caplog):
         caplog.set_level("INFO", logger="api.application.worker_status")
         event = event_for(desired)
 
         await apply_worker_event(fake_session, event)
 
-        assert effects.commands == [
-            StopStream(camera_id=event.camera_id, revision=2, run_id=event.run_id)
-        ]
+        assert effects.commands == [StopStream(camera_id=event.camera_id, revision=2, run_id=event.run_id)]
         assert f"stopping orphan worker camera={event.camera_id}" in caplog.text
         assert effects.realtime == []
 
-    async def test_successful_start_clears_pending_retry_backoff(
-        self, effects, fake_session, camera, desired
-    ):
+    async def test_successful_start_clears_pending_retry_backoff(self, effects, fake_session, camera, desired):
         effects.runtime_state.note_worker_retry(camera.id, 2, TS, base_seconds=30, cap_seconds=300)
 
         await apply_worker_event(fake_session, event_for(desired, workflow_id=camera.workflow_id))
 
         assert effects.runtime_state.worker_retry_ready(camera.id, 2, TS) is True
 
-    async def test_corrupt_desired_run_is_left_for_reconcile(
-        self, effects, fake_session, camera, desired
-    ):
+    async def test_corrupt_desired_run_is_left_for_reconcile(self, effects, fake_session, camera, desired):
         camera.start_command = {"type": "start_stream"}
 
         await apply_worker_event(fake_session, event_for(desired))

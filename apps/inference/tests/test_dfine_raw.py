@@ -53,9 +53,7 @@ def test_rejects_second_input(raw_signature):
 
 def test_rejects_renamed_output(raw_signature):
     scores = OnnxTensorSpec("scores", "tensor(float)", (1, 300, 3))
-    signature = OnnxSignature(
-        inputs=raw_signature.inputs, outputs=(scores, raw_signature.outputs[1])
-    )
+    signature = OnnxSignature(inputs=raw_signature.inputs, outputs=(scores, raw_signature.outputs[1]))
 
     assert not DfineRawAdapter.supports(signature)
 

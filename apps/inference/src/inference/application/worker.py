@@ -200,9 +200,7 @@ class CameraWorker:
             self._active = True
 
     async def _publish_started_event(self) -> None:
-        await self._dependencies.output.publish_worker_event(
-            WorkerStarted(**run_identity_fields(self._command))
-        )
+        await self._dependencies.output.publish_worker_event(WorkerStarted(**run_identity_fields(self._command)))
 
     async def _publish_errored(self, reason: str) -> None:
         async with self._lifecycle_lock:

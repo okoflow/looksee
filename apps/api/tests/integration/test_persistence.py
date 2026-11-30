@@ -35,9 +35,7 @@ async def test_concurrent_setup_creates_exactly_one_owner(postgres_sessions):
         assert await session.scalar(select(func.count()).select_from(User)) == 1
 
 
-async def test_queue_deduplicates_concurrent_enqueues_and_claims(
-    postgres_sessions, identity, make_event
-):
+async def test_queue_deduplicates_concurrent_enqueues_and_claims(postgres_sessions, identity, make_event):
     queue = PostgresDeliveryQueue(postgres_sessions)
     request = DeliveryRequest(
         identity=identity,
@@ -55,9 +53,7 @@ async def test_queue_deduplicates_concurrent_enqueues_and_claims(
         assert await session.scalar(select(func.count()).select_from(Delivery)) == 1
 
 
-async def test_expired_lease_is_recovered_and_old_worker_cannot_ack(
-    postgres_sessions, identity, make_event
-):
+async def test_expired_lease_is_recovered_and_old_worker_cannot_ack(postgres_sessions, identity, make_event):
     queue = PostgresDeliveryQueue(postgres_sessions)
     await queue.enqueue(
         DeliveryRequest(

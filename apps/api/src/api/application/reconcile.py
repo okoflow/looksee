@@ -42,9 +42,7 @@ class CameraPathPlan:
 
 def plan_camera_paths(camera_ids: Collection[UUID], existing_names: set[str]) -> CameraPathPlan:
     desired_names = {camera_path_name(camera_id) for camera_id in camera_ids}
-    missing_ids = frozenset(
-        camera_id for camera_id in camera_ids if camera_path_name(camera_id) not in existing_names
-    )
+    missing_ids = frozenset(camera_id for camera_id in camera_ids if camera_path_name(camera_id) not in existing_names)
 
     orphan_ids = [
         camera_id
@@ -141,9 +139,7 @@ async def _reconcile_camera_paths(cameras: Sequence[Camera]) -> None:
 
     # Existing paths may still carry an old source after a failed post-commit
     # update. The media adapter compares configuration before replacing a path.
-    await apply_camera_runtime_plan(
-        CameraRuntimePlan(upsert_path_ids={camera.id for camera in cameras})
-    )
+    await apply_camera_runtime_plan(CameraRuntimePlan(upsert_path_ids={camera.id for camera in cameras}))
 
     for camera_id in plan.orphan_ids:
         await _delete_orphan_camera_path(camera_id)

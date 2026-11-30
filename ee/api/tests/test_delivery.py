@@ -49,9 +49,7 @@ async def transport(monkeypatch):
 
 async def test_missing_credential_is_reported(transport, credential, identity, make_event, caplog):
     with pytest.raises(DeliveryError):
-        await delivery.run_slack(
-            identity, make_event(), SlackActionData(credential_id=CREDENTIAL_ID), {}
-        )
+        await delivery.run_slack(identity, make_event(), SlackActionData(credential_id=CREDENTIAL_ID), {})
 
     assert credential["lookups"] == [(CREDENTIAL_ID, SlackWebhookPayload)]
     assert transport.requests == []
@@ -60,9 +58,7 @@ async def test_missing_credential_is_reported(transport, credential, identity, m
 
 async def test_message_is_posted_to_the_webhook(transport, credential, identity, make_event):
     credential["payload"] = SlackWebhookPayload(webhook_url=WEBHOOK)
-    config = SlackActionData(
-        credential_id=CREDENTIAL_ID, message_template="{kind} at {ts} {snapshot_url}"
-    )
+    config = SlackActionData(credential_id=CREDENTIAL_ID, message_template="{kind} at {ts} {snapshot_url}")
     event = make_event()
 
     await delivery.run_slack(identity, event, config, {"snapshot_url": "/snapshots/a.jpg"})
@@ -71,9 +67,7 @@ async def test_message_is_posted_to_the_webhook(transport, credential, identity,
 
     assert request.method == "POST"
     assert str(request.url) == WEBHOOK
-    assert json.loads(request.content) == {
-        "text": f"PERSON_DETECTED at {event.ts.isoformat()} /snapshots/a.jpg"
-    }
+    assert json.loads(request.content) == {"text": f"PERSON_DETECTED at {event.ts.isoformat()} /snapshots/a.jpg"}
 
 
 async def test_failure_is_reported_safely(transport, credential, identity, make_event, caplog):
@@ -81,22 +75,16 @@ async def test_failure_is_reported_safely(transport, credential, identity, make_
     transport.responder["status"] = 403
 
     with pytest.raises(DeliveryError):
-        await delivery.run_slack(
-            identity, make_event(), SlackActionData(credential_id=CREDENTIAL_ID), {}
-        )
+        await delivery.run_slack(identity, make_event(), SlackActionData(credential_id=CREDENTIAL_ID), {})
 
     assert f"slack delivery failed workflow={identity.workflow_id}" in caplog.text
 
 
-async def test_failure_log_never_leaks_the_webhook(
-    transport, credential, identity, make_event, caplog
-):
+async def test_failure_log_never_leaks_the_webhook(transport, credential, identity, make_event, caplog):
     credential["payload"] = SlackWebhookPayload(webhook_url=WEBHOOK)
     transport.responder["status"] = 403
 
     with pytest.raises(DeliveryError):
-        await delivery.run_slack(
-            identity, make_event(), SlackActionData(credential_id=CREDENTIAL_ID), {}
-        )
+        await delivery.run_slack(identity, make_event(), SlackActionData(credential_id=CREDENTIAL_ID), {})
 
     assert "secret-token" not in caplog.text

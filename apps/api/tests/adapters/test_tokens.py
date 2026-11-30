@@ -31,9 +31,7 @@ def test_tampered_signature_is_rejected():
 
 
 def test_token_signed_with_another_key_is_rejected():
-    forged = jwt.encode(
-        {"sub": str(uuid4())}, b"not-the-signing-key-but-long-enough", algorithm="HS256"
-    )
+    forged = jwt.encode({"sub": str(uuid4())}, b"not-the-signing-key-but-long-enough", algorithm="HS256")
 
     assert decode_session_token(forged) is None
 

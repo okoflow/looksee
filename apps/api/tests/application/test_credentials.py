@@ -29,9 +29,7 @@ CREDENTIAL_ID = "5f1c6d4a-2d7e-4c1a-9b1e-3c2f1a0b9d8e"
         ("mqtt", {"host": "broker.local", "port": 8883}, "broker.local:8883"),
     ],
 )
-async def test_create_stores_summary_and_encrypted_payload(
-    fake_session, credential_type, payload, summary
-):
+async def test_create_stores_summary_and_encrypted_payload(fake_session, credential_type, payload, summary):
     credential = await credentials.create_credential(
         fake_session, name="main", credential_type=credential_type, payload=payload
     )
@@ -107,9 +105,7 @@ async def test_update_rename_keeps_the_stored_secret(fake_session):
     )
     before = credential.encrypted_payload
 
-    updated = await credentials.update_credential(
-        fake_session, credential.id, name="renamed", payload=None
-    )
+    updated = await credentials.update_credential(fake_session, credential.id, name="renamed", payload=None)
 
     assert updated.name == "renamed"
     assert updated.encrypted_payload == before
@@ -127,9 +123,7 @@ async def test_update_payload_revalidates_against_the_existing_type(fake_session
     assert updated.summary == "new.example.com:25"
     assert decrypt_payload(updated.encrypted_payload)["host"] == "new.example.com"
     with pytest.raises(InvalidPayloadError):
-        await credentials.update_credential(
-            fake_session, credential.id, name=None, payload={"bot_token": "wrong type"}
-        )
+        await credentials.update_credential(fake_session, credential.id, name=None, payload={"bot_token": "wrong type"})
 
 
 async def test_update_and_delete_of_unknown_credential_raise_not_found(fake_session):
@@ -176,12 +170,8 @@ class TestValidateCredentialsAvailable:
         await credentials.validate_credentials_available(fake_session, index)
 
     @pytest.mark.parametrize("credential_id", ["", "not-a-uuid", CREDENTIAL_ID])
-    async def test_missing_credential_is_reported(
-        self, fake_session, build_graph, basic_nodes, credential_id
-    ):
-        index = self.index(
-            build_graph, basic_nodes, {"kind": "telegram_action", "credential_id": credential_id}
-        )
+    async def test_missing_credential_is_reported(self, fake_session, build_graph, basic_nodes, credential_id):
+        index = self.index(build_graph, basic_nodes, {"kind": "telegram_action", "credential_id": credential_id})
 
         with pytest.raises(WorkflowGraphError) as excinfo:
             await credentials.validate_credentials_available(fake_session, index)
@@ -189,9 +179,7 @@ class TestValidateCredentialsAvailable:
         assert excinfo.value.code is GraphErrorCode.CREDENTIAL_UNAVAILABLE
         assert excinfo.value.node_id == "act"
 
-    async def test_credential_of_another_type_is_reported(
-        self, fake_session, build_graph, basic_nodes
-    ):
+    async def test_credential_of_another_type_is_reported(self, fake_session, build_graph, basic_nodes):
         credential = Credential(name="mail", type="smtp", summary="s", encrypted_payload="x")
         fake_session.seed(credential)
         index = self.index(

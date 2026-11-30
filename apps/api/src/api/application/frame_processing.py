@@ -82,9 +82,7 @@ class _FrameContext:
     identity: ExecutionIdentity
 
 
-async def handle_detection_frame(
-    frame: DetectionFrame, dependencies: FrameProcessingDependencies
-) -> None:
+async def handle_detection_frame(frame: DetectionFrame, dependencies: FrameProcessingDependencies) -> None:
     context, should_stop = await _load_frame_context(frame, dependencies.contexts)
 
     if should_stop:
@@ -150,14 +148,10 @@ async def process_frame(
                     "ts": event.ts.isoformat(),
                     "frame_width": event.frame_width,
                     "frame_height": event.frame_height,
-                    "detections": [
-                        detection.model_dump(mode="json") for detection in event.detections
-                    ],
+                    "detections": [detection.model_dump(mode="json") for detection in event.detections],
                 },
             )
-            dependencies.runtime_state.touch_event_cooldown(
-                event.camera_id, identity.run_id, event.kind
-            )
+            dependencies.runtime_state.touch_event_cooldown(event.camera_id, identity.run_id, event.kind)
 
         with dependencies.runtime_state.transaction():
             await execute_event(
@@ -171,9 +165,7 @@ async def process_frame(
             )
 
 
-async def _load_frame_context(
-    frame: DetectionFrame, contexts: FrameContextReader
-) -> tuple[_FrameContext | None, bool]:
+async def _load_frame_context(frame: DetectionFrame, contexts: FrameContextReader) -> tuple[_FrameContext | None, bool]:
     try:
         row = await contexts.load(frame.camera_id)
     except Exception:
@@ -197,8 +189,7 @@ async def _load_frame_context(
     try:
         if not matches_desired_run(frame, desired):
             logger.debug(
-                "dropping stale frame camera=%s frame_revision=%s desired_revision=%s "
-                "frame_run=%s desired_run=%s",
+                "dropping stale frame camera=%s frame_revision=%s desired_revision=%s frame_run=%s desired_run=%s",
                 frame.camera_id,
                 frame.revision,
                 desired.revision,

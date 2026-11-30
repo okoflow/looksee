@@ -72,9 +72,7 @@ async def test_detect_event_kinds_gate_the_rest_of_the_graph(execute, basic_node
     assert actions == []
 
 
-async def test_if_else_routes_to_the_else_branch_when_condition_fails(
-    execute, basic_nodes, actions
-):
+async def test_if_else_routes_to_the_else_branch_when_condition_fails(execute, basic_nodes, actions):
     basic_nodes["gate"] = {
         "kind": "if_else_filter",
         "condition": {"field": "detection_count", "operator": "gte", "value": 2},
@@ -100,9 +98,7 @@ async def test_if_else_routes_to_the_if_branch_when_condition_holds(execute, bas
     assert [node_id for node_id, _, _ in actions] == ["alert"]
 
 
-async def test_unlabeled_edge_out_of_a_filter_follows_the_positive_branch(
-    execute, basic_nodes, actions
-):
+async def test_unlabeled_edge_out_of_a_filter_follows_the_positive_branch(execute, basic_nodes, actions):
     basic_nodes["gate"] = {"kind": "class_filter", "classes": ["person"]}
     edges = [("cam", "det"), ("det", "gate"), ("gate", "alert")]
 
@@ -120,13 +116,9 @@ async def test_action_reachable_along_two_paths_runs_once(execute, basic_nodes, 
     assert len(actions) == 1
 
 
-async def test_failing_action_is_logged_and_others_still_run(
-    build_graph, basic_nodes, identity, make_event, caplog
-):
+async def test_failing_action_is_logged_and_others_still_run(build_graph, basic_nodes, identity, make_event, caplog):
     basic_nodes["boom"] = {"kind": "snapshot_action"}
-    index = WorkflowGraphIndex.build(
-        build_graph(basic_nodes, [("cam", "det"), ("det", "boom"), ("det", "alert")])
-    )
+    index = WorkflowGraphIndex.build(build_graph(basic_nodes, [("cam", "det"), ("det", "boom"), ("det", "alert")]))
     ran = []
 
     async def run_action(identity, event, action, context):
@@ -134,21 +126,15 @@ async def test_failing_action_is_logged_and_others_still_run(
             raise RuntimeError("no frame")
         ran.append(identity.node_id)
 
-    await execute_event(
-        index, "cam", identity, make_event(), UTC_ZONE, RecordingState(), run_action
-    )
+    await execute_event(index, "cam", identity, make_event(), UTC_ZONE, RecordingState(), run_action)
 
     assert ran == ["alert"]
     assert "action failed node=boom" in caplog.text
 
 
-async def test_context_flows_from_earlier_to_later_actions(
-    build_graph, basic_nodes, identity, make_event
-):
+async def test_context_flows_from_earlier_to_later_actions(build_graph, basic_nodes, identity, make_event):
     basic_nodes["snap"] = {"kind": "snapshot_action"}
-    index = WorkflowGraphIndex.build(
-        build_graph(basic_nodes, [("cam", "det"), ("det", "snap"), ("det", "alert")])
-    )
+    index = WorkflowGraphIndex.build(build_graph(basic_nodes, [("cam", "det"), ("det", "snap"), ("det", "alert")]))
     seen = {}
 
     async def run_action(identity, event, action, context):
@@ -157,9 +143,7 @@ async def test_context_flows_from_earlier_to_later_actions(
         else:
             seen.update(context)
 
-    await execute_event(
-        index, "cam", identity, make_event(), UTC_ZONE, RecordingState(), run_action
-    )
+    await execute_event(index, "cam", identity, make_event(), UTC_ZONE, RecordingState(), run_action)
 
     assert seen == {"snapshot_url": "/snapshots/a.jpg"}
 
@@ -169,9 +153,7 @@ async def test_unknown_source_node_executes_nothing(
 ):
     index = WorkflowGraphIndex.build(build_graph(basic_nodes, [("cam", "det"), ("det", "alert")]))
 
-    await execute_event(
-        index, "ghost", identity, make_event(), UTC_ZONE, RecordingState(), run_action
-    )
+    await execute_event(index, "ghost", identity, make_event(), UTC_ZONE, RecordingState(), run_action)
 
     assert actions == []
 
@@ -211,28 +193,20 @@ async def test_debounce_filter_consults_runtime_state_with_node_identity(
     state = RecordingState(allow=False)
     event = make_event()
 
-    await execute(
-        basic_nodes, [("cam", "det"), ("det", "deb"), ("deb", "alert")], event=event, state=state
-    )
+    await execute(basic_nodes, [("cam", "det"), ("det", "deb"), ("deb", "alert")], event=event, state=state)
 
     assert actions == []
-    assert state.debounce_calls == [
-        (identity.workflow_id, identity.run_id, "deb", event.camera_id, 45)
-    ]
+    assert state.debounce_calls == [(identity.workflow_id, identity.run_id, "deb", event.camera_id, 45)]
 
 
-async def test_identity_handed_to_actions_carries_their_node_id(
-    build_graph, basic_nodes, identity, make_event
-):
+async def test_identity_handed_to_actions_carries_their_node_id(build_graph, basic_nodes, identity, make_event):
     index = WorkflowGraphIndex.build(build_graph(basic_nodes, [("cam", "det"), ("det", "alert")]))
     identities = []
 
     async def run_action(action_identity, event, action, context):
         identities.append(action_identity)
 
-    await execute_event(
-        index, "cam", identity, make_event(), UTC_ZONE, RecordingState(), run_action
-    )
+    await execute_event(index, "cam", identity, make_event(), UTC_ZONE, RecordingState(), run_action)
 
     assert identities[0].node_id == "alert"
     assert identities[0].workflow_id == identity.workflow_id

@@ -124,9 +124,6 @@ class RunnableObjectClassCondition(_ObjectClassConditionFields):
 
 
 RunnableIfElseCondition = Annotated[
-    RunnableEventKindCondition
-    | RunnableObjectClassCondition
-    | DetectionCountCondition
-    | MaxConfidenceCondition,
+    RunnableEventKindCondition | RunnableObjectClassCondition | DetectionCountCondition | MaxConfidenceCondition,
     Field(discriminator="field"),
 ]

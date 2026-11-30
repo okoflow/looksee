@@ -88,9 +88,7 @@ async def test_each_rule_uses_its_own_period():
     snapshots, snapshot_cutoffs = recording_rule(RetainedKind.SNAPSHOTS)
     alerts, alert_cutoffs = recording_rule(RetainedKind.ALERTS)
 
-    await purge_expired(
-        [snapshots, alerts], RetentionPolicy(snapshots_days=7, alerts_days=90), now=NOW
-    )
+    await purge_expired([snapshots, alerts], RetentionPolicy(snapshots_days=7, alerts_days=90), now=NOW)
 
     assert snapshot_cutoffs == [NOW - timedelta(days=7)]
     assert alert_cutoffs == [NOW - timedelta(days=90)]

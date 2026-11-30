@@ -12,9 +12,7 @@ async def test_alert_is_persisted_and_broadcast(effects, fake_session, identity,
     event = make_event()
     action_identity = replace(identity, node_id="alert")
 
-    await run_log_alert(
-        action_identity, event, LogAlertActionData(severity=AlertSeverity.CRITICAL), {}
-    )
+    await run_log_alert(action_identity, event, LogAlertActionData(severity=AlertSeverity.CRITICAL), {})
 
     alert = fake_session.rows[Alert][0]
     assert (alert.workflow_id, alert.camera_id) == (identity.workflow_id, event.camera_id)
@@ -50,9 +48,7 @@ async def test_snapshot_taken_earlier_is_attached(effects, fake_session, identit
     assert effects.realtime[0][1]["snapshot_url"] == "/snapshots/a.jpg"
 
 
-async def test_repeats_within_cooldown_are_dropped_per_node(
-    effects, fake_session, identity, make_event
-):
+async def test_repeats_within_cooldown_are_dropped_per_node(effects, fake_session, identity, make_event):
     event = make_event()
     first_node = replace(identity, node_id="alert-1")
     second_node = replace(identity, node_id="alert-2")

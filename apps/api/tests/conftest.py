@@ -296,17 +296,12 @@ class FakeSession:
         return [scope for scope in pairs if _matches(onclause, scope)]
 
     def _select(self, statement: Select) -> FakeResult:
-        if any(
-            getattr(column, "name", None) == "pg_advisory_xact_lock"
-            for column in statement.selected_columns
-        ):
+        if any(getattr(column, "name", None) == "pg_advisory_xact_lock" for column in statement.selected_columns):
             return FakeResult([(None,)])
 
         descriptions = statement.column_descriptions
         entities = list(dict.fromkeys(d["entity"] for d in descriptions if d["entity"] is not None))
-        scopes = [
-            s for s in self._scopes(entities, statement) if _matches(statement.whereclause, s)
-        ]
+        scopes = [s for s in self._scopes(entities, statement) if _matches(statement.whereclause, s)]
 
         first = descriptions[0]["expr"]
         if isinstance(first, functions.count):
@@ -323,9 +318,7 @@ class FakeSession:
 
         row_type = namedtuple("Row", [d["name"] for d in descriptions], rename=True)
         rows = [
-            row_type(
-                *(getattr(scope[_TABLE_BY_CLASS[d["entity"]]], d["name"]) for d in descriptions)
-            )
+            row_type(*(getattr(scope[_TABLE_BY_CLASS[d["entity"]]], d["name"]) for d in descriptions))
             for scope in scopes
         ]
 
@@ -361,9 +354,7 @@ class EffectRecorder:
     upserted_paths: list[tuple[UUID, Any, str | None]] = field(default_factory=list)
     deleted_paths: list[UUID] = field(default_factory=list)
     realtime: list[tuple[UUID, dict[str, Any]]] = field(default_factory=list)
-    actions: list[tuple[ExecutionIdentity, DetectionEvent, Any, dict[str, Any]]] = field(
-        default_factory=list
-    )
+    actions: list[tuple[ExecutionIdentity, DetectionEvent, Any, dict[str, Any]]] = field(default_factory=list)
     path_names: set[str] = field(default_factory=set)
     cached_names: dict[str, str] = field(default_factory=dict)
     frames: FrameProcessingDependencies | None = None
@@ -509,8 +500,7 @@ def build_graph() -> Callable[..., WorkflowGraph]:
         return WorkflowGraph.model_validate(
             {
                 "nodes": [
-                    {"id": node_id, "position": {"x": 0, "y": 0}, "data": data}
-                    for node_id, data in nodes.items()
+                    {"id": node_id, "position": {"x": 0, "y": 0}, "data": data} for node_id, data in nodes.items()
                 ],
                 "edges": edge_documents,
             }
@@ -534,9 +524,7 @@ def basic_nodes() -> dict[str, dict[str, Any]]:
 
 
 @pytest.fixture
-def basic_graph(
-    build_graph: Callable[..., WorkflowGraph], basic_nodes: dict[str, dict[str, Any]]
-) -> WorkflowGraph:
+def basic_graph(build_graph: Callable[..., WorkflowGraph], basic_nodes: dict[str, dict[str, Any]]) -> WorkflowGraph:
     return build_graph(basic_nodes, [("cam", "det"), ("det", "alert")])
 
 

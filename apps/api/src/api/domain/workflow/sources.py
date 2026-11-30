@@ -10,9 +10,7 @@ from api.domain.workflow.base import WorkflowModel
 RtspSourceUrl = Annotated[AnyUrl, UrlConstraints(allowed_schemes=["rtsp", "rtsps"])]
 RtmpSourceUrl = Annotated[AnyUrl, UrlConstraints(allowed_schemes=["rtmp", "rtmps"])]
 SrtSourceUrl = Annotated[AnyUrl, UrlConstraints(allowed_schemes=["srt"])]
-WhepSourceUrl = Annotated[
-    AnyUrl, UrlConstraints(allowed_schemes=["http", "https", "whep", "wheps"])
-]
+WhepSourceUrl = Annotated[AnyUrl, UrlConstraints(allowed_schemes=["http", "https", "whep", "wheps"])]
 
 # Asset object key, also reused for cached file names. The pattern is deliberately
 # conservative: it ends up inside a shell command executed by MediaMTX, so no

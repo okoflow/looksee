@@ -68,9 +68,7 @@ async def authenticate(
     password: str,
 ) -> Account:
     user = await accounts.by_email(normalize_email(email))
-    valid = await asyncio.to_thread(
-        passwords.verify, password, user.password_hash if user is not None else None
-    )
+    valid = await asyncio.to_thread(passwords.verify, password, user.password_hash if user is not None else None)
     if user is None or not valid:
         raise InvalidCredentialsError("invalid email or password")
 

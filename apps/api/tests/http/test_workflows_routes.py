@@ -91,16 +91,12 @@ def test_enable_starts_the_cameras(create, client, effects):
 @pytest.mark.filterwarnings(
     "ignore:'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated:starlette.exceptions.StarletteDeprecationWarning"
 )
-def test_enable_with_an_unrunnable_graph_maps_to_422_with_graph_context(
-    create, client, basic_graph
-):
+def test_enable_with_an_unrunnable_graph_maps_to_422_with_graph_context(create, client, basic_graph):
     created = create()
     document = basic_graph.model_dump(mode="json")
     document["nodes"][1]["data"]["model_id"] = "ghost"
 
-    response = client.patch(
-        f"/workflows/{created['id']}", json={"enabled": True, "graph": document}
-    )
+    response = client.patch(f"/workflows/{created['id']}", json={"enabled": True, "graph": document})
 
     assert response.status_code == 422
     assert response.json() == {
@@ -113,9 +109,7 @@ def test_enable_with_an_unrunnable_graph_maps_to_422_with_graph_context(
 @pytest.mark.filterwarnings(
     "ignore:'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated:starlette.exceptions.StarletteDeprecationWarning"
 )
-def test_unlicensed_node_maps_to_402_until_entitled(
-    create, client, build_graph, basic_nodes, grant_enterprise
-):
+def test_unlicensed_node_maps_to_402_until_entitled(create, client, build_graph, basic_nodes, grant_enterprise):
     basic_nodes["line"] = {"kind": "line_crossing_filter", "line": [[0.1, 0.5], [0.9, 0.5]]}
     graph = build_graph(basic_nodes, [("cam", "det"), ("det", "line"), ("line", "alert")])
     created = create(graph=graph)

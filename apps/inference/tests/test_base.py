@@ -47,9 +47,7 @@ def test_describe_lists_every_tensor():
 
     description = signature.describe()
 
-    assert description == (
-        "inputs=[images:tensor(float)(1, 3, 640, 640)] outputs=[scores:tensor(float)(1, 300)]"
-    )
+    assert description == ("inputs=[images:tensor(float)(1, 3, 640, 640)] outputs=[scores:tensor(float)(1, 300)]")
 
 
 def test_tensor_matches_requires_dtype_and_rank():
@@ -78,9 +76,7 @@ def test_square_input_size_reads_static_spatial_size():
 
 @pytest.mark.parametrize("shape", [("N", 3, "H", "W"), (1, 3, None, None), (1, 3, 640, "W")])
 def test_square_input_size_rejects_dynamic_spatial_dimensions(shape):
-    signature = OnnxSignature(
-        inputs=(OnnxTensorSpec("images", "tensor(float)", shape),), outputs=()
-    )
+    signature = OnnxSignature(inputs=(OnnxTensorSpec("images", "tensor(float)", shape),), outputs=())
 
     with pytest.raises(UnsupportedModelError, match="static spatial dimensions"):
         square_input_size(signature, "images")
@@ -88,9 +84,7 @@ def test_square_input_size_rejects_dynamic_spatial_dimensions(shape):
 
 @pytest.mark.parametrize("shape", [(1, 3, 640, 480), (1, 3, 0, 0)])
 def test_square_input_size_rejects_non_square_or_empty_inputs(shape):
-    signature = OnnxSignature(
-        inputs=(OnnxTensorSpec("images", "tensor(float)", shape),), outputs=()
-    )
+    signature = OnnxSignature(inputs=(OnnxTensorSpec("images", "tensor(float)", shape),), outputs=())
 
     with pytest.raises(UnsupportedModelError, match="square with a positive size"):
         square_input_size(signature, "images")

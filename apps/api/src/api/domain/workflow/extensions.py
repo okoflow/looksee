@@ -42,9 +42,7 @@ def _load_node_extensions() -> tuple[NodeExtension, ...]:
 
 NODE_EXTENSIONS: tuple[NodeExtension, ...] = _load_node_extensions()
 
-LICENSED_FEATURES_BY_KIND: dict[str, str] = {
-    extension.kind: extension.feature for extension in NODE_EXTENSIONS
-}
+LICENSED_FEATURES_BY_KIND: dict[str, str] = {extension.kind: extension.feature for extension in NODE_EXTENSIONS}
 
 
 def licensed_feature_of(node: WorkflowModel) -> str | None:

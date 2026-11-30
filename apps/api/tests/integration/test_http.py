@@ -27,9 +27,7 @@ async def http_client(postgres_sessions, valkey, catalog, monkeypatch):
     app.dependency_overrides[get_session] = session
     app.dependency_overrides[get_model_catalog] = lambda: catalog
     app.dependency_overrides[get_rate_limiter] = lambda: RedisRateLimiter(valkey)
-    app.dependency_overrides[get_retention_settings] = lambda: SqlAlchemyRetentionSettings(
-        postgres_sessions
-    )
+    app.dependency_overrides[get_retention_settings] = lambda: SqlAlchemyRetentionSettings(postgres_sessions)
 
     try:
         async with httpx.AsyncClient(

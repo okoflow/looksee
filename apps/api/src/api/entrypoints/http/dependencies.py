@@ -57,14 +57,10 @@ async def require_auth_capacity(
         per_client = await limiter.allow(f"auth:{client_ip}", limit=20, window_seconds=60)
         global_capacity = await limiter.allow("auth:all", limit=100, window_seconds=60)
     except RedisError:
-        raise HTTPException(
-            status_code=503, detail="authentication temporarily unavailable"
-        ) from None
+        raise HTTPException(status_code=503, detail="authentication temporarily unavailable") from None
 
     if not per_client or not global_capacity:
-        raise HTTPException(
-            status_code=429, detail="too many sign-in attempts", headers={"Retry-After": "60"}
-        )
+        raise HTTPException(status_code=429, detail="too many sign-in attempts", headers={"Retry-After": "60"})
 
 
 def get_model_catalog() -> ModelCatalog:

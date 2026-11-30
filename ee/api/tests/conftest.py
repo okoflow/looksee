@@ -64,6 +64,4 @@ def runtime():
 
 @pytest.fixture
 def identity():
-    return ExecutionIdentity(
-        workflow_id=uuid4(), run_id=uuid4(), camera_name="Dock", node_id="slack"
-    )
+    return ExecutionIdentity(workflow_id=uuid4(), run_id=uuid4(), camera_name="Dock", node_id="slack")

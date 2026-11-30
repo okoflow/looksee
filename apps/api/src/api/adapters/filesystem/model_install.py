@@ -49,10 +49,7 @@ class DefaultModel:
 def has_any_bundle(models_dir: Path) -> bool:
     installer = FilesystemModelInstaller(models_dir)
 
-    return any(
-        installer.is_installed(weights.parent.name)
-        for weights in models_dir.glob(f"*/{MODEL_FILENAME}")
-    )
+    return any(installer.is_installed(weights.parent.name) for weights in models_dir.glob(f"*/{MODEL_FILENAME}"))
 
 
 def install_default_model(
@@ -153,9 +150,7 @@ class FilesystemModelInstaller:
         # Move aside first so readers never see a bundle with only some of its files.
         with (
             _directory_lock(self._models_dir, fcntl.LOCK_SH),
-            tempfile.TemporaryDirectory(
-                dir=self._models_dir, prefix=".remove-", ignore_cleanup_errors=True
-            ) as work,
+            tempfile.TemporaryDirectory(dir=self._models_dir, prefix=".remove-", ignore_cleanup_errors=True) as work,
         ):
             bundle.rename(Path(work) / model_id)
 

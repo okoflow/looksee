@@ -20,9 +20,7 @@ def test_detections_are_grouped_into_one_event_per_kind(make_frame, make_detecti
 
 
 def test_labels_without_an_event_kind_are_dropped(make_frame, make_detection, people_model):
-    frame = make_frame(
-        detections=(make_detection(label="background", class_id=2), make_detection(label="alien"))
-    )
+    frame = make_frame(detections=(make_detection(label="background", class_id=2), make_detection(label="alien")))
 
     assert derive_events(frame, people_model) == []
 

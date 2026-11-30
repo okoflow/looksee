@@ -45,9 +45,7 @@ def _load_handler(path: str) -> ActionHandler:
 
 
 _EXTENSION_HANDLERS: dict[type, ActionHandler] = {
-    extension.draft: _load_handler(extension.deliver)
-    for extension in NODE_EXTENSIONS
-    if extension.deliver is not None
+    extension.draft: _load_handler(extension.deliver) for extension in NODE_EXTENSIONS if extension.deliver is not None
 }
 
 _HANDLERS: dict[type, ActionHandler] = {
@@ -63,11 +61,7 @@ _HANDLERS: dict[type, ActionHandler] = {
 
 _UNHANDLED_ACTIONS = {
     *get_args(ActionData),
-    *(
-        extension.draft
-        for extension in NODE_EXTENSIONS
-        if issubclass(extension.draft, ActionNodeData)
-    ),
+    *(extension.draft for extension in NODE_EXTENSIONS if issubclass(extension.draft, ActionNodeData)),
 } - set(_HANDLERS)
 if _UNHANDLED_ACTIONS:
     names = ", ".join(sorted(action_type.__name__ for action_type in _UNHANDLED_ACTIONS))

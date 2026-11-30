@@ -79,7 +79,7 @@ Link the published configuration schema with `$schema` in JSON, a YAML language 
 - Prefer short functions and named intermediate values. Use one blank line between independent guards, between preparation and the operation it sets up, and between an action and its return. For example, sending an HTTP response and returning from the middleware are separate steps.
 - Group cleanup by resource. Keep cancelling and awaiting one background task together, then leave a blank line before stopping the next task or closing a different client. Register related routers together and keep the fields of a result mapping together.
 - No comments that restate the code and no re-export boilerplate. Document why, not what.
-- Ruff enforces the rule set in `pyproject.toml`, including security (`S`), async (`ASYNC`), and timezone (`DTZ`) checks. Do not add `noqa` without a reason next to it.
+- Ruff formats Python at 120 columns. The rules in `pyproject.toml` cover PEP 8 (`E`), security (`S`), async (`ASYNC`), and timezones (`DTZ`). Do not add `noqa` without a reason next to it.
 - Keep applied migrations immutable. Add a forward migration for ORM changes, test it on a fresh database and an existing database, and confirm with `alembic check`. The delivery outbox starts the incremental history after `0001`.
 - `shared` contracts reject unknown fields and have no legacy aliases. When a payload changes, change the API and the inference service in the same pull request.
 

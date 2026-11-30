@@ -31,9 +31,7 @@ def test_rejects_signature_no_adapter_understands(make_session):
         build_adapter(make_session(signature))
 
 
-def test_rejects_matching_contract_with_dynamic_input_size(
-    deploy_signature, with_tensor, make_session
-):
+def test_rejects_matching_contract_with_dynamic_input_size(deploy_signature, with_tensor, make_session):
     dynamic = OnnxTensorSpec("images", "tensor(float)", (1, 3, "H", "W"))
     signature = with_tensor(deploy_signature, dynamic)
 

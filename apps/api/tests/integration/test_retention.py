@@ -10,9 +10,7 @@ from api.application.retention import RetentionPolicy
 async def _age(sessions, model, row_id, *, days):
     async with sessions() as session:
         stamp = datetime.now(UTC) - timedelta(days=days)
-        await session.execute(
-            update(model).where(model.id == row_id).values(created_at=stamp, updated_at=stamp)
-        )
+        await session.execute(update(model).where(model.id == row_id).values(created_at=stamp, updated_at=stamp))
         await session.commit()
 
 
@@ -31,9 +29,7 @@ async def test_alerts_older_than_the_cutoff_are_deleted(postgres_sessions):
 
     await _age(postgres_sessions, Alert, old_id, days=40)
 
-    removed = await SqlAlchemyRetention(postgres_sessions).purge_alerts(
-        datetime.now(UTC) - timedelta(days=30)
-    )
+    removed = await SqlAlchemyRetention(postgres_sessions).purge_alerts(datetime.now(UTC) - timedelta(days=30))
 
     assert removed == 1
     assert await _count(postgres_sessions, Alert) == 1
@@ -54,9 +50,7 @@ async def test_only_finished_deliveries_expire(postgres_sessions):
     for row_id in ids:
         await _age(postgres_sessions, Delivery, row_id, days=40)
 
-    removed = await SqlAlchemyRetention(postgres_sessions).purge_deliveries(
-        now - timedelta(days=30)
-    )
+    removed = await SqlAlchemyRetention(postgres_sessions).purge_deliveries(now - timedelta(days=30))
 
     assert removed == 2
 

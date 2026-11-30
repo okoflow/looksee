@@ -53,9 +53,7 @@ def serving(data):
 
 
 def pinned(data, model_id="dfine-s-coco"):
-    return DefaultModel(
-        model_id, "https://example.test/bundle.tar.gz", hashlib.sha256(data).hexdigest()
-    )
+    return DefaultModel(model_id, "https://example.test/bundle.tar.gz", hashlib.sha256(data).hexdigest())
 
 
 def test_installs_the_bundle_into_an_empty_directory(tmp_path):

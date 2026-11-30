@@ -107,9 +107,7 @@ def test_accepts_fully_configured_nodes(data):
     ensure_node_runnable("n1", data)
 
 
-@pytest.mark.parametrize(
-    ("data", "location"), NOT_RUNNABLE, ids=[location for _, location in NOT_RUNNABLE]
-)
+@pytest.mark.parametrize(("data", "location"), NOT_RUNNABLE, ids=[location for _, location in NOT_RUNNABLE])
 def test_rejects_incomplete_nodes_naming_the_field(data, location):
     with pytest.raises(WorkflowGraphError) as excinfo:
         ensure_node_runnable("node-7", data)
@@ -151,17 +149,13 @@ def test_does_not_mutate_the_draft():
 
 def test_runnable_union_covers_every_draft_kind():
     draft_kinds = {member.model_fields["kind"].default for member in flatten(NodeDataUnion)}
-    runnable_kinds = {
-        member.model_fields["kind"].default for member in flatten(RunnableNodeDataUnion)
-    }
+    runnable_kinds = {member.model_fields["kind"].default for member in flatten(RunnableNodeDataUnion)}
 
     assert runnable_kinds == draft_kinds
 
 
 def test_every_runnable_refines_a_draft():
-    drafts_by_kind = {
-        member.model_fields["kind"].default: member for member in flatten(NodeDataUnion)
-    }
+    drafts_by_kind = {member.model_fields["kind"].default: member for member in flatten(NodeDataUnion)}
 
     for runnable_type in flatten(RunnableNodeDataUnion):
         draft = drafts_by_kind[runnable_type.model_fields["kind"].default]

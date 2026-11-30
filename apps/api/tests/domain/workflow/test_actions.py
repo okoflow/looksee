@@ -219,9 +219,7 @@ def test_runnable_webhook_accepts_http_urls(url):
     assert str(runnable.url) == url
 
 
-@pytest.mark.parametrize(
-    "url", ["", "ftp://hooks.example.com/x", "hooks.example.com", "rtsp://cam/x"]
-)
+@pytest.mark.parametrize("url", ["", "ftp://hooks.example.com/x", "hooks.example.com", "rtsp://cam/x"])
 def test_runnable_webhook_rejects_non_http_urls(url):
     with pytest.raises(ValidationError, match="url"):
         RunnableWebhookAction(url=url)
@@ -304,9 +302,7 @@ def test_runnable_discord_rejects_non_uuid_credential(credential_id):
 
 
 def test_runnable_keeps_draft_templates():
-    draft = TelegramActionData(
-        credential_id=CREDENTIAL_ID, chat_id="42", message_template="hi {kind}"
-    )
+    draft = TelegramActionData(credential_id=CREDENTIAL_ID, chat_id="42", message_template="hi {kind}")
 
     runnable = RunnableTelegramAction.model_validate(draft.model_dump())
 

@@ -34,14 +34,10 @@ def list_library(library: ModelLibraryDep) -> list[LibraryModelRead]:
 
 
 @router.post("/library/{model_id}/install", status_code=status.HTTP_202_ACCEPTED)
-async def install_model(
-    model_id: str, library: ModelLibraryDep, user: CurrentUserDep
-) -> LibraryModelRead:
+async def install_model(model_id: str, library: ModelLibraryDep, user: CurrentUserDep) -> LibraryModelRead:
     return LibraryModelRead.from_listing(library.start_install(model_id, user))
 
 
 @router.delete("/{model_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def remove_model(
-    model_id: str, library: ModelLibraryDep, usage: ModelUsageDep, user: CurrentUserDep
-) -> None:
+async def remove_model(model_id: str, library: ModelLibraryDep, usage: ModelUsageDep, user: CurrentUserDep) -> None:
     await library.remove(model_id, user, usage)

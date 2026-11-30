@@ -65,12 +65,8 @@ async def setup_owner(
 
 
 @router.post("/login", response_model=UserRead, dependencies=[Depends(require_auth_capacity)])
-async def login(
-    payload: LoginRequest, accounts: AccountsDep, passwords: PasswordsDep, response: Response
-) -> Account:
-    user = await auth.authenticate(
-        accounts, passwords, email=payload.email, password=payload.password
-    )
+async def login(payload: LoginRequest, accounts: AccountsDep, passwords: PasswordsDep, response: Response) -> Account:
+    user = await auth.authenticate(accounts, passwords, email=payload.email, password=payload.password)
     _attach_session(response, user)
 
     return user

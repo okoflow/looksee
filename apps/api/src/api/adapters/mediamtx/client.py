@@ -106,9 +106,7 @@ def _path_body(source_type: CameraSource, source_url: str | None) -> dict[str, A
     }
 
 
-async def upsert_camera_path(
-    camera_id: UUID, source_type: CameraSource, source_url: str | None
-) -> None:
+async def upsert_camera_path(camera_id: UUID, source_type: CameraSource, source_url: str | None) -> None:
     """Create or replace the camera's mediamtx path so it ingests the camera feed.
 
     Raises `httpx.HTTPError` on failure — callers decide how to surface it.

@@ -40,9 +40,7 @@ def test_label_list_positions_become_class_ids():
 
 
 def test_label_map_keys_are_parsed_and_sorted_by_class_id():
-    manifest = ModelManifest.model_validate_json(
-        '{"labels": {"2": "smoke", "0": "fire", "1": "other"}}'
-    )
+    manifest = ModelManifest.model_validate_json('{"labels": {"2": "smoke", "0": "fire", "1": "other"}}')
 
     assert list(manifest.labels.items()) == [(0, "fire"), (1, "other"), (2, "smoke")]
 

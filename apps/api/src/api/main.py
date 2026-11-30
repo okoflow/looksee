@@ -82,9 +82,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 def create_app() -> FastAPI:
-    application = FastAPI(
-        title=settings.app_name, version=version("looksee-api"), lifespan=lifespan
-    )
+    application = FastAPI(title=settings.app_name, version=version("looksee-api"), lifespan=lifespan)
     application.state.runtime = build_runtime(settings)
     broker.include_router(create_router(application.state.runtime.frames))
 
@@ -95,9 +93,7 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
-    application.add_middleware(
-        TrustedOriginMiddleware, allow_origin_regex=settings.cors_origin_regex
-    )
+    application.add_middleware(TrustedOriginMiddleware, allow_origin_regex=settings.cors_origin_regex)
     register_exception_handlers(application)
 
     application.include_router(health.router)

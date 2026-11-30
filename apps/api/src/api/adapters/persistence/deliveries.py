@@ -96,9 +96,7 @@ class PostgresDeliveryQueue:
             await session.commit()
 
     async def recent(self, status: DeliveryStatus | None, limit: int) -> list[DeliveryRecord]:
-        statement = (
-            select(Delivery).order_by(Delivery.created_at.desc(), Delivery.id.desc()).limit(limit)
-        )
+        statement = select(Delivery).order_by(Delivery.created_at.desc(), Delivery.id.desc()).limit(limit)
         if status is not None:
             statement = statement.where(Delivery.status == status)
 

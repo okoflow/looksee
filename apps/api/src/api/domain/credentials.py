@@ -34,9 +34,7 @@ class CredentialPayload(BaseModel):
 
 
 class TelegramBotPayload(CredentialPayload):
-    bot_token: Annotated[
-        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=256)
-    ]
+    bot_token: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=256)]
 
 
 class SlackWebhookPayload(CredentialPayload):

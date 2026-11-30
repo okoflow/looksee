@@ -39,9 +39,7 @@ async def _invalid_request(_request: Request, exc: Exception) -> JSONResponse:
 
     errors = [{key: error[key] for key in ("type", "loc", "msg")} for error in exc.errors()]
 
-    return JSONResponse(
-        status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, content={"detail": errors}
-    )
+    return JSONResponse(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, content={"detail": errors})
 
 
 async def _invalid_payload(_request: Request, exc: Exception) -> JSONResponse:

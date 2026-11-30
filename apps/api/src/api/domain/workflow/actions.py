@@ -14,9 +14,7 @@ from api.domain.credentials import CredentialType
 from api.domain.enums import AlertSeverity
 from api.domain.workflow.base import WorkflowModel
 
-RequiredChatId = Annotated[
-    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64)
-]
+RequiredChatId = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64)]
 
 
 class ActionNodeData(WorkflowModel):

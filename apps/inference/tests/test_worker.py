@@ -224,9 +224,7 @@ async def test_publishes_started_event_with_run_identity(deps, make_start_comman
     assert started.model_id == "dfine-m-ppe"
 
 
-async def test_publishes_detection_frame_with_dimensions_and_identity(
-    deps, make_start_command, run_worker
-):
+async def test_publishes_detection_frame_with_dimensions_and_identity(deps, make_start_command, run_worker):
     command = make_start_command()
     deps.frame_sources.source.frames.put_nowait(FRAME)
 
@@ -242,9 +240,7 @@ async def test_publishes_detection_frame_with_dimensions_and_identity(
     )
 
 
-async def test_filters_detections_below_threshold_before_tracking(
-    deps, make_start_command, run_worker
-):
+async def test_filters_detections_below_threshold_before_tracking(deps, make_start_command, run_worker):
     config = WorkflowConfig(model_id="dfine-m-ppe", confidence_threshold=0.5)
     deps.frame_sources.source.frames.put_nowait(FRAME)
 
@@ -277,9 +273,7 @@ async def test_maps_tracked_detections_onto_the_wire_schema(deps, make_start_com
 
 
 @pytest.mark.parametrize("tracker_ids", [None, [-1]])
-async def test_untracked_detections_carry_no_tracker_id(
-    deps, make_start_command, run_worker, tracker_ids
-):
+async def test_untracked_detections_carry_no_tracker_id(deps, make_start_command, run_worker, tracker_ids):
     deps.tracker_factory.tracker.tracker_ids = tracker_ids
     deps.frame_sources.source.frames.put_nowait(FRAME)
 
@@ -290,9 +284,7 @@ async def test_untracked_detections_carry_no_tracker_id(
     assert frame.detections[0].tracker_id is None
 
 
-async def test_publishes_empty_detections_when_nothing_is_found(
-    deps, detector, make_start_command, run_worker
-):
+async def test_publishes_empty_detections_when_nothing_is_found(deps, detector, make_start_command, run_worker):
     detector.detections = sv.Detections.empty()
     deps.frame_sources.source.frames.put_nowait(FRAME)
 
@@ -323,9 +315,7 @@ async def test_skips_last_frame_store_when_encoding_fails(deps, make_start_comma
     assert deps.last_frames.puts == []
 
 
-async def test_wires_model_frame_source_and_tracker_from_config(
-    deps, make_start_command, run_worker
-):
+async def test_wires_model_frame_source_and_tracker_from_config(deps, make_start_command, run_worker):
     config = WorkflowConfig(model_id="dfine-m-ppe", inference_fps=5)
     command = make_start_command(config=config)
     deps.frame_sources.source.frames.put_nowait(FRAME)
@@ -339,9 +329,7 @@ async def test_wires_model_frame_source_and_tracker_from_config(
     assert deps.tracker_factory.frame_rates == [5.0]
 
 
-async def test_reports_missing_first_frame_and_stops_the_source(
-    deps, make_start_command, run_worker
-):
+async def test_reports_missing_first_frame_and_stops_the_source(deps, make_start_command, run_worker):
     impatient = replace(deps, first_frame_timeout_seconds=0.05)
     command = make_start_command()
 
@@ -367,9 +355,7 @@ async def test_reports_stalled_stream_after_first_frame(deps, make_start_command
     assert len(deps.output.frames) == 1
 
 
-async def test_reports_model_load_failure_without_opening_the_stream(
-    deps, make_start_command, run_worker
-):
+async def test_reports_model_load_failure_without_opening_the_stream(deps, make_start_command, run_worker):
     deps.models.error = FileNotFoundError("model file not found")
 
     await run_worker(CameraWorker(make_start_command(), deps))
@@ -388,9 +374,7 @@ async def test_reports_frame_source_setup_failure(deps, make_start_command, run_
     assert errored.reason == "mediamtx unreachable"
 
 
-async def test_reports_detector_failure_and_stops_the_source(
-    deps, detector, make_start_command, run_worker
-):
+async def test_reports_detector_failure_and_stops_the_source(deps, detector, make_start_command, run_worker):
     detector.error = RuntimeError("cuda out of memory")
     deps.frame_sources.source.frames.put_nowait(FRAME)
 
@@ -403,9 +387,7 @@ async def test_reports_detector_failure_and_stops_the_source(
     assert deps.output.frames == []
 
 
-async def test_names_the_exception_type_when_its_message_is_empty(
-    deps, detector, make_start_command, run_worker
-):
+async def test_names_the_exception_type_when_its_message_is_empty(deps, detector, make_start_command, run_worker):
     detector.error = RuntimeError()
     deps.frame_sources.source.frames.put_nowait(FRAME)
 
@@ -423,9 +405,7 @@ async def test_truncates_long_failure_reasons(deps, detector, make_start_command
     assert deps.output.events[-1].reason == "x" * 200
 
 
-async def test_reports_detector_output_without_confidence(
-    deps, detector, make_start_command, run_worker
-):
+async def test_reports_detector_output_without_confidence(deps, detector, make_start_command, run_worker):
     detector.detections = sv.Detections(xyxy=np.zeros((1, 4), dtype=np.float32))
     deps.frame_sources.source.frames.put_nowait(FRAME)
 
@@ -435,9 +415,7 @@ async def test_reports_detector_output_without_confidence(
     assert reason == "detections are missing confidence; model adapters must always set it"
 
 
-async def test_cancellation_stops_the_source_without_an_error_event(
-    deps, make_start_command, run_worker
-):
+async def test_cancellation_stops_the_source_without_an_error_event(deps, make_start_command, run_worker):
     deps.frame_sources.source.frames.put_nowait(FRAME)
     task = run_worker(CameraWorker(make_start_command(), deps))
     await deps.output.wait_for_frames(1)
@@ -460,9 +438,7 @@ async def test_survives_frame_source_cleanup_failure(deps, make_start_command, r
     assert isinstance(errored, WorkerErrored)
 
 
-async def test_survives_errored_event_publish_failure(
-    deps, detector, make_start_command, run_worker
-):
+async def test_survives_errored_event_publish_failure(deps, detector, make_start_command, run_worker):
     detector.error = RuntimeError("boom")
     deps.output.fail_on = WorkerErrored
     deps.frame_sources.source.frames.put_nowait(FRAME)

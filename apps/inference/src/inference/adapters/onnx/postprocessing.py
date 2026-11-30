@@ -37,10 +37,7 @@ def to_detections(
         raise ValueError(f"boxes must have shape (N, 4); got {xyxy.shape}")
 
     if scores.shape != (len(xyxy),) or labels.shape != (len(xyxy),):
-        raise ValueError(
-            f"misaligned model outputs: boxes={xyxy.shape} scores={scores.shape} "
-            f"class_ids={labels.shape}"
-        )
+        raise ValueError(f"misaligned model outputs: boxes={xyxy.shape} scores={scores.shape} class_ids={labels.shape}")
 
     rows_by_rule = {
         "non_finite_box": np.isfinite(xyxy).all(axis=1),
