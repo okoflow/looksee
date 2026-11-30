@@ -53,7 +53,7 @@ uv run --package looksee-inference faststream run inference.main:app
 
 Studio serves `http://localhost:3000`, the API `http://localhost:8000` with OpenAPI at `/docs`. `docker compose up -d --build` runs the whole stack from images instead.
 
-Model bundles are not committed. `docker compose up` installs the default bundle into an empty `models/`; for native services, run `uv run --package looksee-api python -m api.entrypoints.models_init` with `DEFAULT_MODEL_URL` and `DEFAULT_MODEL_SHA256` from `compose.yaml`, or place a directory under `models/` with a `manifest.json` and a `model.onnx`. The API discovers it on the next request.
+Compose installs the default bundle into an empty `models/`. To install it natively, run `uv run --package looksee-api python -m api.entrypoints.models_init`. For a custom bundle, place its directory and files in `models/` as described in the [model guide](https://github.com/okoflow/looksee-docs/blob/main/en/models.md).
 
 ## Checks
 
