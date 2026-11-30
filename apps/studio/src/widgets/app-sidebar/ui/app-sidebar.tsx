@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpenIcon, KeyRoundIcon, LogOutIcon, StarIcon, WorkflowIcon } from "lucide-react";
+import { BookOpenIcon, KeyRoundIcon, LogOutIcon, SettingsIcon, StarIcon, WorkflowIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -57,7 +57,7 @@ export function AppSidebar() {
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton
-                  isActive={!pathname.startsWith("/credentials")}
+                  isActive={!(pathname.startsWith("/credentials") || pathname.startsWith("/settings"))}
                   render={<Link href="/" />}
                   tooltip="Workflows"
                 >
@@ -78,6 +78,20 @@ export function AppSidebar() {
                   <span>Credentials</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
+
+              {session.data?.role === "owner" ? (
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    isActive={pathname.startsWith("/settings")}
+                    render={<Link href="/settings" />}
+                    tooltip="Settings"
+                  >
+                    <SettingsIcon />
+
+                    <span>Settings</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ) : null}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

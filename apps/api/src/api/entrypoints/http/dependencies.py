@@ -12,6 +12,7 @@ from api.adapters.persistence.accounts import SqlAlchemyAccounts
 from api.adapters.persistence.db import get_session, session_factory
 from api.adapters.persistence.deliveries import PostgresDeliveryQueue
 from api.adapters.persistence.media import SqlAlchemyMediaRepository
+from api.adapters.persistence.retention import SqlAlchemyRetentionSettings
 from api.adapters.redis.rate_limits import RedisRateLimiter
 from api.adapters.security import decode_session_token
 from api.adapters.security.media import JwtMediaTokens
@@ -21,6 +22,7 @@ from api.application.deliveries import DeliveryHistory
 from api.application.entitlements import Entitlements, resolve_entitlements
 from api.application.media import MediaAccess
 from api.application.rate_limits import RateLimiter
+from api.application.retention import RetentionSettings
 from api.config import settings
 
 SESSION_COOKIE = "looksee_session"
@@ -33,6 +35,10 @@ def get_rate_limiter() -> RateLimiter:
 
 def get_delivery_history() -> DeliveryHistory:
     return PostgresDeliveryQueue(session_factory)
+
+
+def get_retention_settings() -> RetentionSettings:
+    return SqlAlchemyRetentionSettings(session_factory)
 
 
 async def close_rate_limiter() -> None:
