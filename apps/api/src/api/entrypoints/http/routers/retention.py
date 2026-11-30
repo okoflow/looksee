@@ -5,6 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 
 from api.application.retention import (
+    RetentionChanges,
     RetentionPolicy,
     RetentionSettings,
     update_retention_policy,
@@ -35,4 +36,13 @@ async def update_retention(
     settings: RetentionSettingsDep,
     user: CurrentUserDep,
 ) -> RetentionPolicy:
-    return await update_retention_policy(settings, user, RetentionPolicy(**payload.model_dump()))
+    return await update_retention_policy(settings, user, RetentionChanges(**payload.model_dump()))
+
+
+@router.patch("", response_model=RetentionSettingsBody)
+async def patch_retention(
+    payload: RetentionChanges,
+    settings: RetentionSettingsDep,
+    user: CurrentUserDep,
+) -> RetentionPolicy:
+    return await update_retention_policy(settings, user, payload)

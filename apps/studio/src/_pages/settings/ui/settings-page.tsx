@@ -9,12 +9,12 @@ function RetentionSection() {
   const settings = useRetentionSettings();
   const session = useSessionUser();
 
-  if (settings.isPending || session.isPending) {
-    return <p className="text-muted-foreground text-sm">Loading…</p>;
-  }
-
-  if (settings.isError) {
-    return <p className="text-muted-foreground text-sm">Couldn't load retention settings.</p>;
+  if (session.isPending || !settings.data) {
+    return (
+      <p className="text-muted-foreground text-sm">
+        {settings.isError ? "Couldn't load retention settings." : "Loading…"}
+      </p>
+    );
   }
 
   return <RetentionForm editable={session.data?.role === "owner"} settings={settings.data} />;

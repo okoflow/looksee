@@ -26,35 +26,43 @@ interface RetentionFormProps {
   settings: RetentionSettings;
 }
 
-function toDraft(settings: RetentionSettings): Record<RetentionKey, string> {
-  return {
-    snapshots_days: String(settings.snapshots_days),
-    alerts_days: String(settings.alerts_days),
-    deliveries_days: String(settings.deliveries_days),
-  };
-}
-
 export function RetentionForm({ editable, settings }: RetentionFormProps) {
-  const [draft, setDraft] = useState(() => {
-    return toDraft(settings);
-  });
-
+  const [draft, setDraft] = useState<Partial<Record<RetentionKey, string>>>({});
   const update = useUpdateRetentionSettings({
-    onSuccess: (saved) => {
-      setDraft(toDraft(saved));
-      toast.success("Retention saved");
-    },
     onError: (error) => {
       toast.error(error.message);
     },
   });
 
+  const changes: Partial<RetentionSettings> = {};
+
+  for (const { key } of RETENTION_FIELDS) {
+    const value = draft[key];
+
+    if (value !== undefined && Number(value) !== settings[key]) {
+      changes[key] = Number(value);
+    }
+  }
+
   const handleSubmit: FormEventHandler<HTMLFormElement> = (event) => {
     event.preventDefault();
-    update.mutate({
-      snapshots_days: Number(draft.snapshots_days),
-      alerts_days: Number(draft.alerts_days),
-      deliveries_days: Number(draft.deliveries_days),
+
+    update.mutate(changes, {
+      onSuccess: () => {
+        setDraft((current) => {
+          const remaining = { ...current };
+
+          for (const { key } of RETENTION_FIELDS) {
+            if (current[key] === draft[key]) {
+              delete remaining[key];
+            }
+          }
+
+          return remaining;
+        });
+
+        toast.success("Retention saved");
+      },
     });
   };
 
@@ -78,13 +86,21 @@ export function RetentionForm({ editable, settings }: RetentionFormProps) {
                   const { value } = event.currentTarget;
 
                   setDraft((current) => {
-                    return { ...current, [field.key]: value };
+                    const next = { ...current };
+
+                    if (!update.isPending && value === String(settings[field.key])) {
+                      delete next[field.key];
+                    } else {
+                      next[field.key] = value;
+                    }
+
+                    return next;
                   });
                 }}
                 required
                 step={1}
                 type="number"
-                value={draft[field.key]}
+                value={draft[field.key] ?? settings[field.key]}
               />
 
               <FieldDescription>{field.description}</FieldDescription>
@@ -97,7 +113,7 @@ export function RetentionForm({ editable, settings }: RetentionFormProps) {
 
       {editable ? (
         <div>
-          <Button disabled={update.isPending} type="submit">
+          <Button disabled={update.isPending || !Object.keys(changes).length} type="submit">
             Save
           </Button>
         </div>

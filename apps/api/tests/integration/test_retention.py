@@ -66,10 +66,9 @@ async def test_settings_default_to_thirty_days_and_persist_changes(postgres_sess
 
     assert await settings.get() == RetentionPolicy()
 
-    await settings.save(RetentionPolicy(snapshots_days=7, alerts_days=0, deliveries_days=90))
-    await settings.save(RetentionPolicy(snapshots_days=14, alerts_days=0, deliveries_days=90))
+    await settings.save({"snapshots_days": 7, "alerts_days": 0, "deliveries_days": 90})
+    saved = await settings.save({"snapshots_days": 14})
 
-    assert await SqlAlchemyRetentionSettings(postgres_sessions).get() == RetentionPolicy(
-        snapshots_days=14, alerts_days=0, deliveries_days=90
-    )
+    assert saved == RetentionPolicy(snapshots_days=14, alerts_days=0, deliveries_days=90)
+    assert await SqlAlchemyRetentionSettings(postgres_sessions).get() == saved
     assert await _count(postgres_sessions, RetentionSettingsRow) == 1

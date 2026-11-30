@@ -9,8 +9,8 @@ export const retentionSettings = {
     return retentionSettingsSchema.parse(payload);
   },
 
-  async update(input: RetentionSettings): Promise<RetentionSettings> {
-    const payload: unknown = await api.put("settings/retention", { json: input }).json();
+  async update(input: Partial<RetentionSettings>): Promise<RetentionSettings> {
+    const payload: unknown = await api.patch("settings/retention", { json: input }).json();
 
     return retentionSettingsSchema.parse(payload);
   },

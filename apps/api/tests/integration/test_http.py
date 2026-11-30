@@ -1,12 +1,18 @@
+import asyncio
 from unittest.mock import AsyncMock
 
 import httpx
 import pytest
 
 from api.adapters.persistence.db import get_session
+from api.adapters.persistence.retention import SqlAlchemyRetentionSettings
 from api.adapters.redis.rate_limits import RedisRateLimiter
 from api.application import workflows
-from api.entrypoints.http.dependencies import get_model_catalog, get_rate_limiter
+from api.entrypoints.http.dependencies import (
+    get_model_catalog,
+    get_rate_limiter,
+    get_retention_settings,
+)
 from api.main import app
 
 
@@ -21,6 +27,9 @@ async def http_client(postgres_sessions, valkey, catalog, monkeypatch):
     app.dependency_overrides[get_session] = session
     app.dependency_overrides[get_model_catalog] = lambda: catalog
     app.dependency_overrides[get_rate_limiter] = lambda: RedisRateLimiter(valkey)
+    app.dependency_overrides[get_retention_settings] = lambda: SqlAlchemyRetentionSettings(
+        postgres_sessions
+    )
 
     try:
         async with httpx.AsyncClient(
@@ -32,6 +41,21 @@ async def http_client(postgres_sessions, valkey, catalog, monkeypatch):
         app.dependency_overrides.clear()
         app.dependency_overrides.update(previous)
         await valkey.delete("looksee:rate:auth:127.0.0.1", "looksee:rate:auth:all")
+
+
+async def test_concurrent_first_retention_edits_preserve_both_periods(http_client):
+    owner = {"email": "owner@example.com", "name": "Owner", "password": "Secret123"}
+    assert (await http_client.post("/auth/setup", json=owner)).status_code == 201
+
+    results = await asyncio.gather(
+        http_client.patch("/settings/retention", json={"snapshots_days": 0}),
+        http_client.patch("/settings/retention", json={"alerts_days": 90}),
+    )
+
+    expected = {"snapshots_days": 0, "alerts_days": 90, "deliveries_days": 30}
+    assert all(response.status_code == 200 for response in results)
+    assert expected in [response.json() for response in results]
+    assert (await http_client.get("/settings/retention")).json() == expected
 
 
 async def test_authenticated_workflow_and_credentials_lifecycle(http_client, basic_graph):
