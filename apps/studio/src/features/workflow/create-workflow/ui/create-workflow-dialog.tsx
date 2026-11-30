@@ -31,6 +31,7 @@ export function CreateWorkflowDialog() {
   const router = useRouter();
 
   const [isOpen, setIsOpen] = useState(false);
+
   const [step, setStep] = useState<DialogStep>("gallery");
   const [preset, setPreset] = useState<WorkflowPreset | null>(null);
   const [params, setParams] = useState<PresetParams>({});
@@ -56,6 +57,7 @@ export function CreateWorkflowDialog() {
 
   const handleOpenChange = (next: boolean) => {
     setIsOpen(next);
+
     setStep("gallery");
     setPreset(null);
 
@@ -71,6 +73,7 @@ export function CreateWorkflowDialog() {
 
     setPreset(next);
     setParams(next === null ? {} : presetDefaults(next));
+
     setStep("setup");
 
     form.reset({

@@ -19,6 +19,7 @@ interface WorkflowAlertsProps {
 
 export function WorkflowAlerts({ workflowId }: WorkflowAlertsProps) {
   const alerts = useAlerts({ workflow_id: workflowId, limit: ALERT_LIMIT });
+
   const deleteAlert = useDeleteAlert();
 
   if (alerts.isPending) {

@@ -10,18 +10,21 @@ export const workflows = {
   },
   getById: async (id: string) => {
     const workflowId = uuidSchema.parse(id);
+
     const payload: unknown = await api.get(`workflows/${workflowId}`).json();
 
     return workflowSchema.parse(payload);
   },
   create: async (payload: WorkflowCreate) => {
     const body = workflowCreateSchema.parse(payload);
+
     const response: unknown = await api.post("workflows", { json: body }).json();
 
     return workflowSchema.parse(response);
   },
   update: async (id: string, payload: WorkflowUpdate) => {
     const body = workflowUpdateSchema.parse(payload);
+
     const response: unknown = await api.patch(`workflows/${id}`, { json: body }).json();
 
     return workflowSchema.parse(response);

@@ -13,6 +13,7 @@ import { useLogin } from "@/entities/session";
 
 export function SignInPage() {
   const router = useRouter();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -25,6 +26,7 @@ export function SignInPage() {
 
   const handleSubmit: FormEventHandler<HTMLFormElement> = (event) => {
     event.preventDefault();
+
     login.mutate({ email, password });
   };
 

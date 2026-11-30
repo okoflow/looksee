@@ -56,6 +56,7 @@ export function CreateCredentialDialog({ onOpenChange, open }: CreateCredentialD
 
   const handleSubmit: FormEventHandler<HTMLFormElement> = (event) => {
     event.preventDefault();
+
     createCredential.mutate({ name: name.trim(), type, payload: buildPayload(type, draft) });
   };
 

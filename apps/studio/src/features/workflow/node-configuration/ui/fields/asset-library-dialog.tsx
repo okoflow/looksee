@@ -32,7 +32,9 @@ export function AssetLibraryDialog({ onOpenChange, onSelect, open, selectedKey }
     },
     onSuccess: (asset) => {
       onSelect(asset.key);
+
       onOpenChange(false);
+
       toast.success(`Uploaded ${asset.key}`);
     },
   });
@@ -55,6 +57,7 @@ export function AssetLibraryDialog({ onOpenChange, onSelect, open, selectedKey }
 
   const handleSelect = (key: string) => {
     onSelect(key);
+
     onOpenChange(false);
   };
 

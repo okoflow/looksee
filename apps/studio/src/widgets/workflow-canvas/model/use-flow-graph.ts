@@ -31,6 +31,7 @@ export function useFlowGraph() {
 
   const flowNodes = useAtomValue(flowNodesAtom);
   const flowEdges = useAtomValue(flowEdgesAtom);
+
   const nodeFocusRequest = useAtomValue(nodeFocusRequestAtom);
   const activeTool = useAtomValue(activeToolAtom);
 

@@ -13,6 +13,7 @@ import { setupSchema, useSetupOwner } from "@/entities/session";
 
 export function SetupOwnerPage() {
   const router = useRouter();
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -37,6 +38,7 @@ export function SetupOwnerPage() {
     }
 
     setValidationError(null);
+
     setup.mutate(input.data);
   };
 

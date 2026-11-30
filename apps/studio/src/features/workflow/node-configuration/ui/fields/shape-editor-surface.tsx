@@ -91,12 +91,14 @@ function VertexHandle({ index, onMove, onRemove, point }: VertexHandleProps) {
 
   const handleDoubleClick = (event: MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
+
     onRemove(index);
   };
 
   const handlePointerDown = (event: PointerEvent<HTMLButtonElement>) => {
     event.stopPropagation();
     event.preventDefault();
+
     event.currentTarget.setPointerCapture(event.pointerId);
   };
 

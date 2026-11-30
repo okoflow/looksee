@@ -59,12 +59,14 @@ function sessionCleanup(response: Response, requestUrl: string, authorization: s
   }
 
   let closed = false;
+
   const close = () => {
     if (closed) {
       return;
     }
 
     closed = true;
+
     signal.removeEventListener("abort", close);
 
     fetch(sessionUrl, {

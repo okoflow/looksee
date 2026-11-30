@@ -32,8 +32,10 @@ const TOOL_ITEMS: readonly ToolItem[] = [
 
 export function CanvasToolbar() {
   const [activeTool, setActiveTool] = useAtom(activeToolAtom);
+
   const canUndo = useAtomValue(canUndoAtom);
   const canRedo = useAtomValue(canRedoAtom);
+
   const undo = useSetAtom(undoAtom);
   const redo = useSetAtom(redoAtom);
 

@@ -47,6 +47,7 @@ export async function publishWhip(
 
   const close = () => {
     signal.removeEventListener("abort", close);
+
     peerConnection.close();
     closeSession?.();
   };

@@ -23,6 +23,7 @@ function MessageRow({ children }: PropsWithChildren) {
 function ModelRows() {
   const library = useModelLibrary();
   const installed = useInferenceModels();
+
   const session = useSessionUser();
 
   if (!(library.data && installed.data)) {

@@ -28,6 +28,7 @@ export function WorkflowEditorHeader({ workflow }: WorkflowEditorHeaderProps) {
   });
 
   const isDirty = useAtomValue(isDirtyAtom);
+
   const acknowledgeSave = useSetAtom(acknowledgeSaveAtom);
   const serializeGraph = useSetAtom(serializeGraphAtom);
 

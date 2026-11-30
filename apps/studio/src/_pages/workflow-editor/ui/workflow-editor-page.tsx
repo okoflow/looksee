@@ -64,6 +64,7 @@ function WorkflowEditorScope({ workflow }: WorkflowEditorScopeProps) {
 
 function WorkflowEditorContent({ workflow }: WorkflowEditorScopeProps) {
   const isDirty = useAtomValue(isDirtyAtom);
+
   const loadGraph = useSetAtom(loadGraphAtom);
 
   useEffect(() => {

@@ -32,11 +32,13 @@ export async function runWhepSession({
 
   while (!signal.aborted) {
     emit({ status: "connecting" });
+
     const attempt = new AbortController();
 
     try {
       // biome-ignore lint/performance/noAwaitInLoops: reconnect attempts are sequential
       const authorization = await getAuthorization();
+
       const peerConnection = await playWhep(url, authorization, video, AbortSignal.any([signal, attempt.signal]));
 
       await watchPlayback(peerConnection, emit, signal);
@@ -73,20 +75,24 @@ function watchPlayback(
       clearTimeout(timer);
       peerConnection.removeEventListener("connectionstatechange", update);
       signal.removeEventListener("abort", finish);
+
       peerConnection.close();
 
       resolve();
     };
+
     const update = () => {
       const state = peerConnection.connectionState;
 
       if (state === "connected") {
         clearTimeout(timer);
+
         emit({ status: "playing" });
       } else if (isTerminalConnectionState(state)) {
         finish();
       }
     };
+
     const timer = setTimeout(finish, 30_000);
 
     peerConnection.addEventListener("connectionstatechange", update);
@@ -108,6 +114,7 @@ function abortableDelay(delayMs: number, signal: AbortSignal): Promise<void> {
 
       resolve();
     };
+
     const timer = setTimeout(finish, delayMs);
 
     signal.addEventListener("abort", finish, { once: true });
