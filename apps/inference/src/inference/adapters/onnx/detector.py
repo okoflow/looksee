@@ -9,14 +9,17 @@ import os
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+import numpy as np
 import onnxruntime as ort
 
+from inference.adapters.onnx.base import UnsupportedModelError
 from inference.adapters.onnx.registry import build_adapter
 from shared import MANIFEST_FILENAME, bundle_model_path, read_manifest
 
 if TYPE_CHECKING:
-    import numpy as np
     import supervision as sv
+
+    from inference.adapters.onnx.base import OnnxDetectionAdapter
 
 logger = logging.getLogger(__name__)
 
@@ -25,6 +28,8 @@ _PROVIDER_PRIORITY = (
     "CoreMLExecutionProvider",
     "CPUExecutionProvider",
 )
+_CPU_PROVIDERS = ["CPUExecutionProvider"]
+_WARM_UP_FRAME = (640, 640, 3)
 
 _CGROUP_CPU_MAX_PATH = Path("/sys/fs/cgroup/cpu.max")
 
@@ -81,12 +86,23 @@ class Detector:
 
     def __init__(self, model_path: Path, labels: dict[int, str]) -> None:
         options = _session_options()
-        session = ort.InferenceSession(
-            str(model_path),
-            sess_options=options,
-            providers=_resolve_providers(),
-        )
-        self._adapter = build_adapter(session)
+        providers = _resolve_providers()
+        try:
+            session, self._adapter = _open(model_path, options, providers)
+        except UnsupportedModelError:
+            raise
+        except Exception as exc:
+            # ORT raises its own exception types (Fail, EPFail, ...) that share no
+            # base below Exception, so any failure here is treated as a provider one.
+            if providers == _CPU_PROVIDERS:
+                raise
+            logger.warning(
+                "providers %s failed on model %s, falling back to CPU: %s",
+                providers,
+                model_path.parent.name,
+                exc,
+            )
+            session, self._adapter = _open(model_path, options, _CPU_PROVIDERS)
         self._labels = labels
 
         logger.info(
@@ -106,6 +122,24 @@ class Detector:
 
     def detect(self, frame: np.ndarray) -> sv.Detections:
         return self._adapter.detect(frame)
+
+
+def _open(
+    model_path: Path,
+    options: ort.SessionOptions,
+    providers: list[str],
+) -> tuple[ort.InferenceSession, OnnxDetectionAdapter]:
+    """Open a session and, on an accelerator, run it once before trusting it.
+
+    CoreML accepts some graphs at load time and only fails when it first builds
+    the execution plan, so a warm-up frame surfaces that before the first real one.
+    """
+    session = ort.InferenceSession(str(model_path), sess_options=options, providers=providers)
+    adapter = build_adapter(session)
+    if providers != _CPU_PROVIDERS:
+        adapter.detect(np.zeros(_WARM_UP_FRAME, dtype=np.uint8))
+
+    return session, adapter
 
 
 class DetectorRegistry:
