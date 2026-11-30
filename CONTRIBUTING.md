@@ -55,23 +55,17 @@ Model bundles are not committed. Place a directory under `models/` with a `manif
 
 ## Checks
 
-Continuous integration runs the same commands on every pull request. Run them before you push.
+`scripts/checks.sh` runs every check a change has to pass, and continuous integration runs the same script on every pull request. Run it before you push.
 
 ```bash
-uv run ruff check .
-uv run ruff format --check .
-uv run pytest
-uv run --package looksee-api alembic -c apps/api/alembic.ini check
-
-pnpm -C apps/studio lint
-pnpm -C apps/studio lint:fsd
-pnpm -C apps/studio typecheck
-pnpm -C apps/studio build
-
-docker compose --env-file .env.example config --quiet
+scripts/checks.sh                  # everything CI runs
+scripts/checks.sh --fast           # without migrations and the Studio build
+scripts/checks.sh python studio    # only these groups: python, studio, compose
 ```
 
-`alembic check` needs a database at head: run `upgrade head` first. `ruff format .` and `pnpm lint:fix` apply the formatting fixes.
+The full run applies migrations and runs `alembic check`, so it needs PostgreSQL in `DATABASE_URL`. Integration tests also need `TEST_DATABASE_URL` and `TEST_REDIS_URL`; without them they are skipped. `ruff format .` and `pnpm -C apps/studio lint:fix` apply the formatting fixes.
+
+Install the git hooks once with `uv run lefthook install`. Before a commit they format and lint the staged files, and before a push they run `scripts/checks.sh --fast`.
 
 ## Code guidelines
 
