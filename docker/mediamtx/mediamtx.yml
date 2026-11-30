@@ -8,5 +8,6 @@ rtspTransports: [tcp]
 rtmp: no
 hls: no
 srt: no
+moq: no
 
 paths: {}
