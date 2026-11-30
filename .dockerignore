@@ -17,6 +17,7 @@
 **/__pycache__
 **/.pytest_cache
 **/.ruff_cache
+**/*.tsbuildinfo
 
 # Test coverage
 
@@ -32,6 +33,8 @@
 # Environment
 
 **/.env
+**/.env.*
+!**/.env.example
 
 # Secrets
 
@@ -59,8 +62,9 @@
 **/node_modules
 **/.next
 
-# Models (mounted read-only at runtime)
+# Runtime data is mounted separately
 
+/data/
 models/*
 
 # Infrastructure

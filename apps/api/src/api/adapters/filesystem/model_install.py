@@ -8,12 +8,14 @@ model catalog never sees a half-written bundle.
 
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import logging
 import os
 import shutil
 import tarfile
 import tempfile
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -23,7 +25,7 @@ import httpx
 from shared import MANIFEST_FILENAME, MODEL_FILENAME, bundle_model_path, read_manifest
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterator
 
     from api.application.model_library import AvailableModel, Progress
 
@@ -45,7 +47,11 @@ class DefaultModel:
 
 
 def has_any_bundle(models_dir: Path) -> bool:
-    return models_dir.is_dir() and any(models_dir.glob(f"*/{MODEL_FILENAME}"))
+    installer = FilesystemModelInstaller(models_dir)
+    return any(
+        installer.is_installed(weights.parent.name)
+        for weights in models_dir.glob(f"*/{MODEL_FILENAME}")
+    )
 
 
 def install_default_model(
@@ -71,12 +77,15 @@ def install_bundle(
     download: Callable[[str, Path], None],
 ) -> Path:
     """Download one bundle archive and move its `<model_id>/` directory into place."""
-    installed = models_dir / model_id
+    installed = bundle_model_path(models_dir, model_id).parent
     if installed.exists():
         raise ModelInstallError(f"{installed.name} already exists in the models directory")
 
     models_dir.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=models_dir, prefix=".install-") as work:
+    with (
+        _directory_lock(models_dir, fcntl.LOCK_SH),
+        tempfile.TemporaryDirectory(dir=models_dir, prefix=".install-") as work,
+    ):
         archive = Path(work) / "bundle.tar.gz"
         download(url, archive)
         _verify_sha256(archive, sha256)
@@ -86,9 +95,11 @@ def install_bundle(
         bundle = unpacked / model_id
         _validate_bundle(bundle)
 
+        if os.geteuid() == 0:
+            owner = models_dir.stat()
+            _chown_tree(bundle, owner.st_uid, owner.st_gid)
         bundle.rename(installed)
 
-    _adopt_owner(installed, models_dir)
     return installed
 
 
@@ -133,9 +144,13 @@ class FilesystemModelInstaller:
     def remove(self, model_id: str) -> None:
         bundle = bundle_model_path(self._models_dir, model_id).parent
         # Move aside first so readers never see a bundle with only some of its files.
-        doomed = bundle.with_name(f".remove-{model_id}")
-        bundle.rename(doomed)
-        shutil.rmtree(doomed)
+        with (
+            _directory_lock(self._models_dir, fcntl.LOCK_SH),
+            tempfile.TemporaryDirectory(
+                dir=self._models_dir, prefix=".remove-", ignore_cleanup_errors=True
+            ) as work,
+        ):
+            bundle.rename(Path(work) / model_id)
 
 
 def _verify_sha256(archive: Path, expected: str) -> None:
@@ -168,16 +183,6 @@ def _validate_bundle(bundle: Path) -> None:
         raise ModelInstallError(f"model archive has an invalid manifest: {exc}") from exc
 
 
-def _adopt_owner(bundle: Path, models_dir: Path) -> None:
-    """Give the bundle to whoever owns the models directory, as the host user expects."""
-    if os.geteuid() != 0:
-        return
-
-    owner = models_dir.stat()
-    for path in (bundle, *bundle.rglob("*")):
-        os.chown(path, owner.st_uid, owner.st_gid)
-
-
 def hand_over(models_dir: Path, uid: int, gid: int) -> None:
     """Give the models directory and every bundle in it to the API's user; root only."""
     if os.geteuid() != 0:
@@ -185,12 +190,35 @@ def hand_over(models_dir: Path, uid: int, gid: int) -> None:
         return
 
     models_dir.mkdir(parents=True, exist_ok=True)
-    for path in (models_dir, *models_dir.rglob("*")):
+    _chown_tree(models_dir, uid, gid)
+
+
+def _chown_tree(directory: Path, uid: int, gid: int) -> None:
+    for path in (directory, *directory.rglob("*")):
         # lchown never follows a link a bundle might carry out of the directory.
         os.lchown(path, uid, gid)
 
 
 def remove_partial(models_dir: Path) -> None:
-    """Drop work directories left behind by an interrupted install."""
-    for leftover in (*models_dir.glob(".install-*"), *models_dir.glob(".remove-*")):
-        shutil.rmtree(leftover, ignore_errors=True)
+    """Reclaim interrupted work only when no installer or removal is using the directory."""
+    if not models_dir.is_dir():
+        return
+
+    try:
+        with _directory_lock(models_dir, fcntl.LOCK_EX | fcntl.LOCK_NB):
+            for leftover in (*models_dir.glob(".install-*"), *models_dir.glob(".remove-*")):
+                shutil.rmtree(leftover, ignore_errors=True)
+    except BlockingIOError:
+        pass
+    except OSError as exc:
+        logger.warning("cannot clean interrupted model operations: %s", exc)
+
+
+@contextmanager
+def _directory_lock(directory: Path, operation: int) -> Iterator[None]:
+    fd = os.open(directory, os.O_RDONLY)
+    try:
+        fcntl.flock(fd, operation)
+        yield
+    finally:
+        os.close(fd)

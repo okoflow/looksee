@@ -19,7 +19,7 @@ Thank you for helping build Looksee. This guide covers how to set up a developme
 | `apps/studio`            | Next.js interface: workflow editor and live monitor                |
 | `packages/shared`        | Pydantic wire contracts between the API and inference              |
 | `ee/api`                 | Enterprise node types and integrations under `ee/LICENSE`          |
-| `models`                 | Model bundles: `manifest.json` plus an ignored `model.onnx`        |
+| `models`                 | Local model bundles with `manifest.json` and `model.onnx`          |
 | `docker`, `compose.yaml` | MediaMTX configuration and the deployment stack                    |
 
 Each Python package and Studio has a README that explains its internal layout and the rules for extending it.
@@ -63,7 +63,7 @@ scripts/checks.sh --fast           # without migrations and the Studio build
 scripts/checks.sh python studio    # only these groups: python, studio, compose
 ```
 
-The full run applies migrations and runs `alembic check`, so it needs PostgreSQL in `DATABASE_URL`. Integration tests also need `TEST_DATABASE_URL` and `TEST_REDIS_URL`; without them they are skipped. `ruff format .` and `bun run lint:fix` in `apps/studio` apply the formatting fixes.
+The Compose group validates both the deployment stack and the native development override. The full run applies migrations and runs `alembic check`, so it needs PostgreSQL in `DATABASE_URL`. Integration tests also need `TEST_DATABASE_URL` and `TEST_REDIS_URL`; without them they are skipped. `ruff format .` and `bun run lint:fix` in `apps/studio` apply the formatting fixes.
 
 Install the git hooks once with `uv run lefthook install`. Before a commit they format and lint the staged files, and before a push they run `scripts/checks.sh --fast`.
 
@@ -87,13 +87,13 @@ Install the git hooks once with `uv run lefthook install`. Before a commit they 
 ### Tests
 
 - Tests live next to each package: `packages/shared/tests`, `apps/api/tests`, `apps/inference/tests`, `ee/api/tests`, and run with `uv run pytest`.
-- Unit tests do not need PostgreSQL, Valkey, MediaMTX, or the network. Use the in-memory adapters and small fakes for ports.
+- Unit tests do not need PostgreSQL, Valkey, MediaMTX, or the network. Use the in-memory adapters and small fakes for ports. Create model fixtures in a temporary directory because `models/` holds the operator's installed bundles.
 - Integration tests use `TEST_DATABASE_URL` and `TEST_REDIS_URL`; without those variables they are skipped. Each PostgreSQL test creates and removes its own schema; Valkey tests use unique keys. CI supplies both services and runs them.
 - Name tests after the behaviour they prove, one module per source module.
 
 ### Agents
 
-The repository ships its agent setup in `.claude/`: path-scoped rules in `.claude/rules` that mirror these guidelines, and a hook that shows the agent the Ruff, Biome, and ast-grep output for every file it edits. `scripts/lint_harness.py`, part of `scripts/checks.sh`, fails when `AGENTS.md`, `CLAUDE.md`, or `.claude/` point at a file, path, or script that does not exist. Change a rule here and in `.claude/rules` together.
+The path-scoped rules in `.claude/rules` mirror these guidelines. The edit hook runs Ruff on Python files and Biome on Studio files. It applies ast-grep to Studio source outside the generated UI, matching `bun run lint:sg`. `scripts/lint_harness.py`, part of `scripts/checks.sh`, checks references in `AGENTS.md`, `CLAUDE.md`, and the repository's `.claude/` configuration. It skips nested agent worktrees. Change a rule here and in `.claude/rules` together.
 
 ## Commits
 

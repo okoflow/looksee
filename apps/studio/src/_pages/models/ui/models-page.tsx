@@ -25,19 +25,10 @@ function ModelRows() {
   const installed = useInferenceModels();
   const session = useSessionUser();
 
-  if (library.isPending || installed.isPending) {
-    return <MessageRow>Loading…</MessageRow>;
+  if (!(library.data && installed.data)) {
+    return <MessageRow>{library.isError || installed.isError ? "Couldn't load models." : "Loading…"}</MessageRow>;
   }
 
-  if (library.isError || installed.isError) {
-    return <MessageRow>Couldn't load models.</MessageRow>;
-  }
-
-  const installedIds = new Set(
-    installed.data.map((model) => {
-      return model.id;
-    })
-  );
   const libraryIds = new Set(
     library.data.map((model) => {
       return model.id;
@@ -72,9 +63,7 @@ function ModelRows() {
   const canManage = session.data?.role === "owner";
 
   return rows.map((row) => {
-    const isInstalled = installedIds.has(row.id) || row.library?.state === "installed";
-
-    return <ModelRow canManage={canManage} installed={isInstalled} key={row.id} row={row} />;
+    return <ModelRow canManage={canManage} key={row.id} row={row} />;
   });
 }
 

@@ -4,13 +4,14 @@ import httpx
 import pytest
 
 from api.adapters.filesystem.model_library import AVAILABLE_MODELS
+from api.config import Settings
 from api.entrypoints import models_init
 
 
 def test_first_start_installs_the_same_pinned_model_as_studio(monkeypatch, tmp_path):
     for name in ("DEFAULT_MODEL_ID", "DEFAULT_MODEL_URL", "DEFAULT_MODEL_SHA256"):
         monkeypatch.delenv(name, raising=False)
-    settings = type(models_init.settings)(_env_file=None, models_dir=tmp_path)
+    settings = Settings(_env_file=None, models_dir=tmp_path)
     monkeypatch.setattr(models_init, "settings", settings)
     installed = []
     monkeypatch.setattr(
@@ -26,9 +27,10 @@ def test_first_start_installs_the_same_pinned_model_as_studio(monkeypatch, tmp_p
     assert (model.url, model.sha256) == (catalog_model.url, catalog_model.sha256)
 
 
-def test_empty_url_skips_the_install(monkeypatch, tmp_path):
+def test_empty_url_still_cleans_interrupted_work(monkeypatch, tmp_path):
     monkeypatch.setattr(models_init.settings, "default_model_url", "")
     monkeypatch.setattr(models_init.settings, "models_dir", tmp_path)
+    (tmp_path / ".install-interrupted").mkdir()
 
     assert models_init.main() == 0
     assert list(tmp_path.iterdir()) == []
