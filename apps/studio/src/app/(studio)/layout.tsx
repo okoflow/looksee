@@ -18,7 +18,7 @@ export default async function StudioLayout({ children }: PropsWithChildren) {
   const defaultOpen = cookieStore.get("sidebar_state")?.value === "true";
 
   return (
-    <SidebarProvider defaultOpen={defaultOpen}>
+    <SidebarProvider defaultOpen={defaultOpen} key={user.id}>
       <AppSidebar />
 
       <SidebarInset>{children}</SidebarInset>

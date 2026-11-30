@@ -4,6 +4,7 @@ import { BookOpenIcon, BoxIcon, KeyRoundIcon, LogOutIcon, SettingsIcon, StarIcon
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { getDocsUrl, getGithubUrl } from "@/shared/config";
 import logomark from "@/shared/ui/logomark.svg";
 import {
@@ -20,6 +21,7 @@ import {
   SidebarRail,
 } from "@/shared/ui/sidebar";
 import { useLogout, useSessionUser } from "@/entities/session";
+import { stopAllWebcamSessions } from "@/features/camera/publish-webcam";
 import { formatStars, useGithubStars } from "../lib/use-github-stars";
 import { GithubMarkIcon } from "./github-mark-icon";
 
@@ -34,10 +36,15 @@ export function AppSidebar() {
 
   const logout = useLogout({
     onSuccess: () => {
+      stopAllWebcamSessions();
       router.push("/login");
       router.refresh();
     },
   });
+
+  useEffect(() => {
+    return stopAllWebcamSessions;
+  }, []);
 
   return (
     <Sidebar collapsible="icon">
