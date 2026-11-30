@@ -1,5 +1,5 @@
 ARG NODE_IMAGE=node:26-slim
-ARG BUN_IMAGE=oven/bun:1.4.4-slim
+ARG BUN_IMAGE=oven/bun:1.4.5-slim
 
 FROM ${BUN_IMAGE} AS bun
 
