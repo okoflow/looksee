@@ -178,6 +178,18 @@ def _adopt_owner(bundle: Path, models_dir: Path) -> None:
         os.chown(path, owner.st_uid, owner.st_gid)
 
 
+def hand_over(models_dir: Path, uid: int, gid: int) -> None:
+    """Give the models directory and every bundle in it to the API's user; root only."""
+    if os.geteuid() != 0:
+        logger.info("not running as root; leaving models directory ownership as is")
+        return
+
+    models_dir.mkdir(parents=True, exist_ok=True)
+    for path in (models_dir, *models_dir.rglob("*")):
+        # lchown never follows a link a bundle might carry out of the directory.
+        os.lchown(path, uid, gid)
+
+
 def remove_partial(models_dir: Path) -> None:
     """Drop work directories left behind by an interrupted install."""
     for leftover in (*models_dir.glob(".install-*"), *models_dir.glob(".remove-*")):

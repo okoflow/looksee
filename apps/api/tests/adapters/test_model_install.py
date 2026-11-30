@@ -13,6 +13,7 @@ from api.adapters.filesystem.model_install import (
     DefaultModel,
     FilesystemModelInstaller,
     ModelInstallError,
+    hand_over,
     has_any_bundle,
     install_default_model,
     remove_partial,
@@ -201,3 +202,26 @@ def test_installer_removes_a_bundle_and_rejects_unsafe_ids(tmp_path):
 
     assert list(tmp_path.iterdir()) == []
     assert not installer.is_installed("../etc")
+
+
+def test_hand_over_chowns_every_path_without_following_links(tmp_path, monkeypatch):
+    bundle = tmp_path / "people"
+    bundle.mkdir()
+    (bundle / "model.onnx").write_bytes(b"x")
+    (bundle / "escape").symlink_to("/etc")
+    chowned = []
+    monkeypatch.setattr(model_install.os, "geteuid", lambda: 0)
+    monkeypatch.setattr(model_install.os, "lchown", lambda path, uid, gid: chowned.append(path))
+
+    hand_over(tmp_path, 1000, 1000)
+
+    assert set(chowned) == {tmp_path, bundle, bundle / "model.onnx", bundle / "escape"}
+
+
+def test_hand_over_is_a_no_op_without_root(tmp_path, monkeypatch):
+    monkeypatch.setattr(model_install.os, "geteuid", lambda: 501)
+    monkeypatch.setattr(model_install.os, "lchown", lambda *args: pytest.fail("chowned"))
+
+    hand_over(tmp_path / "missing", 1000, 1000)
+
+    assert not (tmp_path / "missing").exists()

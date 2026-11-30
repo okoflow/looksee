@@ -1,4 +1,7 @@
-"""Install the default model on first start; never blocks the stack from starting."""
+"""Prepare the models directory on start: install the default model, hand it to the API.
+
+Never blocks the stack from starting.
+"""
 
 import logging
 import sys
@@ -9,6 +12,7 @@ from api.adapters.filesystem.model_install import (
     DefaultModel,
     ModelInstallError,
     download_archive,
+    hand_over,
     install_default_model,
     remove_partial,
 )
@@ -21,13 +25,33 @@ def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
     # Release downloads redirect to signed URLs; keep them out of the logs.
     logging.getLogger("httpx").setLevel(logging.WARNING)
+    try:
+        _install_default()
+    finally:
+        _hand_over()
+
+    return 0
+
+
+def _hand_over() -> None:
+    uid, gid = settings.models_owner_uid, settings.models_owner_gid
+    if uid is None or gid is None:
+        return
+
+    try:
+        hand_over(settings.models_dir, uid, gid)
+    except OSError as exc:
+        logger.warning("cannot give the models directory to %s:%s: %s", uid, gid, exc)
+
+
+def _install_default() -> None:
     if not settings.default_model_url:
         logger.info("DEFAULT_MODEL_URL is empty; skipping the default model")
-        return 0
+        return
 
     if not settings.default_model_sha256:
         logger.error("DEFAULT_MODEL_SHA256 is required with DEFAULT_MODEL_URL; skipping")
-        return 0
+        return
 
     model = DefaultModel(
         model_id=settings.default_model_id,
@@ -41,8 +65,6 @@ def main() -> int:
         logger.warning("default model not installed, the stack starts without it: %s", exc)
     except ModelInstallError:
         logger.exception("default model rejected; the stack starts without it")
-
-    return 0
 
 
 if __name__ == "__main__":
