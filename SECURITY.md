@@ -38,4 +38,4 @@ Out of scope: vulnerabilities in upstream projects such as MediaMTX, PostgreSQL,
 
 ## Dependencies
 
-Dependabot watches the uv workspace, the Studio package set, the Docker base images, `compose.yaml`, and GitHub Actions. Lock files (`uv.lock`, `pnpm-lock.yaml`) are committed, and images pin their base tags.
+Dependabot watches the uv workspace, the Studio package set, the Docker base images, `compose.yaml`, and GitHub Actions. Lock files (`uv.lock`, `bun.lock`) are committed, and images pin their base tags.

@@ -20,8 +20,8 @@ The application follows Feature-Sliced Design. Import across slices through each
 ## Run locally
 
 ```bash
-pnpm -C apps/studio install --frozen-lockfile
-pnpm -C apps/studio dev
+bun install --cwd apps/studio --frozen-lockfile
+bun run --cwd apps/studio dev
 ```
 
 The interface is served at `http://localhost:3000` and expects the API and MediaMTX on their default localhost ports.
