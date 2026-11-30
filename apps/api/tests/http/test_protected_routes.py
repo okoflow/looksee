@@ -23,6 +23,8 @@ PROTECTED = [
     ("POST", "/models/library/coco/install"),
     ("DELETE", "/models/coco"),
     ("GET", "/assets"),
+    ("GET", "/settings/retention"),
+    ("PUT", "/settings/retention"),
     ("GET", "/auth/me"),
 ]
 

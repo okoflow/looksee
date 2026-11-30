@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/evilmartians/lefthook/master/schema.json
+
+# Install once with `uv run lefthook install`. Both hooks call the same checks as CI.
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: python
+      glob: "*.py"
+      run: uv run ruff format {staged_files} && uv run ruff check --fix {staged_files}
+      stage_fixed: true
+
+    - name: studio
+      root: apps/studio/
+      glob: "*.{ts,tsx,js,mjs,json,jsonc,css}"
+      run: bun run biome check --write --no-errors-on-unmatched {staged_files}
+      stage_fixed: true
+
+pre-push:
+  jobs:
+    - name: checks
+      run: scripts/checks.sh --fast

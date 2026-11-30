@@ -81,8 +81,8 @@ function ModelRows() {
 export function ModelsPage() {
   return (
     <div className="flex flex-col">
-      <header className="flex h-12 shrink-0 items-center gap-2 border-b px-3">
-        <SidebarTrigger className="-ml-1" />
+      <header className="flex h-12 shrink-0 items-center gap-2 border-b pr-3 pl-2">
+        <SidebarTrigger />
 
         <h1 className="text-sm font-medium">Models</h1>
       </header>

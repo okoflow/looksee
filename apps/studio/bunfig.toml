@@ -1,0 +1,3 @@
+[install]
+# Refuse packages published in the last seven days, matching the Dependabot cooldown.
+minimumReleaseAge = 604800

@@ -1,0 +1,33 @@
+rule:
+  pattern: $COND && $CLASS
+  inside:
+    kind: arguments
+    inside:
+      kind: call_expression
+      has:
+        pattern: cn
+        field: function
+    stopBy:
+      not:
+        kind: parenthesized_expression
+  not:
+    has:
+      kind: comment
+      stopBy: end
+constraints:
+  CLASS:
+    kind: string
+    not:
+      any:
+        - regex: ^["']__proto__["']$
+        - has:
+            kind: escape_sequence
+            stopBy: end
+
+fix: "{ $CLASS: $COND }"
+
+id: styles-cn-object
+language: Tsx
+
+message: Pass conditional classes to cn() as an object.
+severity: error

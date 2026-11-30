@@ -63,7 +63,7 @@ interface ModelRowProps {
 }
 
 export function ModelRow({ canManage, installed, row }: ModelRowProps) {
-  const [removeOpen, setRemoveOpen] = useState(false);
+  const [isRemoveOpen, setIsRemoveOpen] = useState(false);
   const { library } = row;
   const canInstall = canManage && !installed && library !== null && library.state !== "downloading";
 
@@ -90,7 +90,7 @@ export function ModelRow({ canManage, installed, row }: ModelRowProps) {
           <Button
             aria-label={`Remove ${row.name}`}
             onClick={() => {
-              setRemoveOpen(true);
+              setIsRemoveOpen(true);
             }}
             size="icon-sm"
             variant="ghost"
@@ -100,7 +100,7 @@ export function ModelRow({ canManage, installed, row }: ModelRowProps) {
         ) : null}
       </TableCell>
 
-      <RemoveModelDialog modelId={row.id} name={row.name} onOpenChange={setRemoveOpen} open={removeOpen} />
+      <RemoveModelDialog modelId={row.id} name={row.name} onOpenChange={setIsRemoveOpen} open={isRemoveOpen} />
     </TableRow>
   );
 }

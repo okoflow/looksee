@@ -11,13 +11,13 @@ from api.adapters.persistence.accounts import SqlAlchemyAccounts
 from api.adapters.persistence.db import session_factory
 from api.adapters.persistence.deliveries import PostgresDeliveryQueue
 from api.adapters.persistence.frame_contexts import SqlAlchemyFrameContexts
-from api.adapters.persistence.retention import SqlAlchemyRetention
+from api.adapters.persistence.retention import SqlAlchemyRetention, SqlAlchemyRetentionSettings
 from api.adapters.realtime.broadcaster import broadcaster
 from api.adapters.redis.commands import publish_stream_command
 from api.adapters.state.memory import runtime_state
 from api.application.deliveries import DeliveryWorker, QueueingActions
 from api.application.frame_processing import FrameProcessingDependencies
-from api.application.retention import RetentionRule
+from api.application.retention import RetainedKind, RetentionRule, RetentionSettings
 from api.config import Settings
 
 
@@ -26,6 +26,7 @@ class RuntimeServices:
     frames: FrameProcessingDependencies
     deliveries: DeliveryWorker
     retention: tuple[RetentionRule, ...]
+    retention_settings: RetentionSettings
 
 
 async def session_user_exists(user_id: UUID) -> bool:
@@ -38,9 +39,9 @@ def build_retention_rules(settings: Settings) -> tuple[RetentionRule, ...]:
     snapshots = SnapshotFileRetention(settings.snapshots_dir)
 
     return (
-        RetentionRule("snapshots", settings.snapshot_retention_days, snapshots.purge),
-        RetentionRule("alerts", settings.alert_retention_days, stored.purge_alerts),
-        RetentionRule("deliveries", settings.delivery_retention_days, stored.purge_deliveries),
+        RetentionRule(RetainedKind.SNAPSHOTS, snapshots.purge),
+        RetentionRule(RetainedKind.ALERTS, stored.purge_alerts),
+        RetentionRule(RetainedKind.DELIVERIES, stored.purge_deliveries),
     )
 
 
@@ -60,4 +61,5 @@ def build_runtime(settings: Settings) -> RuntimeServices:
         ),
         deliveries=DeliveryWorker(deliveries, QueuedDeliverySender(settings.snapshots_dir)),
         retention=build_retention_rules(settings),
+        retention_settings=SqlAlchemyRetentionSettings(session_factory),
     )

@@ -15,13 +15,13 @@ export interface ConnectionEdge {
   target: string;
 }
 
-export interface ConnectionViolation {
+interface ConnectionViolation {
   message: string;
 }
 
 export type ConnectionVerdict = { allowed: true } | { allowed: false; violation: ConnectionViolation };
 
-export function effectiveOutputPort(sourceKind: NodeKind, rawPort: string | null | undefined): OutputPort | null {
+function effectiveOutputPort(sourceKind: NodeKind, rawPort: string | null | undefined): OutputPort | null {
   const { outputs } = NODE_POLICIES[sourceKind];
 
   if (rawPort !== null && rawPort !== undefined) {

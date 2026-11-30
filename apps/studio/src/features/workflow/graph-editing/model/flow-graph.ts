@@ -5,11 +5,11 @@ import { effectiveOutputPortId, NODE_ROLES, validateConnection } from "@/entitie
 export const NODE_TYPE_KEY = "looksee";
 export const COMMENT_TYPE_KEY = "comment";
 
-export interface FlowNodeData extends Record<string, unknown> {
+interface FlowNodeData extends Record<string, unknown> {
   config: NodeData;
 }
 
-export interface CommentNodeData extends Record<string, unknown> {
+interface CommentNodeData extends Record<string, unknown> {
   text: string;
 }
 

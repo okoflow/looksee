@@ -14,12 +14,12 @@ export const eventKindSchema = z
   .max(EVENT_KIND_MAX_LENGTH)
   .regex(/^[A-Z][A-Z0-9_]*$/u);
 
-export const inferenceModelClassSchema = z.object({
+const inferenceModelClassSchema = z.object({
   label: z.string().min(1).max(128),
   event_kind: eventKindSchema.nullable(),
 });
 
-export const inferenceModelSchema = z.object({
+const inferenceModelSchema = z.object({
   id: modelIdSchema,
   name: z.string().min(1).max(128),
   classes: z.array(inferenceModelClassSchema),
@@ -30,7 +30,7 @@ export const inferenceModelsSchema = z.array(inferenceModelSchema);
 
 export type InferenceModel = z.infer<typeof inferenceModelSchema>;
 
-export const libraryModelStateSchema = z.enum(["available", "downloading", "installed", "failed"]);
+const libraryModelStateSchema = z.enum(["available", "downloading", "installed", "failed"]);
 
 export const libraryModelSchema = z.object({
   id: modelIdSchema,

@@ -28,6 +28,7 @@ from api.entrypoints.http.routers import (
     health,
     media,
     models,
+    retention,
     workflows,
     ws,
 )
@@ -44,7 +45,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     )
     delivery_task = asyncio.create_task(app.state.runtime.deliveries.run(), name="deliveries")
     retention_task = asyncio.create_task(
-        run_retention_loop(settings.retention_interval_seconds, app.state.runtime.retention),
+        run_retention_loop(
+            settings.retention_interval_seconds,
+            app.state.runtime.retention,
+            app.state.runtime.retention_settings,
+        ),
         name="retention",
     )
     try:
@@ -90,6 +95,7 @@ def create_app() -> FastAPI:
     application.include_router(alerts.router)
     application.include_router(credentials.router)
     application.include_router(deliveries.router)
+    application.include_router(retention.router)
     application.include_router(assets.router)
     application.include_router(ws.router)
 

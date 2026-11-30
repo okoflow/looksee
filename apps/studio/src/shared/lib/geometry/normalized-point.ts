@@ -6,7 +6,7 @@ const COORDINATE_SCALE = 10 ** COORDINATE_DECIMALS;
 
 const normalizedCoordinateSchema = z.number().min(0).max(1);
 
-export const normalizedPointSchema = z.tuple([normalizedCoordinateSchema, normalizedCoordinateSchema]);
+const normalizedPointSchema = z.tuple([normalizedCoordinateSchema, normalizedCoordinateSchema]);
 
 export const normalizedPolygonSchema = z.array(normalizedPointSchema);
 

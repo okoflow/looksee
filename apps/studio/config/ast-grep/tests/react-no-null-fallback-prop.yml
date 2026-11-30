@@ -1,0 +1,12 @@
+id: react-no-null-fallback-prop
+
+valid:
+  - <PlanSummary entitlements={entitlements} />
+  - <Field error={errors.form ?? t("fallback")} />
+  - const offer = flash.offer ?? null;
+  - <Stack>{children ?? null}</Stack>
+
+invalid:
+  - <PlanSummary entitlements={entitlements ?? null} />
+  - <EntryForm conversationId={conversation?.id ?? null} submitLabel={label} />
+  - <Deferred data="candidates"><CaptureForm candidates={candidates ?? null}></CaptureForm></Deferred>

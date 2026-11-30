@@ -174,7 +174,7 @@ function AssetPreviewCard({ asset, isSelected, onSelect }: AssetPreviewCardProps
     <button
       className={cn(
         "hover:border-ring/60 focus-visible:ring-ring flex flex-col overflow-hidden rounded-lg border text-left transition-colors outline-none focus-visible:ring-2",
-        isSelected && "border-ring ring-ring/40 ring-2"
+        { "border-ring ring-ring/40 ring-2": isSelected }
       )}
       onClick={handleClick}
       onMouseEnter={handleMouseEnter}

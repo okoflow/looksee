@@ -36,7 +36,7 @@ const numericConditionOperatorSchema = z.enum(["eq", "neq", "gt", "gte", "lt", "
 const nodeIdSchema = z.string().min(1).max(128);
 const edgeIdSchema = z.string().min(1).max(256);
 
-export const ifElseConditionSchema = z.discriminatedUnion("field", [
+const ifElseConditionSchema = z.discriminatedUnion("field", [
   z.object({
     field: z.literal("event_kind"),
     operator: z.enum(["is", "is_not"]),
@@ -59,7 +59,7 @@ export const ifElseConditionSchema = z.discriminatedUnion("field", [
   }),
 ]);
 
-export const nodeDataSchema = z.discriminatedUnion("kind", [
+const nodeDataSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("camera_source"),
     name: z.string().min(1).max(TEXT_LIMITS.cameraName),
@@ -167,36 +167,36 @@ export const nodeDataSchema = z.discriminatedUnion("kind", [
   }),
 ]);
 
-export const nodePositionSchema = z.object({ x: z.number().finite(), y: z.number().finite() });
+const nodePositionSchema = z.object({ x: z.number().finite(), y: z.number().finite() });
 
-export const workflowNodeSchema = z.object({
+const workflowNodeSchema = z.object({
   id: nodeIdSchema,
   position: nodePositionSchema,
   data: nodeDataSchema,
 });
 
-export const workflowEdgeBranchSchema = z.enum(["if", "else"]);
+const workflowEdgeBranchSchema = z.enum(["if", "else"]);
 
-export const workflowEdgeSchema = z.object({
+const workflowEdgeSchema = z.object({
   id: edgeIdSchema,
   source: nodeIdSchema,
   target: nodeIdSchema,
   branch: workflowEdgeBranchSchema.nullable().optional(),
 });
 
-export const canvasCommentSchema = z.object({
+const canvasCommentSchema = z.object({
   id: nodeIdSchema,
   position: nodePositionSchema,
   text: z.string().max(TEXT_LIMITS.commentText),
 });
 
-export const workflowGraphSchema = z.object({
+const workflowGraphSchema = z.object({
   nodes: z.array(workflowNodeSchema).max(200),
   edges: z.array(workflowEdgeSchema).max(400),
   comments: z.array(canvasCommentSchema).max(100).optional(),
 });
 
-export const workflowCameraSchema = z.object({
+const workflowCameraSchema = z.object({
   id: uuidSchema,
   node_id: nodeIdSchema,
   name: z.string().min(1).max(TEXT_LIMITS.cameraName),
@@ -229,7 +229,6 @@ export const workflowUpdateSchema = workflowCreateSchema.extend({ enabled: z.boo
 
 export type SourceType = z.infer<typeof sourceTypeSchema>;
 export type CameraStatus = z.infer<typeof cameraStatusSchema>;
-export type CanvasComment = z.infer<typeof canvasCommentSchema>;
 export type IfElseCondition = z.infer<typeof ifElseConditionSchema>;
 export type NodeData = z.infer<typeof nodeDataSchema>;
 export type NodeKind = NodeData["kind"];

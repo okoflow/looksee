@@ -1,0 +1,14 @@
+rule:
+  pattern: $VALUE ?? null
+  inside:
+    kind: jsx_expression
+    inside:
+      kind: jsx_attribute
+
+id: react-no-null-fallback-prop
+language: Tsx
+
+message: Pass the prop as is, without ?? null in the parent; the child's prop type accepts undefined.
+severity: error
+
+fix: $VALUE

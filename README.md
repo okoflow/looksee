@@ -20,7 +20,7 @@ Looksee watches live streams, browser webcams, and video files, runs ONNX object
 ## What it does
 
 - **Any camera.** RTSP, RTMP, SRT, and WHEP streams, browser webcams published over WebRTC, and video files looped as live streams.
-- **Models.** A general object detector is installed on first start, and you can drop your own bundle into `models/`; detection runs on ONNX Runtime with CPU, CUDA, or CoreML providers and ByteTrack tracking.
+- **Models.** Compose installs a general object detector on first start. The owner can download or remove models in Studio, or add a custom bundle under `models/`. Detection uses ONNX Runtime and ByteTrack.
 - **Visual workflows.** Chain detection with class, zone, size, schedule, debounce, and if/else filters, then fan out to actions.
 - **Actions that reach people.** Alerts with history, annotated snapshots, webhooks, Telegram, Discord, email, and MQTT. Slack, line crossing, dwell time, and counting are part of the Enterprise edition.
 - **Live monitor.** Low-latency WebRTC playback with detection overlays, an event feed, and alert history next to every camera.
@@ -68,6 +68,14 @@ Open [http://127.0.0.1:3000](http://127.0.0.1:3000) and create the owner account
 > [SECURITY.md](SECURITY.md) before exposing it further.
 
 On first start, Compose installs a general object detector into an empty `models/`: D-FINE-S trained on COCO (80 everyday classes such as person, car, and dog), downloaded from a [GitHub release](https://github.com/okoflow/looksee/releases/tag/model-dfine-s-coco-v1) and checked against a pinned SHA-256. Set `DEFAULT_MODEL_URL` to an empty value to skip it. Your own model is a directory under `models/` with a `manifest.json` and a `model.onnx` exported from D-FINE; the API picks it up on the next request. The [documentation](https://github.com/okoflow/looksee-docs) explains the bundle format and how to export a model.
+
+### Upgrading from 0.3.0
+
+The owner sets how long to keep snapshots, alerts, and finished deliveries in
+**Settings → Retention**. The default is 30 days for each, including upgrades
+from 0.3.0. Cleanup runs when the API starts. To keep older records, follow the
+[upgrade instructions](https://github.com/okoflow/looksee-docs/blob/main/en/deployment.md#retention-on-upgrade)
+before starting the new API.
 
 ## Documentation
 

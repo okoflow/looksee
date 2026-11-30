@@ -18,7 +18,7 @@ interface PointsPadProps {
   previewTitle: string;
   shape: "line" | "polygon";
   unitLabel: string;
-  upstreamSource: CameraSourceNodeData | null;
+  upstreamSource?: CameraSourceNodeData | null;
 }
 
 export function PointsPad({

@@ -1,0 +1,39 @@
+rule:
+  inside:
+    any:
+      - kind: jsx_self_closing_element
+        inside:
+          matches: layout-parent
+      - kind: jsx_opening_element
+        inside:
+          kind: jsx_element
+          inside:
+            matches: layout-parent
+  matches: margin-class-attribute
+utils:
+  layout-parent:
+    kind: jsx_element
+    has:
+      kind: jsx_opening_element
+      any:
+        - has:
+            kind: identifier
+            regex: ^FieldGroup$
+        - has:
+            has:
+              kind: string
+              regex: (^|["\s:])(inline-)?(flex|grid)($|["\s])
+              stopBy: end
+            matches: class-name-attribute
+  margin-class-attribute:
+    has:
+      kind: string
+      regex: (^|["\s:])-?m[trblxyse]?-(0\.5|[1-9]\d*(\.5)?|px)(["\s]|$)
+      stopBy: end
+    matches: class-name-attribute
+
+id: layout-no-child-margins
+language: Tsx
+
+message: A flex or grid parent spaces its children with gap or space-*; a child does not take a margin utility.
+severity: error
