@@ -4,7 +4,7 @@ import { useInvalidatingMutation } from "@/shared/api";
 import type { RetentionSettings } from "../model/schema";
 import { retentionSettings } from "./retention-settings";
 
-export const retentionSettingsQueryKeys = {
+const retentionSettingsQueryKeys = {
   root: ["settings", "retention"] as const,
 };
 
