@@ -112,6 +112,7 @@ services:
     environment:
       MTX_LOGLEVEL: ${MTX_LOGLEVEL:-info}
       MTX_AUTHHTTPADDRESS: ${MTX_AUTHHTTPADDRESS:-http://api:8000/internal/media/auth}
+      MTX_WEBRTCLOCALUDPADDRESS: ":${MTX_WEBRTC_ICE_PORT:-8189}"
       MTX_WEBRTCADDITIONALHOSTS: ${WEBRTC_HOST_IP:?set WEBRTC_HOST_IP in .env (127.0.0.1 locally, the box LAN IP on-prem)}
     # The -ffmpeg variant ships ffmpeg for looping file sources via runOnDemand.
     image: bluenviron/mediamtx:1.21.4-ffmpeg
@@ -121,7 +122,7 @@ services:
     ports:
       - "${MTX_RTSP_PORT:-8554}:8554"
       - "${MTX_WEBRTC_PORT:-8889}:8889"
-      - "${MTX_WEBRTC_ICE_PORT:-8189}:8189/udp"
+      - "${MTX_WEBRTC_ICE_PORT:-8189}:${MTX_WEBRTC_ICE_PORT:-8189}/udp"
       - "127.0.0.1:9997:9997"
 
   models-init:
