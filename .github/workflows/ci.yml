@@ -46,7 +46,7 @@ jobs:
     services:
       # Primary keys default to uuidv7(), a native function from PostgreSQL 18 on.
       postgres:
-        image: postgres:18-alpine
+        image: postgres:19-alpine
         env:
           POSTGRES_USER: looksee
           POSTGRES_PASSWORD: looksee

@@ -90,7 +90,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-looksee}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:-looksee}
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     volumes:
       - postgres_data:/var/lib/postgresql
     healthcheck:
@@ -297,6 +297,7 @@ volumes:
   redis_data:
 
   postgres_data:
+    name: ${POSTGRES_VOLUME_NAME:-${COMPOSE_PROJECT_NAME}_postgres_data}
 
   api_snapshots:
 
