@@ -63,7 +63,9 @@ interface ModelRowProps {
 
 export function ModelRow({ canManage, row }: ModelRowProps) {
   const [isRemoveOpen, setIsRemoveOpen] = useState(false);
+
   const { library } = row;
+
   const isInstalled = library === null || library.state === "installed";
   const canInstall = canManage && !isInstalled && library.state !== "downloading";
 

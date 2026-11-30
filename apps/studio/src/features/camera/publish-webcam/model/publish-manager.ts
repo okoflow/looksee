@@ -106,6 +106,7 @@ async function attemptPublish(cameraId: string, session: PublishSession): Promis
   session.generation += 1;
 
   const { generation } = session;
+
   const controller = new AbortController();
 
   session.closePeer = () => {
@@ -130,6 +131,7 @@ async function attemptPublish(cameraId: string, session: PublishSession): Promis
     emit();
 
     const authorization = await getCameraMediaAuthorization(cameraId, "publish", controller.signal);
+
     const { close, peerConnection } = await publishWhip(
       cameraWhipUrl(cameraId),
       authorization,

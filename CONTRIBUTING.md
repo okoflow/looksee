@@ -81,6 +81,7 @@ Install the git hooks once with `uv run lefthook install`. Before a commit they 
 ### Studio
 
 - Studio follows Feature-Sliced Design: `app`, `_pages`, `widgets`, `features`, `entities`, `shared`. Import across slices only through a slice's `index.ts`; `bun run lint:fsd` checks the boundaries.
+- Group hooks, standalone destructuring, derived values, and the return into separate paragraphs with one blank line between them. Keep related calculations such as `isInstalled` and `canInstall` together.
 - Biome, configured through Ultracite, formats and lints the code. Add components from shadcn into `src/shared/ui`.
 - Runtime configuration comes from `RUNTIME_*` variables validated on the server; never read `process.env` in client code.
 

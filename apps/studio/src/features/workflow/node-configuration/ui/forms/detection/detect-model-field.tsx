@@ -13,6 +13,7 @@ export function DetectModelField({ modelId, onChange }: DetectModelFieldProps) {
   const models = useInferenceModels();
 
   const { isLoading } = models;
+
   const isUnavailable = isModelMissing(modelId, models.data);
   const isInvalid = isUnavailable || models.isError;
 

@@ -10,6 +10,7 @@ export async function getCameraMediaAuthorization(
 ): Promise<string> {
   const id = uuidSchema.parse(cameraId);
   const payload: unknown = await api.post(`cameras/${id}/media-access`, { json: { action }, signal }).json();
+
   const { token } = mediaAccessSchema.parse(payload);
 
   return `Bearer ${token}`;

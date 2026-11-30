@@ -35,6 +35,7 @@ export function WorkflowMonitor({ workflow }: WorkflowMonitorProps) {
   const [activeTab, setActiveTab] = useState("feed");
 
   const selectedCamera = activeCamera(workflow.cameras, cameraNodeId);
+
   const { detectionFrame, feed } = useCameraChannel(selectedCamera?.id ?? null);
   const localStream = usePublishStream(selectedCamera?.id ?? null);
 

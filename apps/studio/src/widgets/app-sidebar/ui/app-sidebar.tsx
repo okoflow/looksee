@@ -26,7 +26,9 @@ import { GithubMarkIcon } from "./github-mark-icon";
 export function AppSidebar() {
   const pathname = usePathname();
   const router = useRouter();
+
   const githubUrl = getGithubUrl();
+
   const stars = useGithubStars(githubUrl);
   const session = useSessionUser();
 
