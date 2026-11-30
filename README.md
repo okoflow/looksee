@@ -69,6 +69,14 @@ Open [http://127.0.0.1:3000](http://127.0.0.1:3000) and create the owner account
 
 On first start, Compose installs a general object detector into an empty `models/`: D-FINE-S trained on COCO (80 everyday classes such as person, car, and dog), downloaded from a [GitHub release](https://github.com/okoflow/looksee/releases/tag/model-dfine-s-coco-v1) and checked against a pinned SHA-256. Set `DEFAULT_MODEL_URL` to an empty value to skip it. Your own model is a directory under `models/` with a `manifest.json` and a `model.onnx` exported from D-FINE; the API picks it up on the next request. The [documentation](https://github.com/okoflow/looksee-docs) explains the bundle format and how to export a model.
 
+### Upgrading from 0.3.0
+
+The owner sets how long to keep snapshots, alerts, and finished deliveries in
+**Settings → Retention**. The default is 30 days for each, including upgrades
+from 0.3.0. Cleanup runs when the API starts. To keep older records, follow the
+[upgrade instructions](https://github.com/okoflow/looksee-docs/blob/main/en/deployment.md#retention-on-upgrade)
+before starting the new API.
+
 ## Documentation
 
 Guides and reference live in [looksee-docs](https://github.com/okoflow/looksee-docs), available in English, Russian, Hebrew, and Korean.

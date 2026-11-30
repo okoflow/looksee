@@ -48,7 +48,6 @@ class Settings(BaseSettings):
 
     snapshots_dir: Path = Path("./data/snapshots")
 
-    # Days to keep each kind of stored evidence; 0 keeps it forever.
     retention_interval_seconds: float = Field(default=3600.0, gt=0.0, allow_inf_nan=False)
 
     secret_key: str | None = None
