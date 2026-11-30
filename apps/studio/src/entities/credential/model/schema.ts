@@ -22,13 +22,13 @@ export const credentialSchema = z.object({
 
 export const credentialsSchema = z.array(credentialSchema);
 
-export const credentialCreateSchema = z.object({
+const credentialCreateSchema = z.object({
   name: z.string().min(1).max(128),
   type: credentialTypeSchema,
   payload: z.record(z.string(), z.unknown()),
 });
 
-export const credentialUpdateSchema = z.object({
+const credentialUpdateSchema = z.object({
   name: z.string().min(1).max(128).optional(),
   payload: z.record(z.string(), z.unknown()).optional(),
 });

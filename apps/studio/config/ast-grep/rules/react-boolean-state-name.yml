@@ -1,0 +1,30 @@
+rule:
+  kind: array_pattern
+  inside:
+    kind: variable_declarator
+    field: name
+    has:
+      field: value
+      kind: call_expression
+      all:
+        - has:
+            field: function
+            regex: ^(React\.)?useState$
+        - any:
+            - has:
+                field: arguments
+                has:
+                  any:
+                    - kind: "true"
+                    - kind: "false"
+            - has:
+                field: type_arguments
+                regex: ^<boolean>$
+  not:
+    regex: ^\[(is|has|can|should)[A-Z]\w*, set(Is|Has|Can|Should)[A-Z]\w*\]$
+
+id: react-boolean-state-name
+language: Tsx
+
+message: Name boolean state is, has, can or should plus an adjective, and its setter set plus the same name.
+severity: error

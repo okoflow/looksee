@@ -7,9 +7,8 @@ updates:
       prefix: build
       include: scope
     cooldown:
-      default-days: 3
+      default-days: 7
       semver-major-days: 30
-      semver-minor-days: 7
     directory: /
     groups:
       uv-minor-patch:
@@ -31,9 +30,8 @@ updates:
       prefix: build
       include: scope
     cooldown:
-      default-days: 3
+      default-days: 7
       semver-major-days: 30
-      semver-minor-days: 7
     directory: /apps/studio
     groups:
       npm-minor-patch:
@@ -55,7 +53,7 @@ updates:
       prefix: build
       include: scope
     cooldown:
-      default-days: 3
+      default-days: 7
     directories:
       - /apps/api
       - /apps/inference
@@ -80,7 +78,7 @@ updates:
       prefix: build
       include: scope
     cooldown:
-      default-days: 3
+      default-days: 7
     directory: /
     groups:
       compose-minor-patch:
@@ -102,7 +100,7 @@ updates:
       prefix: build
       include: scope
     cooldown:
-      default-days: 3
+      default-days: 7
     directory: /
     groups:
       actions-minor-patch:

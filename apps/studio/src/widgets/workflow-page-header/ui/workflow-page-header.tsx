@@ -13,8 +13,8 @@ interface WorkflowPageHeaderProps {
 
 export function WorkflowPageHeader({ children, workflow }: PropsWithChildren<WorkflowPageHeaderProps>) {
   return (
-    <header className="relative flex h-12 shrink-0 items-center gap-2 border-b px-3">
-      <SidebarTrigger className="-ml-1" />
+    <header className="relative flex h-12 shrink-0 items-center gap-2 border-b pr-3 pl-2">
+      <SidebarTrigger />
 
       <nav className="flex min-w-0 items-center gap-1.5 text-sm">
         <Link className="text-muted-foreground hover:text-foreground transition" href="/">
