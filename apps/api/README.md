@@ -24,7 +24,7 @@ Complete the root [development setup](../../CONTRIBUTING.md#development-setup) f
 
 ```bash
 uv run --package looksee-api alembic -c apps/api/alembic.ini upgrade head
-uv run --package looksee-api fastapi dev apps/api/src/api/main.py
+uv run --package looksee-api fastapi dev --host 0.0.0.0 apps/api/src/api/main.py
 ```
 
 The running service exposes OpenAPI at `http://localhost:8000/docs`. Apply migrations before starting the API. Verify ORM changes with `uv run --package looksee-api alembic -c apps/api/alembic.ini check`.

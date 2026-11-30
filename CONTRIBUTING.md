@@ -37,14 +37,16 @@ uv sync --all-packages --extra cpu
 (cd apps/studio && bun install --frozen-lockfile)
 ```
 
-Run the infrastructure in containers and the services natively. Set private `POSTGRES_PASSWORD`, `MTX_MEDIA_PASSWORD`, and `STORAGE_PASSWORD` values in `.env`. For native services, set `DATABASE_URL` to the local PostgreSQL address and `S3_ENDPOINT_URL=http://localhost:9000`, `S3_ACCESS_KEY_ID=looksee`, and `S3_SECRET_ACCESS_KEY` to the storage password. `compose.native.yaml` connects MediaMTX to the host API and shares the host playback cache. The API must be reachable before media playback starts.
+Run the infrastructure in containers and the services natively. Set private `POSTGRES_PASSWORD`, `MTX_MEDIA_PASSWORD`, and `STORAGE_PASSWORD` values in `.env`. Set `DATABASE_URL` to the local PostgreSQL address and `S3_ENDPOINT_URL=http://localhost:9000`, `S3_ACCESS_KEY_ID=looksee`, and `S3_SECRET_ACCESS_KEY` to the storage password.
+
+The example sets `REDIS_URL=redis://localhost:6379/0` and `MEDIAMTX_RTSP_URL=rtsp://localhost:8554` for the native inference service. If you change the published ports, update these URLs too. `compose.native.yaml` points MediaMTX at the host API and shares the host playback cache. Bind the development API to an address reachable from the container on your trusted development network.
 
 ```bash
 mkdir -p data/media-cache
 docker compose -f compose.yaml -f compose.native.yaml up -d --build postgres redis mediamtx storage-init
 
 uv run --package looksee-api alembic -c apps/api/alembic.ini upgrade head
-uv run --package looksee-api fastapi dev apps/api/src/api/main.py
+uv run --package looksee-api fastapi dev --host 0.0.0.0 apps/api/src/api/main.py
 uv run --package looksee-inference faststream run inference.main:app
 (cd apps/studio && bun run dev)
 ```
