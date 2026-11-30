@@ -24,6 +24,7 @@ export function BoundingBoxOverlay({ videoRef, frame }: BoundingBoxOverlayProps)
 
   const frameSize = { width: frame.frameWidth, height: frame.frameHeight };
   const scale = containScale(displaySize, frameSize);
+
   const { left: offsetX, top: offsetY } = fitContainBox(displaySize, frameSize);
 
   return (

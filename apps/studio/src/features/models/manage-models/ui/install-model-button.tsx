@@ -16,6 +16,7 @@ export function InstallModelButton({ model }: InstallModelButtonProps) {
       toast.error(error.message);
     },
   });
+
   const retry = model.state === "failed";
 
   return (
