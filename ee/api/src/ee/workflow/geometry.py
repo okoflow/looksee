@@ -35,6 +35,7 @@ def line_crossing_matches(
 ) -> bool:
     if not segments_intersect(previous, current, line_start, line_end):
         return False
+
     if direction == "any":
         return True
 

@@ -28,6 +28,7 @@ async def postgres_sessions():
         yield async_sessionmaker(engine, expire_on_commit=False)
     finally:
         await engine.dispose()
+
         async with administration.begin() as connection:
             await connection.execute(text(f'DROP SCHEMA "{schema}" CASCADE'))
         await administration.dispose()

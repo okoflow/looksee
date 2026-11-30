@@ -54,6 +54,7 @@ def decide_worker_event(
     if desired is None:
         if event.revision != target.runtime_revision:
             return WorkerStatusDecision(stop_command=_orphan_stop(event))
+
         if not isinstance(event, WorkerStopped):
             return WorkerStatusDecision(stop_command=_orphan_stop(event))
 

@@ -25,8 +25,10 @@ class DesiredRunReport(Protocol):
 def matches_desired_run(report: DesiredRunReport, desired: StartStream) -> bool:
     if report.workflow_id != desired.workflow_id:
         return False
+
     if report.revision != desired.revision:
         return False
+
     if report.run_id != desired.run_id:
         return False
 
@@ -53,10 +55,13 @@ def start_is_current(
 ) -> bool:
     if current is None:
         return False
+
     if force_restart:
         return False
+
     if current.revision != runtime_revision:
         return False
+
     if current.workflow_id != workflow_id:
         return False
 

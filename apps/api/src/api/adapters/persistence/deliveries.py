@@ -48,6 +48,7 @@ class PostgresDeliveryQueue:
             .limit(1)
             .with_for_update(skip_locked=True)
         )
+
         async with self._sessions() as session:
             row = (await session.execute(statement)).scalar_one_or_none()
             if row is None:
@@ -59,6 +60,7 @@ class PostgresDeliveryQueue:
                 row.status = "failed"
                 row.last_error = "invalid persisted delivery"
                 await session.commit()
+
                 return None
 
             row.status = "processing"
@@ -66,6 +68,7 @@ class PostgresDeliveryQueue:
             lease_id = uuid4()
             row.lease_id = lease_id
             row.lease_until = now + timedelta(seconds=60)
+
             job = DeliveryJob(row.id, lease_id, row.attempts, request)
             await session.commit()
 
@@ -87,6 +90,7 @@ class PostgresDeliveryQueue:
             .where(Delivery.id == job.id, Delivery.lease_id == job.lease_id)
             .values(**fields, lease_id=None, lease_until=None)
         )
+
         async with self._sessions() as session:
             await session.execute(statement)
             await session.commit()
@@ -110,6 +114,7 @@ class PostgresDeliveryQueue:
             .values(status="pending", attempts=0, available_at=datetime.now(UTC), last_error=None)
             .returning(Delivery.id)
         )
+
         async with self._sessions() as session:
             found = (await session.execute(statement)).scalar_one_or_none()
             await session.commit()

@@ -99,9 +99,11 @@ class ModelLibrary:
         _require_owner(actor)
         model = self._model(model_id)
         self._require_not_removing(model_id)
+
         listing = self._listing(model)
         if listing.state is InstallState.INSTALLED:
             raise ResourceConflictError("model is already installed")
+
         if listing.state is InstallState.DOWNLOADING:
             return listing
 
@@ -114,9 +116,11 @@ class ModelLibrary:
     async def remove(self, model_id: str, actor: Account, usage: ModelUsage) -> None:
         _require_owner(actor)
         self._require_not_removing(model_id)
+
         state = self._listing_state(model_id)
         if state is InstallState.DOWNLOADING:
             raise ResourceConflictError("model is still downloading")
+
         if state is not InstallState.INSTALLED:
             raise ResourceNotFoundError("model is not installed")
 
@@ -139,6 +143,7 @@ class ModelLibrary:
 
     async def _remove_bundle(self, model_id: str) -> None:
         await asyncio.to_thread(self._installer.remove, model_id)
+
         self._jobs.pop(model_id, None)
         self._on_change(model_id)
 
@@ -186,8 +191,10 @@ class ModelLibrary:
         job = self._jobs.get(model_id)
         if job is not None and job.task is not None:
             return InstallState.DOWNLOADING
+
         if self._installer.is_installed(model_id):
             return InstallState.INSTALLED
+
         if job is not None and job.error is not None:
             return InstallState.FAILED
 

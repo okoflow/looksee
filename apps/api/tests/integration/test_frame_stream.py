@@ -79,4 +79,5 @@ async def test_stream_delivers_frames_to_realtime_and_workflow(
         assert effects.actions[0][1].kind == "PERSON_DETECTED"
     finally:
         await broker.stop()
+
         await valkey.delete(stream)

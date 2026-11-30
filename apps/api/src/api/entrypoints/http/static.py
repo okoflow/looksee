@@ -23,6 +23,7 @@ class AuthenticatedStaticFiles(StaticFiles):
             if user_id is None or not await self._user_exists(user_id):
                 response = JSONResponse({"detail": "authentication required"}, status_code=401)
                 await response(scope, receive, send)
+
                 return
 
         await super().__call__(scope, receive, send)
@@ -39,6 +40,7 @@ def _scope_user_id(scope: Scope) -> UUID | None:
         cookies.load(cookie_header.decode("latin-1"))
     except CookieError:
         return None
+
     morsel = cookies.get(SESSION_COOKIE)
     if morsel is None:
         return None

@@ -21,6 +21,7 @@ EventKind = Annotated[str, Field(pattern=r"^[A-Z][A-Z0-9_]*$", max_length=64)]
 
 MODEL_FILENAME = "model.onnx"
 MANIFEST_FILENAME = "manifest.json"
+
 _MODEL_ID = TypeAdapter(ModelId)
 
 

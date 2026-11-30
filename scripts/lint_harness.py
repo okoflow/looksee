@@ -46,6 +46,7 @@ def glob_base(glob: str) -> Path:
     for part in Path(glob).parts:
         if any(character in part for character in "*?[{"):
             break
+
         fixed.append(part)
 
     return ROOT.joinpath(*fixed)
@@ -88,6 +89,7 @@ def check_instructions(path: Path, scripts: set[str]) -> list[str]:
         if not match["target"].startswith(("http://", "https://", "mailto:", "#"))
     ]
     references += code_paths(text)
+
     for reference in references:
         if reference and not resolves(reference, bases):
             problems.append(f"missing path: {reference}")
@@ -128,6 +130,7 @@ def main() -> int:
     for path in [ROOT / ".claude/settings.json"]:
         if not path.is_file():
             continue
+
         relative = path.relative_to(ROOT)
         problems += [f"{relative}: {problem}" for problem in check_settings(path)]
 

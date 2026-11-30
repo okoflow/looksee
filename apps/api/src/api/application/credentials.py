@@ -102,6 +102,7 @@ async def update_credential(
         credential.encrypted_payload = encrypt_payload(validated)
 
     credential_name = credential.name
+
     try:
         await session.commit()
     except IntegrityError as exc:
@@ -153,8 +154,10 @@ async def _translate_integrity_error(
     name: str,
 ) -> None:
     await session.rollback()
+
     if not _is_name_conflict(exc):
         raise exc
+
     raise ResourceConflictError(f"Credential named '{name}' already exists") from None
 
 
@@ -163,6 +166,7 @@ def _is_name_conflict(exc: IntegrityError) -> bool:
     while cause is not None:
         if getattr(cause, "constraint_name", None) == _NAME_CONSTRAINT:
             return True
+
         cause = cause.__cause__
 
     return False

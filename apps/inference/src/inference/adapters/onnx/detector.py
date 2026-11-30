@@ -89,6 +89,7 @@ class Detector:
     def __init__(self, model_path: Path, labels: dict[int, str]) -> None:
         options = _session_options()
         providers = _resolve_providers()
+
         try:
             session, self._adapter = _open(model_path, options, providers)
         except UnsupportedModelError:
@@ -98,6 +99,7 @@ class Detector:
             # base below Exception, so any failure here is treated as a provider one.
             if providers == _CPU_PROVIDERS:
                 raise
+
             logger.warning(
                 "providers %s failed on model %s, falling back to CPU: %s",
                 providers,
@@ -105,6 +107,7 @@ class Detector:
                 exc,
             )
             session, self._adapter = _open(model_path, options, _CPU_PROVIDERS)
+
         self._labels = labels
 
         logger.info(
@@ -153,6 +156,7 @@ class _CachedDetector:
 def _bundle_revision(directory: Path) -> tuple[int, int, int]:
     # The library publishes immutable bundles by renaming the complete directory.
     stat = directory.stat()
+
     return stat.st_dev, stat.st_ino, stat.st_ctime_ns
 
 
@@ -173,9 +177,11 @@ class DetectorRegistry:
                 )
             except Exception:
                 self._detectors.pop(model_id, None)
+
                 raise
 
             self._detectors[model_id] = current
+
             return current.detector
 
     def _current(self, model_path: Path, cached: _CachedDetector | None) -> _CachedDetector:
@@ -190,6 +196,7 @@ class DetectorRegistry:
             except Exception:
                 if _bundle_revision(model_path.parent) != revision:
                     continue
+
                 raise
 
             if _bundle_revision(model_path.parent) == revision:

@@ -49,8 +49,10 @@ class MediaAccess:
 
     async def issue(self, user_id: UUID, camera_id: UUID, action: MediaAction) -> str:
         source = await self._repository.camera_source(camera_id)
+
         if source is None:
             raise ResourceNotFoundError("camera not found")
+
         if action == "publish" and source != CameraSource.WEBRTC:
             raise InvalidCredentialsError("this camera does not accept browser publishers")
 
@@ -72,8 +74,10 @@ class MediaAccess:
             and hmac.compare_digest(user.encode(), self._service_user.encode())
             and hmac.compare_digest(password.encode(), self._service_password.encode())
         )
+
         if action == "api":
             return service
+
         if action not in ("read", "publish"):
             return False
 
@@ -81,23 +85,29 @@ class MediaAccess:
             camera_id = UUID(path)
         except ValueError:
             return False
+
         if path != str(camera_id):
             return False
 
         source = await self._repository.camera_source(camera_id)
+
         if source is None:
             return False
+
         if service and action == "read":
             return True
+
         if action == "publish" and source == CameraSource.FILE and protocol == "rtsp":
             try:
                 return ip_address(ip).is_loopback
             except ValueError:
                 return False
+
         if action == "publish" and source != CameraSource.WEBRTC:
             return False
 
         grant = self._tokens.decode(token)
+
         if grant is None or grant.camera_id != camera_id or grant.action != action:
             return False
 

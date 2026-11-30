@@ -86,15 +86,19 @@ async def handle_detection_frame(
     frame: DetectionFrame, dependencies: FrameProcessingDependencies
 ) -> None:
     context, should_stop = await _load_frame_context(frame, dependencies.contexts)
+
     if should_stop:
         await _stop_frame_run(frame, dependencies.publish_command)
+
         return
+
     if context is None:
         return
 
     model = await asyncio.to_thread(dependencies.catalog.get, context.desired.config.model_id)
     if model is None:
         logger.warning("dropping frame for unavailable model=%s", context.desired.config.model_id)
+
         return
 
     try:
@@ -179,8 +183,10 @@ async def _load_frame_context(
 
     if row is None:
         return None, True
+
     if row.workflow_id != frame.workflow_id:
         return None, True
+
     if row.start_command is None:
         return None, True
 

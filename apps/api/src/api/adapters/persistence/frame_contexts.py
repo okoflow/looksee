@@ -31,6 +31,7 @@ class SqlAlchemyFrameContexts:
             .join(Workflow, Workflow.id == Camera.workflow_id)
             .where(Camera.id == camera_id)
         )
+
         async with self._sessions() as session:
             row = (await session.execute(statement)).one_or_none()
 

@@ -37,6 +37,7 @@ async def run_log_alert(
 ) -> None:
     if _cooldown_active(identity, event, config.cooldown_seconds):
         return
+
     payload: dict[str, Any] = {
         "ts": event.ts.isoformat(),
         "detections": [detection.model_dump(mode="json") for detection in event.detections],

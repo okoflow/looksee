@@ -30,6 +30,7 @@ async def test_concurrent_setup_creates_exactly_one_owner(postgres_sessions):
 
     assert sum(isinstance(result, Account) for result in results) == 1
     assert sum(isinstance(result, ResourceConflictError) for result in results) == 7
+
     async with postgres_sessions() as session:
         assert await session.scalar(select(func.count()).select_from(User)) == 1
 
@@ -49,6 +50,7 @@ async def test_queue_deduplicates_concurrent_enqueues_and_claims(
     jobs = await asyncio.gather(*(queue.reserve(datetime.now(UTC)) for _ in range(8)))
 
     assert len([job for job in jobs if job is not None]) == 1
+
     async with postgres_sessions() as session:
         assert await session.scalar(select(func.count()).select_from(Delivery)) == 1
 
@@ -76,10 +78,12 @@ async def test_expired_lease_is_recovered_and_old_worker_cannot_ack(
     assert recovered.lease_id != abandoned.lease_id
 
     await queue.complete(abandoned)
+
     async with postgres_sessions() as session:
         assert (await session.get(Delivery, recovered.id)).status == "processing"
 
     await restarted.complete(recovered)
+
     async with postgres_sessions() as session:
         row = await session.get(Delivery, recovered.id)
         assert row.status == "sent"

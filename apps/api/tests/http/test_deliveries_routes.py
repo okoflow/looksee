@@ -30,6 +30,7 @@ def test_delivery_history_is_bounded_and_filtered(client, owner, history):
 
     assert response.status_code == 200
     history.recent.assert_awaited_once_with("failed", 10)
+
     assert client.get("/deliveries?limit=1000000").status_code == 422
 
 

@@ -96,6 +96,7 @@ class RtspReader:
 
     def _decode_with_retries(self) -> None:
         retry_delay = _INITIAL_RETRY_DELAY
+
         while not self._stop_requested.is_set():
             attempt_started_at = time.monotonic()
             try:
@@ -149,6 +150,7 @@ class RtspReader:
                         bgr_frame = frame.to_ndarray(format="bgr24")
                         self._enqueue_frame(bgr_frame)
                         self._last_frame_at = time.monotonic()
+
                     frame_index += 1
         finally:
             container.close()
@@ -157,6 +159,7 @@ class RtspReader:
         while not self._stop_requested.is_set():
             try:
                 self._frames.sync_q.put_nowait(frame)
+
                 return
             except queue.Full:
                 try:

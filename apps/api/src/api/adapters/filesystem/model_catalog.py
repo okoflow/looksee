@@ -41,6 +41,7 @@ def event_kind_for_label(label: str) -> str | None:
     normalized = _EVENT_SEPARATOR.sub("_", label.upper()).strip("_")
     if not normalized:
         logger.warning("label %r yields no event: normalizes to an empty identifier", label)
+
         return None
 
     if not normalized[0].isalpha():
@@ -51,12 +52,14 @@ def event_kind_for_label(label: str) -> str | None:
         if normalized.endswith(EVENT_KIND_DETECTED_SUFFIX)
         else f"{normalized}{EVENT_KIND_DETECTED_SUFFIX}"
     )
+
     try:
         return _event_kind_adapter.validate_python(kind)
     except ValueError:
         logger.warning(
             "label %r yields no event: derived kind %r is not a valid EventKind", label, kind
         )
+
         return None
 
 

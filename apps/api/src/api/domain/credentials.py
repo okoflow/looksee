@@ -83,6 +83,7 @@ def summarize_payload(credential_type: CredentialType, payload: CredentialPayloa
 
     if isinstance(payload, SlackWebhookPayload | DiscordWebhookPayload):
         host = payload.webhook_url.host
+
         return host if host is not None else credential_type
 
     if isinstance(payload, SmtpPayload | MqttPayload):

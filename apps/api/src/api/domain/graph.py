@@ -54,6 +54,7 @@ class WorkflowGraphIndex:
         for edge in graph.edges:
             if edge.id in edge_ids:
                 raise WorkflowGraphError(GraphErrorCode.DUPLICATE_EDGE_ID, edge_id=edge.id)
+
             edge_ids.add(edge.id)
 
             if edge.source not in nodes_by_id or edge.target not in nodes_by_id:
@@ -131,6 +132,7 @@ class WorkflowGraphIndex:
             node_id = queue.popleft()
             if node_id in visited:
                 continue
+
             visited.add(node_id)
             queue.extend(adjacency.get(node_id, ()))
 

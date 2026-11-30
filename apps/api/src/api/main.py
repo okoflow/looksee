@@ -40,6 +40,7 @@ from api.entrypoints.redis.subscribers import create_router
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     await broker.start()
+
     reconcile_task = asyncio.create_task(
         run_reconcile_loop(settings.reconcile_interval_seconds, reconcile_once),
         name="camera-reconcile",
@@ -53,22 +54,30 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         ),
         name="retention",
     )
+
     try:
         yield
     finally:
         retention_task.cancel()
         with suppress(asyncio.CancelledError):
             await retention_task
+
         delivery_task.cancel()
         with suppress(asyncio.CancelledError):
             await delivery_task
+
         reconcile_task.cancel()
         with suppress(asyncio.CancelledError):
             await reconcile_task
+
         await broker.stop()
+
         await close_frame_store()
+
         await close_client()
+
         await close_rate_limiter()
+
         await engine.dispose()
 
 
@@ -78,6 +87,7 @@ def create_app() -> FastAPI:
     )
     application.state.runtime = build_runtime(settings)
     broker.include_router(create_router(application.state.runtime.frames))
+
     application.add_middleware(
         CORSMiddleware,
         allow_origin_regex=settings.cors_origin_regex,
@@ -89,6 +99,7 @@ def create_app() -> FastAPI:
         TrustedOriginMiddleware, allow_origin_regex=settings.cors_origin_regex
     )
     register_exception_handlers(application)
+
     application.include_router(health.router)
     application.include_router(media.router)
     application.include_router(auth.router)

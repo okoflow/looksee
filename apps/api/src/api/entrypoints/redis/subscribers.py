@@ -57,6 +57,7 @@ def create_router(dependencies: FrameProcessingDependencies) -> RedisRouter:
             while True:
                 try:
                     await handle_detection_frame(frame, dependencies)
+
                     return
                 except RetryableFrameError:
                     logger.warning("retrying frame camera=%s", frame.camera_id)

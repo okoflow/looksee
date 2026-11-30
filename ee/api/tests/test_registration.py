@@ -29,6 +29,7 @@ def test_every_extension_declares_kind_feature_and_models():
         ("count_threshold_filter", MEASUREMENT_FILTERS),
         ("slack_action", ENTERPRISE_INTEGRATIONS),
     }
+
     for extension in NODE_EXTENSIONS:
         assert extension.draft.model_fields["kind"].default == extension.kind
         assert extension.runnable.model_fields.keys() == extension.draft.model_fields.keys()

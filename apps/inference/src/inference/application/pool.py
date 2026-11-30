@@ -60,6 +60,7 @@ class WorkerPool:
                         command.revision,
                         desired.revision,
                     )
+
                     return
 
                 if command.revision == desired.revision and command != desired:
@@ -68,6 +69,7 @@ class WorkerPool:
                         command.camera_id,
                         command.revision,
                     )
+
                     return
 
             self._desired[command.camera_id] = command
@@ -84,6 +86,7 @@ class WorkerPool:
                 applied_in_place = True
             else:
                 replaced_camera = self._cancel(command.camera_id)
+
                 worker = self._worker_factory(command)
                 task = asyncio.create_task(worker.run(), name=f"camera:{command.camera_id}")
                 task.add_done_callback(partial(self._discard_finished, command.camera_id))
@@ -95,6 +98,7 @@ class WorkerPool:
                 command.camera_id,
                 command.run_id,
             )
+
             return
 
         if replaced_camera is not None:
@@ -105,6 +109,7 @@ class WorkerPool:
                 logger.info("camera active state replayed id=%s", command.camera_id)
             else:
                 logger.debug("camera already starting id=%s", command.camera_id)
+
             return
 
         logger.info("camera started id=%s workflow=%s", command.camera_id, command.workflow_id)
@@ -120,6 +125,7 @@ class WorkerPool:
                         command.revision,
                         desired.revision,
                     )
+
                     return
 
                 if command.revision == desired.revision:
@@ -133,6 +139,7 @@ class WorkerPool:
                             command.run_id,
                             desired.run_id,
                         )
+
                         return
 
             cancel_run_id = command.run_id
@@ -146,6 +153,7 @@ class WorkerPool:
             return
 
         await self._reap(stopped_camera)
+
         await self._publish_stopped(stopped_camera.command, command.revision)
         logger.info("camera stopped id=%s run=%s", command.camera_id, command.run_id)
 

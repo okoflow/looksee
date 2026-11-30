@@ -48,6 +48,7 @@ class DefaultModel:
 
 def has_any_bundle(models_dir: Path) -> bool:
     installer = FilesystemModelInstaller(models_dir)
+
     return any(
         installer.is_installed(weights.parent.name)
         for weights in models_dir.glob(f"*/{MODEL_FILENAME}")
@@ -62,10 +63,12 @@ def install_default_model(
     """Install `model` unless the directory already holds a bundle; True when installed."""
     if has_any_bundle(models_dir):
         logger.info("models directory already has a bundle; skipping the default model")
+
         return False
 
     install_bundle(models_dir, model.model_id, model.url, model.sha256, download)
     logger.info("installed default model %s", model.model_id)
+
     return True
 
 
@@ -82,6 +85,7 @@ def install_bundle(
         raise ModelInstallError(f"{installed.name} already exists in the models directory")
 
     models_dir.mkdir(parents=True, exist_ok=True)
+
     with (
         _directory_lock(models_dir, fcntl.LOCK_SH),
         tempfile.TemporaryDirectory(dir=models_dir, prefix=".install-") as work,
@@ -92,12 +96,14 @@ def install_bundle(
 
         unpacked = Path(work) / "unpacked"
         _extract(archive, unpacked)
+
         bundle = unpacked / model_id
         _validate_bundle(bundle)
 
         if os.geteuid() == 0:
             owner = models_dir.stat()
             _chown_tree(bundle, owner.st_uid, owner.st_gid)
+
         bundle.rename(installed)
 
     return installed
@@ -111,6 +117,7 @@ def download_archive(url: str, destination: Path, progress: Progress | None = No
         destination.open("wb") as stream,
     ):
         response.raise_for_status()
+
         for chunk in response.iter_bytes(_CHUNK_BYTES):
             stream.write(chunk)
             written += len(chunk)
@@ -187,6 +194,7 @@ def hand_over(models_dir: Path, uid: int, gid: int) -> None:
     """Give the models directory and every bundle in it to the API's user; root only."""
     if os.geteuid() != 0:
         logger.info("not running as root; leaving models directory ownership as is")
+
         return
 
     models_dir.mkdir(parents=True, exist_ok=True)

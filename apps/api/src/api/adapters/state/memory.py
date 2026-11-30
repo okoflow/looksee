@@ -32,6 +32,7 @@ class InMemoryRuntimeState:
             raise RuntimeError("runtime state transactions cannot overlap")
 
         self._undo = []
+
         try:
             yield
         except BaseException:

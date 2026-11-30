@@ -23,6 +23,7 @@ class QueuedDeliverySender:
             path = (self._snapshots_dir / snapshot_url.removeprefix("/snapshots/")).resolve()
             if path.parent != self._snapshots_dir:
                 raise DeliveryError("invalid snapshot reference", retryable=False)
+
             try:
                 context["snapshot_jpeg"] = await asyncio.to_thread(path.read_bytes)
             except FileNotFoundError:

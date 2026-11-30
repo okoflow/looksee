@@ -109,6 +109,7 @@ class QueueingActions:
     ) -> None:
         if isinstance(action, LogAlertActionData | SnapshotActionData):
             await self._local_actions(identity, event, action, context)
+
             return
 
         request = DeliveryRequest(
@@ -117,6 +118,7 @@ class QueueingActions:
             action=action,
             context={key: value for key, value in context.items() if key != "snapshot_jpeg"},
         )
+
         try:
             await self._queue.enqueue(request)
         except Exception:

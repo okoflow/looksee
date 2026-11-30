@@ -51,6 +51,7 @@ def _persisted_source_url(data: CameraSourceData) -> str | None:
     """WebRTC is publisher-mode and a blank draft URL means "not configured yet"."""
     if data.source_type == CameraSource.WEBRTC:
         return None
+
     if not data.url:
         return None
 
@@ -115,6 +116,7 @@ async def sync_workflow_cameras(
             )
             session.add(camera)
             await session.flush()
+
             plan.upsert_path_ids.add(camera.id)
             continue
 
@@ -211,6 +213,7 @@ async def _upsert_desired_camera_path(camera_id: UUID) -> None:
 
     if camera is None:
         await delete_camera_path(camera_id)
+
         return
 
     try:

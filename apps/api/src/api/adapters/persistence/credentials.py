@@ -43,6 +43,7 @@ async def read_credential_payload[PayloadT: CredentialPayload](
         parsed_id = UUID(credential_id)
     except ValueError:
         logger.warning("invalid credential id %r", credential_id)
+
         return None
 
     async with session_factory() as session:
@@ -50,6 +51,7 @@ async def read_credential_payload[PayloadT: CredentialPayload](
 
     if credential is None:
         logger.warning("credential %s not found", credential_id)
+
         return None
 
     if credential.type != expected_type:
@@ -59,6 +61,7 @@ async def read_credential_payload[PayloadT: CredentialPayload](
             credential.type,
             expected_type,
         )
+
         return None
 
     try:
@@ -66,4 +69,5 @@ async def read_credential_payload[PayloadT: CredentialPayload](
     except (InvalidToken, ValidationError, ValueError):
         # ValidationError includes the decrypted input. Never log the exception.
         logger.warning("credential %s payload failed to decrypt or validate", credential_id)
+
         return None

@@ -118,4 +118,5 @@ async def run_retention_loop(
             await purge_expired(rules, await settings.get())
         except Exception:
             logger.exception("retention tick failed")
+
         await asyncio.sleep(interval_seconds)
