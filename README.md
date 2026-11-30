@@ -48,6 +48,11 @@ The **API** owns workflows, cameras, credentials, and alerts, derives events fro
 
 You need Docker with Compose 2.24 or later.
 
+**Upgrading an existing installation from PostgreSQL 18?** Back up the database
+and restore it into a fresh PostgreSQL 19 volume before starting the API.
+The [deployment guide](https://github.com/okoflow/looksee-docs/blob/main/en/deployment.md#postgresql-18-to-19)
+includes the commands and keeps the old volume available for rollback.
+
 ```bash
 git clone https://github.com/okoflow/looksee.git
 cd looksee

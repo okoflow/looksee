@@ -297,6 +297,7 @@ volumes:
   redis_data:
 
   postgres_data:
+    name: ${POSTGRES_VOLUME_NAME:-${COMPOSE_PROJECT_NAME}_postgres_data}
 
   api_snapshots:
 
