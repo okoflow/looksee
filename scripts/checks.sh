@@ -60,7 +60,7 @@ studio() {
 compose_config() {
   # Compose refuses to resolve without the secrets; any value proves the file is valid.
   POSTGRES_PASSWORD=checks MTX_MEDIA_PASSWORD=checks STORAGE_PASSWORD=checks \
-    docker compose --env-file .env.example config --quiet
+    docker compose --env-file .env.example -f compose.yaml "$@" config --quiet
 }
 
 python_checks() {
@@ -89,7 +89,8 @@ studio_checks() {
 }
 
 compose_checks() {
-  step "Compose file resolves" compose_config
+  step "Compose stack resolves" compose_config
+  step "Native development stack resolves" compose_config -f compose.native.yaml
 }
 
 for group in "${groups[@]}"; do
