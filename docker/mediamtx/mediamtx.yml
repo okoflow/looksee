@@ -1,13 +1,12 @@
-api: yes
-
-rtmp: no
-hls: no
-srt: no
-
-rtspTransports: [tcp]
-
 authMethod: http
 authHTTPAddress: http://api:8000/internal/media/auth
 authHTTPExclude: []
+
+api: yes
+
+rtspTransports: [tcp]
+rtmp: no
+hls: no
+srt: no
 
 paths: {}

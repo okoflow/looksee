@@ -1,8 +1,10 @@
-id: class-name-attribute
-language: Tsx
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ast-grep/ast-grep/main/schemas/rule.json
 
 rule:
   kind: jsx_attribute
   has:
     kind: property_identifier
     regex: ^className$
+
+id: class-name-attribute
+language: Tsx

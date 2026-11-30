@@ -18,7 +18,7 @@
             ]
           }
         },
-        "useSortedKeys": "off"
+        "useSortedPackageJson": "off"
       }
     }
   },

@@ -71,6 +71,8 @@ Install the git hooks once with `uv run lefthook install`. Before a commit they 
 
 ## Code guidelines
 
+Link the published configuration schema with `$schema` in JSON, a YAML language server modeline in YAML, or `#:schema` in TOML. Keep fields in the order the schema lists them. In TOML, list a table's values before its subtables. If a tool only publishes a reference configuration, follow its field order.
+
 ### Python
 
 - Dependencies point inward: `entrypoints` call `application` use cases, which use `domain` models and application-owned ports. Keep FastAPI, SQLAlchemy, and transport details out of `domain`.

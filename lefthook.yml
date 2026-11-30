@@ -6,14 +6,14 @@ pre-commit:
   parallel: true
   jobs:
     - name: python
-      glob: "*.py"
       run: uv run ruff format {staged_files} && uv run ruff check --fix {staged_files}
+      glob: "*.py"
       stage_fixed: true
 
     - name: studio
+      run: bun run biome check --write --no-errors-on-unmatched {staged_files}
       root: apps/studio/
       glob: "*.{ts,tsx,js,mjs,json,jsonc,css}"
-      run: bun run biome check --write --no-errors-on-unmatched {staged_files}
       stage_fixed: true
 
 pre-push:

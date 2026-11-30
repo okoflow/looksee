@@ -46,11 +46,7 @@ select = [
     "W",
 ]
 
-[tool.ruff.lint.per-file-ignores]
-"**/tests/**" = ["S101", "S105", "S106"]
-
 [tool.ruff.lint.flake8-type-checking]
-runtime-evaluated-decorators = ["pydantic.dataclasses.dataclass"]
 runtime-evaluated-base-classes = [
     "pydantic.BaseModel",
     "pydantic_settings.BaseSettings",
@@ -60,6 +56,10 @@ runtime-evaluated-base-classes = [
     "api.domain.workflow.filters.FilterNodeData",
     "api.domain.workflow.actions.ActionNodeData",
 ]
+runtime-evaluated-decorators = ["pydantic.dataclasses.dataclass"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "S105", "S106"]
 
 [tool.pyright]
 include = ["apps/api/src", "apps/inference/src", "packages/shared/src", "ee/api/src"]
@@ -68,21 +68,21 @@ venvPath = "."
 venv = ".venv"
 
 [tool.pytest.ini_options]
-testpaths = ["packages/shared/tests", "apps/api/tests", "apps/inference/tests", "ee/api/tests"]
 addopts = "--import-mode=importlib"
-asyncio_mode = "auto"
-asyncio_default_fixture_loop_scope = "function"
 filterwarnings = ["error"]
+testpaths = ["packages/shared/tests", "apps/api/tests", "apps/inference/tests", "ee/api/tests"]
+asyncio_default_fixture_loop_scope = "function"
+asyncio_mode = "auto"
 
 [tool.uv]
-package = false
-override-dependencies = ["opencv-python; sys_platform == 'never'"]
 conflicts = [
     [
-        { package = "looksee-inference", extra = "cpu" },
-        { package = "looksee-inference", extra = "gpu" },
+        { extra = "cpu", package = "looksee-inference" },
+        { extra = "gpu", package = "looksee-inference" },
     ],
 ]
+override-dependencies = ["opencv-python; sys_platform == 'never'"]
+package = false
 
 [tool.uv.workspace]
 members = ["apps/api", "apps/inference", "packages/shared", "ee/api"]

@@ -1,25 +1,34 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ast-grep/ast-grep/main/schemas/rule.json
+
 rule:
   kind: array_pattern
   inside:
     kind: variable_declarator
-    field: name
+
     has:
-      field: value
       kind: call_expression
+
       all:
         - has:
-            field: function
             regex: ^(React\.)?useState$
+            field: function
+
         - any:
             - has:
-                field: arguments
                 has:
                   any:
                     - kind: "true"
                     - kind: "false"
+                field: arguments
+
             - has:
-                field: type_arguments
                 regex: ^<boolean>$
+                field: type_arguments
+
+      field: value
+
+    field: name
+
   not:
     regex: ^\[(is|has|can|should)[A-Z]\w*, set(Is|Has|Can|Should)[A-Z]\w*\]$
 
