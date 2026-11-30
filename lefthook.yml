@@ -13,7 +13,7 @@ pre-commit:
     - name: studio
       root: apps/studio/
       glob: "*.{ts,tsx,js,mjs,json,jsonc,css}"
-      run: pnpm exec biome check --write --no-errors-on-unmatched {staged_files}
+      run: bun run biome check --write --no-errors-on-unmatched {staged_files}
       stage_fixed: true
 
 pre-push:

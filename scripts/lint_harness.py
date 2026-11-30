@@ -1,7 +1,7 @@
 """Fail when agent instructions point at files, scripts, or paths that do not exist.
 
 Checks AGENTS.md, CLAUDE.md, and everything under .claude/: `@` imports, relative
-links, repository paths in backticks, `pnpm` scripts, rule `paths:` globs, and
+links, repository paths in backticks, `bun run` scripts, rule `paths:` globs, and
 hook commands in settings.json.
 """
 
@@ -18,8 +18,7 @@ IMPORT = re.compile(r"^@(?P<path>\S+)$", re.MULTILINE)
 LINK = re.compile(r"\]\((?P<target>[^)\s]+)\)")
 CODE = re.compile(r"`(?P<code>[^`\n]+)`")
 PATH_WORD = re.compile(r"^[\w.@-]+(/[\w.@*-]+)+/?$")
-PNPM_SCRIPT = re.compile(r"\bpnpm(?: -C apps/studio)? (?P<script>[a-z][\w:-]*)")
-PNPM_COMMANDS = {"add", "dlx", "exec", "install", "remove", "run", "update"}
+BUN_SCRIPT = re.compile(r"\bbun run (?P<script>[a-z][\w:-]*)")
 HOOK_PATH = re.compile(r'"?\$CLAUDE_PROJECT_DIR"?/(?P<path>\S+?)(?:"|\s|$)')
 
 
@@ -91,10 +90,10 @@ def check_instructions(path: Path, scripts: set[str]) -> list[str]:
         if reference and not resolves(reference, bases):
             problems.append(f"missing path: {reference}")
 
-    for match in PNPM_SCRIPT.finditer(text):
+    for match in BUN_SCRIPT.finditer(text):
         script = match["script"]
-        if script not in PNPM_COMMANDS and script not in scripts:
-            problems.append(f"missing Studio script: pnpm {script}")
+        if script not in scripts:
+            problems.append(f"missing Studio script: bun run {script}")
 
     return problems
 

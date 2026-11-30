@@ -34,18 +34,18 @@ updates:
       semver-major-days: 30
     directory: /apps/studio
     groups:
-      npm-minor-patch:
+      bun-minor-patch:
         applies-to: version-updates
         patterns:
           - "*"
         update-types:
           - minor
           - patch
-      npm-security:
+      bun-security:
         applies-to: security-updates
         patterns:
           - "*"
-    package-ecosystem: npm
+    package-ecosystem: bun
     schedule:
       interval: weekly
 
