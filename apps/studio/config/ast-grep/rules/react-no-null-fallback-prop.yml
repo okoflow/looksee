@@ -1,3 +1,5 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ast-grep/ast-grep/main/schemas/rule.json
+
 rule:
   pattern: $VALUE ?? null
   inside:
@@ -5,10 +7,10 @@ rule:
     inside:
       kind: jsx_attribute
 
+fix: $VALUE
+
 id: react-no-null-fallback-prop
 language: Tsx
 
 message: Pass the prop as is, without ?? null in the parent; the child's prop type accepts undefined.
 severity: error
-
-fix: $VALUE

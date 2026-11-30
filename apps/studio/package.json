@@ -2,7 +2,6 @@
   "$schema": "https://www.schemastore.org/package.json",
   "name": "@looksee/studio",
   "version": "0.3.0",
-  "private": true,
   "license": "Apache-2.0",
   "contributors": [
     "Vlad Svidskiy",
@@ -18,13 +17,6 @@
     "lint:unused": "knip",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit"
-  },
-  "overrides": {
-    "@hono/node-server": ">=2.0.5",
-    "fast-uri": "^4.2.3",
-    "minimatch": "^11.0.1",
-    "postcss": ">=8.5.10",
-    "sharp": ">=0.35.0"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -64,7 +56,15 @@
     "typescript": "^7.0.2",
     "ultracite": "8.3.1"
   },
+  "overrides": {
+    "@hono/node-server": ">=2.0.5",
+    "fast-uri": "^4.2.3",
+    "minimatch": "^11.0.1",
+    "postcss": ">=8.5.10",
+    "sharp": ">=0.35.0"
+  },
   "packageManager": "bun@1.4.4",
+  "private": true,
   "trustedDependencies": [
     "@ast-grep/cli",
     "sharp"

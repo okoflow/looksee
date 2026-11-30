@@ -2,7 +2,6 @@
 
 name: Bug report
 description: Something in Looksee does not behave as documented
-labels: []
 type: Bug
 
 body:
