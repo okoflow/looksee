@@ -57,7 +57,7 @@ Compose installs the default bundle into an empty `models/`. To install it nativ
 
 ## Checks
 
-`scripts/checks.sh` runs every check a change has to pass, and continuous integration runs the same script on every pull request. Run it before you push.
+`scripts/checks.sh` runs the same checks as CI on each pull request. Use `--fast` during development and run the full suite before you push.
 
 ```bash
 scripts/checks.sh                  # everything CI runs
@@ -65,7 +65,7 @@ scripts/checks.sh --fast           # without migrations and the Studio build
 scripts/checks.sh python studio    # only these groups: python, studio, compose
 ```
 
-The Compose group validates both the deployment stack and the native development override. The full run applies migrations and runs `alembic check`, so it needs PostgreSQL in `DATABASE_URL`. Integration tests also need `TEST_DATABASE_URL` and `TEST_REDIS_URL`; without them they are skipped. `ruff format .` and `bun run lint:fix` in `apps/studio` apply the formatting fixes.
+The Compose group validates the deployment stack and the native development override. For a full Python run, configure the [migration database](.claude/rules/migrations.md) and the [integration test services](.claude/rules/tests.md). Apply formatting fixes with `uv run ruff format .` or, from `apps/studio`, `bun run lint:fix`.
 
 Install the git hooks once with `uv run lefthook install`. Before a commit they format and lint the staged files, and before a push they run `scripts/checks.sh --fast`.
 
@@ -75,32 +75,21 @@ Link the published configuration schema with `$schema` in JSON, a YAML language 
 
 ### Python
 
-- Dependencies point inward: `entrypoints` call `application` use cases, which use `domain` models and application-owned ports. Keep FastAPI, SQLAlchemy, and transport details out of `domain`.
-- Prefer short functions and named intermediate values. Use one blank line between independent guards, between preparation and the operation it sets up, and between an action and its return. For example, sending an HTTP response and returning from the middleware are separate steps.
-- Group cleanup by resource. Keep cancelling and awaiting one background task together, then leave a blank line before stopping the next task or closing a different client. Register related routers together and keep the fields of a result mapping together.
-- No comments that restate the code and no re-export boilerplate. Document why, not what.
-- Ruff formats Python at 120 columns. The rules in `pyproject.toml` cover PEP 8 (`E`), security (`S`), async (`ASYNC`), and timezones (`DTZ`). Do not add `noqa` without a reason next to it.
-- Keep applied migrations immutable. Add a forward migration for ORM changes, test it on a fresh database and an existing database, and confirm with `alembic check`. The delivery outbox starts the incremental history after `0001`.
-- `shared` contracts reject unknown fields and have no legacy aliases. When a payload changes, change the API and the inference service in the same pull request.
+For the Python packages and repository scripts, follow the [Python rules](.claude/rules/python.md). For changes to the ORM or Alembic revisions, use the [migration rules](.claude/rules/migrations.md).
 
 ### Studio
 
-- Studio follows Feature-Sliced Design: `app`, `_pages`, `widgets`, `features`, `entities`, `shared`. Import across slices only through a slice's `index.ts`; `bun run lint:fsd` checks the boundaries.
-- Group hooks, standalone destructuring, derived values, and the return into separate paragraphs with one blank line between them. Keep related calculations such as `isInstalled` and `canInstall` together.
-- In handlers, start a new paragraph when the action changes purpose. For example, separate webcam cleanup from navigation, and keep the router calls together.
-- Biome, configured through Ultracite, formats and lints the code. Add components from shadcn into `src/shared/ui`.
-- Runtime configuration comes from `RUNTIME_*` variables validated on the server; never read `process.env` in client code.
+Follow the [Studio rules](.claude/rules/studio.md) for components, slice boundaries, and frontend checks.
 
 ### Tests
 
-- Tests live next to each package: `packages/shared/tests`, `apps/api/tests`, `apps/inference/tests`, `ee/api/tests`, and run with `uv run pytest`.
-- Unit tests do not need PostgreSQL, Valkey, MediaMTX, or the network. Use the in-memory adapters and small fakes for ports. Create model fixtures in a temporary directory because `models/` holds the operator's installed bundles.
-- Integration tests use `TEST_DATABASE_URL` and `TEST_REDIS_URL`; without those variables they are skipped. Each PostgreSQL test creates and removes its own schema; Valkey tests use unique keys. CI supplies both services and runs them.
-- Name tests after the behaviour they prove, one module per source module.
+Use the [test rules](.claude/rules/tests.md) for fixtures, isolation, and package-level test commands.
 
 ### Agents
 
-The path-scoped rules in `.claude/rules` mirror these guidelines. The edit hook runs Ruff on Python files and Biome on Studio files. It applies ast-grep to Studio source outside the generated UI, matching `bun run lint:sg`. `scripts/lint_harness.py`, part of `scripts/checks.sh`, checks references in `AGENTS.md`, `CLAUDE.md`, and the repository's `.claude/` configuration. It skips nested agent worktrees. Change a rule here and in `.claude/rules` together.
+Edit the corresponding file in [.claude/rules](.claude/rules) when an area rule changes. Its `paths` select the files where the rule applies. The [edit hook](.claude/hooks/post-edit.sh) runs the applicable Ruff, Biome, and Studio ast-grep checks after an edit.
+
+The [instruction checker](scripts/lint_harness.py) runs as part of `scripts/checks.sh`. It verifies references in `AGENTS.md`, `CLAUDE.md`, and the repository's `.claude/` configuration, skipping nested agent worktrees.
 
 ## Commits
 
