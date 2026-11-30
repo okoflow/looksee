@@ -11,7 +11,7 @@ import { InstallModelButton, RemoveModelDialog } from "@/features/models/manage-
 
 export interface ModelRowData {
   classCount: number;
-  description: string | null;
+  description: string;
   id: string;
   library: LibraryModel | null;
   name: string;
@@ -58,14 +58,14 @@ function ModelStatus({ installed, library }: { installed: boolean; library: Libr
 
 interface ModelRowProps {
   canManage: boolean;
-  installed: boolean;
   row: ModelRowData;
 }
 
-export function ModelRow({ canManage, installed, row }: ModelRowProps) {
+export function ModelRow({ canManage, row }: ModelRowProps) {
   const [isRemoveOpen, setIsRemoveOpen] = useState(false);
   const { library } = row;
-  const canInstall = canManage && !installed && library !== null && library.state !== "downloading";
+  const isInstalled = library === null || library.state === "installed";
+  const canInstall = canManage && !isInstalled && library.state !== "downloading";
 
   return (
     <TableRow>
@@ -80,13 +80,13 @@ export function ModelRow({ canManage, installed, row }: ModelRowProps) {
       <TableCell>{library ? formatBytes(library.size_bytes) : "—"}</TableCell>
 
       <TableCell>
-        <ModelStatus installed={installed} library={library} />
+        <ModelStatus installed={isInstalled} library={library} />
       </TableCell>
 
       <TableCell className="text-right">
-        {canInstall && library ? <InstallModelButton model={library} /> : null}
+        {canInstall ? <InstallModelButton model={library} /> : null}
 
-        {canManage && installed ? (
+        {canManage && isInstalled ? (
           <Button
             aria-label={`Remove ${row.name}`}
             onClick={() => {
