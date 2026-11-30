@@ -29,3 +29,21 @@ export const inferenceModelSchema = z.object({
 export const inferenceModelsSchema = z.array(inferenceModelSchema);
 
 export type InferenceModel = z.infer<typeof inferenceModelSchema>;
+
+export const libraryModelStateSchema = z.enum(["available", "downloading", "installed", "failed"]);
+
+export const libraryModelSchema = z.object({
+  id: modelIdSchema,
+  name: z.string(),
+  description: z.string(),
+  class_count: z.number().int().nonnegative(),
+  size_bytes: z.number().int().nonnegative(),
+  license: z.string(),
+  state: libraryModelStateSchema,
+  downloaded_bytes: z.number().int().nonnegative(),
+  error: z.string().nullable(),
+});
+
+export const libraryModelsSchema = z.array(libraryModelSchema);
+
+export type LibraryModel = z.infer<typeof libraryModelSchema>;

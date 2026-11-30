@@ -2,31 +2,19 @@
 
 import logging
 import sys
-from pathlib import Path
 
 import httpx
 
 from api.adapters.filesystem.model_install import (
     DefaultModel,
     ModelInstallError,
+    download_archive,
     install_default_model,
     remove_partial,
 )
 from api.config import settings
 
 logger = logging.getLogger("api.models_init")
-
-_TIMEOUT = httpx.Timeout(30.0, read=120.0)
-
-
-def _download(url: str, destination: Path) -> None:
-    with (
-        httpx.stream("GET", url, follow_redirects=True, timeout=_TIMEOUT) as response,
-        destination.open("wb") as stream,
-    ):
-        response.raise_for_status()
-        for chunk in response.iter_bytes():
-            stream.write(chunk)
 
 
 def main() -> int:
@@ -48,7 +36,7 @@ def main() -> int:
     )
     remove_partial(settings.models_dir)
     try:
-        install_default_model(settings.models_dir, model, _download)
+        install_default_model(settings.models_dir, model, download_archive)
     except (httpx.HTTPError, OSError) as exc:
         logger.warning("default model not installed, the stack starts without it: %s", exc)
     except ModelInstallError:

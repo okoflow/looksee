@@ -5,15 +5,19 @@ import io
 import json
 import tarfile
 
+import httpx
 import pytest
 
+from api.adapters.filesystem import model_install
 from api.adapters.filesystem.model_install import (
     DefaultModel,
+    FilesystemModelInstaller,
     ModelInstallError,
     has_any_bundle,
     install_default_model,
     remove_partial,
 )
+from api.application.model_library import AvailableModel
 
 MANIFEST = {"name": "General objects", "labels": ["person", "car"]}
 
@@ -126,3 +130,74 @@ def test_remove_partial_drops_interrupted_installs(tmp_path):
     remove_partial(tmp_path)
 
     assert [path.name for path in tmp_path.iterdir()] == ["kept"]
+
+
+def library_model(data, model_id="dfine-s-coco"):
+    return AvailableModel(
+        id=model_id,
+        name="General objects",
+        description="",
+        class_count=2,
+        size_bytes=len(data),
+        url="https://example.test/bundle.tar.gz",
+        sha256=hashlib.sha256(data).hexdigest(),
+        license="Apache-2.0",
+    )
+
+
+def test_installer_reports_progress_and_installs_beside_other_bundles(tmp_path, monkeypatch):
+    other = tmp_path / "people" / "model.onnx"
+    other.parent.mkdir()
+    other.write_bytes(b"x")
+    data = bundle_archive()
+
+    def download(url, destination, progress=None):
+        destination.write_bytes(data)
+        progress(len(data))
+
+    monkeypatch.setattr(model_install, "download_archive", download)
+    installer = FilesystemModelInstaller(tmp_path)
+    reported = []
+
+    installer.install(library_model(data), reported.append)
+
+    assert installer.is_installed("dfine-s-coco")
+    assert installer.is_installed("people")
+    assert reported == [len(data)]
+
+
+def test_installer_refuses_to_overwrite_an_existing_bundle(tmp_path, monkeypatch):
+    (tmp_path / "dfine-s-coco").mkdir()
+    data = bundle_archive()
+    monkeypatch.setattr(
+        model_install,
+        "download_archive",
+        lambda url, destination, progress=None: destination.write_bytes(data),
+    )
+
+    with pytest.raises(ModelInstallError, match="already exists"):
+        FilesystemModelInstaller(tmp_path).install(library_model(data), lambda _: None)
+
+
+def test_installer_wraps_download_errors(tmp_path, monkeypatch):
+    def offline(url, destination, progress=None):
+        raise httpx.ConnectError("offline")
+
+    monkeypatch.setattr(model_install, "download_archive", offline)
+
+    with pytest.raises(ModelInstallError, match="download failed"):
+        FilesystemModelInstaller(tmp_path).install(library_model(b""), lambda _: None)
+
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_installer_removes_a_bundle_and_rejects_unsafe_ids(tmp_path):
+    bundle = tmp_path / "people"
+    bundle.mkdir()
+    (bundle / "model.onnx").write_bytes(b"x")
+    installer = FilesystemModelInstaller(tmp_path)
+
+    installer.remove("people")
+
+    assert list(tmp_path.iterdir()) == []
+    assert not installer.is_installed("../etc")

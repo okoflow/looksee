@@ -19,6 +19,9 @@ PROTECTED = [
     ("POST", "/credentials"),
     ("GET", "/entitlements"),
     ("GET", "/models"),
+    ("GET", "/models/library"),
+    ("POST", "/models/library/coco/install"),
+    ("DELETE", "/models/coco"),
     ("GET", "/assets"),
     ("GET", "/auth/me"),
 ]

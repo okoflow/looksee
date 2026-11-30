@@ -8,6 +8,7 @@ from api.application.errors import (
     AssetStoreUnavailableError,
     InvalidCredentialsError,
     InvalidPayloadError,
+    PermissionDeniedError,
     ResourceConflictError,
     ResourceNotFoundError,
 )
@@ -19,6 +20,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(ResourceNotFoundError, _not_found)
     app.add_exception_handler(ResourceConflictError, _conflict)
     app.add_exception_handler(InvalidCredentialsError, _unauthorized)
+    app.add_exception_handler(PermissionDeniedError, _forbidden)
     app.add_exception_handler(WorkflowGraphError, _invalid_graph)
     app.add_exception_handler(InvalidPayloadError, _invalid_payload)
     app.add_exception_handler(RequestValidationError, _invalid_request)
@@ -68,6 +70,10 @@ async def _unauthorized(_request: Request, exc: Exception) -> JSONResponse:
         status_code=status.HTTP_401_UNAUTHORIZED,
         content={"detail": str(exc)},
     )
+
+
+async def _forbidden(_request: Request, exc: Exception) -> JSONResponse:
+    return JSONResponse(status_code=status.HTTP_403_FORBIDDEN, content={"detail": str(exc)})
 
 
 async def _invalid_graph(_request: Request, exc: Exception) -> JSONResponse:
