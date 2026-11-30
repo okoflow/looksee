@@ -41,6 +41,9 @@ class Settings(BaseSettings):
     default_model_id: ModelId = "dfine-s-coco"
     default_model_url: str = ""
     default_model_sha256: str = Field(default="", pattern=r"^([0-9a-fA-F]{64})?$")
+    # models-init gives the models directory to this uid:gid so the API can install and remove.
+    models_owner_uid: int | None = Field(default=None, ge=0)
+    models_owner_gid: int | None = Field(default=None, ge=0)
     event_cooldown_seconds: float = Field(default=2.0, ge=0.0, allow_inf_nan=False)
     event_timezone: ZoneInfo = ZoneInfo("UTC")
 

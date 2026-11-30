@@ -113,6 +113,12 @@ class ModelCatalog:
 
                 return None
 
+    def forget(self, model_id: str) -> None:
+        """Drop a bundle the library installed or removed so the next lookup rereads it."""
+        with self._lock:
+            self._cache.pop(model_id, None)
+            self._warned_asset_changes.discard(model_id)
+
     def _warn_about_changed_assets(self) -> None:
         for model_id, cached in self._cache.items():
             if model_id in self._warned_asset_changes:

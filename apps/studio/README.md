@@ -1,6 +1,6 @@
 # Studio
 
-Studio is Looksee's Next.js interface for creating workflows and observing them in real time. It provides a graph editor, model-aware node configuration, live WHEP playback, browser-webcam publishing, detection overlays, event feeds, and alert history.
+Studio is Looksee's Next.js interface for creating workflows and observing them in real time. It provides a graph editor, model-aware node configuration, live WHEP playback, browser-webcam publishing, detection overlays, event feeds, and alert history. The owner manages detector bundles in **Models** and evidence lifetimes in **Settings → Retention**.
 
 ## Layout
 
@@ -8,7 +8,7 @@ Studio is Looksee's Next.js interface for creating workflows and observing them 
 src/
 ├── app/       Next.js route groups: (auth) sign-in/setup, (studio) guarded shell
 ├── _app/      application providers and global styles
-├── _pages/    workflow, credentials, sign-in, and setup page compositions
+├── _pages/    workflow, credentials, models, settings, sign-in, and setup pages
 ├── widgets/   sidebar, canvas, inspector, palette, and live dock
 ├── features/  camera publishing/playback, workflow interactions, credential management
 ├── entities/  workflow, inference-model, alert, credential, and session domain slices

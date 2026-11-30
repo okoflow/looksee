@@ -8,10 +8,12 @@ from redis.exceptions import RedisError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.adapters.filesystem.model_catalog import ModelCatalog, model_catalog
+from api.adapters.filesystem.model_library import model_library
 from api.adapters.persistence.accounts import SqlAlchemyAccounts
 from api.adapters.persistence.db import get_session, session_factory
 from api.adapters.persistence.deliveries import PostgresDeliveryQueue
 from api.adapters.persistence.media import SqlAlchemyMediaRepository
+from api.adapters.persistence.model_usage import SqlAlchemyModelUsage
 from api.adapters.persistence.retention import SqlAlchemyRetentionSettings
 from api.adapters.redis.rate_limits import RedisRateLimiter
 from api.adapters.security import decode_session_token
@@ -21,6 +23,7 @@ from api.application.auth import Account, AccountRepository, Passwords, get_user
 from api.application.deliveries import DeliveryHistory
 from api.application.entitlements import Entitlements, resolve_entitlements
 from api.application.media import MediaAccess
+from api.application.model_library import ModelLibrary, ModelUsage
 from api.application.rate_limits import RateLimiter
 from api.application.retention import RetentionSettings
 from api.config import settings
@@ -68,6 +71,10 @@ def get_model_catalog() -> ModelCatalog:
     return model_catalog
 
 
+def get_model_library() -> ModelLibrary:
+    return model_library
+
+
 def get_entitlements() -> Entitlements:
     return resolve_entitlements(settings.license_key)
 
@@ -85,6 +92,10 @@ def get_passwords() -> Passwords:
 
 AccountsDep = Annotated[AccountRepository, Depends(get_accounts)]
 PasswordsDep = Annotated[Passwords, Depends(get_passwords)]
+
+
+def get_model_usage(session: SessionDep) -> ModelUsage:
+    return SqlAlchemyModelUsage(session)
 
 
 def get_media_access(session: SessionDep) -> MediaAccess:
@@ -111,6 +122,8 @@ async def get_current_user(request: Request, accounts: AccountsDep) -> Account:
 
 
 ModelCatalogDep = Annotated[ModelCatalog, Depends(get_model_catalog)]
+ModelLibraryDep = Annotated[ModelLibrary, Depends(get_model_library)]
+ModelUsageDep = Annotated[ModelUsage, Depends(get_model_usage)]
 EntitlementsDep = Annotated[Entitlements, Depends(get_entitlements)]
 CurrentUserDep = Annotated[Account, Depends(get_current_user)]
 MediaAccessDep = Annotated[MediaAccess, Depends(get_media_access)]

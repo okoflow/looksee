@@ -1,7 +1,7 @@
-"""Install the default model bundle into an empty models directory.
+"""Install, list and remove model bundles in the models directory.
 
-The bundle is a tar.gz archive holding one `<model-id>/` directory with
-`model.onnx` and `manifest.json`. It is checked against a pinned SHA-256,
+A bundle is published as a tar.gz archive holding one `<model-id>/` directory
+with `model.onnx` and `manifest.json`. It is checked against a pinned SHA-256,
 unpacked beside its destination and moved into place in one rename, so the
 model catalog never sees a half-written bundle.
 """
@@ -18,14 +18,19 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from shared import MANIFEST_FILENAME, MODEL_FILENAME, read_manifest
+import httpx
+
+from shared import MANIFEST_FILENAME, MODEL_FILENAME, bundle_model_path, read_manifest
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from api.application.model_library import AvailableModel, Progress
+
 logger = logging.getLogger(__name__)
 
 _CHUNK_BYTES = 1 << 20
+_DOWNLOAD_TIMEOUT = httpx.Timeout(30.0, read=120.0)
 
 
 class ModelInstallError(Exception):
@@ -53,23 +58,84 @@ def install_default_model(
         logger.info("models directory already has a bundle; skipping the default model")
         return False
 
+    install_bundle(models_dir, model.model_id, model.url, model.sha256, download)
+    logger.info("installed default model %s", model.model_id)
+    return True
+
+
+def install_bundle(
+    models_dir: Path,
+    model_id: str,
+    url: str,
+    sha256: str,
+    download: Callable[[str, Path], None],
+) -> Path:
+    """Download one bundle archive and move its `<model_id>/` directory into place."""
+    installed = models_dir / model_id
+    if installed.exists():
+        raise ModelInstallError(f"{installed.name} already exists in the models directory")
+
     models_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=models_dir, prefix=".install-") as work:
         archive = Path(work) / "bundle.tar.gz"
-        download(model.url, archive)
-        _verify_sha256(archive, model.sha256)
+        download(url, archive)
+        _verify_sha256(archive, sha256)
 
         unpacked = Path(work) / "unpacked"
         _extract(archive, unpacked)
-        bundle = unpacked / model.model_id
+        bundle = unpacked / model_id
         _validate_bundle(bundle)
 
-        installed = models_dir / model.model_id
         bundle.rename(installed)
 
     _adopt_owner(installed, models_dir)
-    logger.info("installed default model %s", model.model_id)
-    return True
+    return installed
+
+
+def download_archive(url: str, destination: Path, progress: Progress | None = None) -> None:
+    """Stream `url` to `destination`, reporting the bytes written so far."""
+    written = 0
+    with (
+        httpx.stream("GET", url, follow_redirects=True, timeout=_DOWNLOAD_TIMEOUT) as response,
+        destination.open("wb") as stream,
+    ):
+        response.raise_for_status()
+        for chunk in response.iter_bytes(_CHUNK_BYTES):
+            stream.write(chunk)
+            written += len(chunk)
+            if progress is not None:
+                progress(written)
+
+
+class FilesystemModelInstaller:
+    """The library's view of the models directory the inference service reads."""
+
+    def __init__(self, models_dir: Path) -> None:
+        self._models_dir = models_dir
+
+    def is_installed(self, model_id: str) -> bool:
+        try:
+            return bundle_model_path(self._models_dir, model_id).is_file()
+        except ValueError:
+            return False
+
+    def install(self, model: AvailableModel, progress: Progress) -> None:
+        remove_partial(self._models_dir)
+
+        def download(url: str, destination: Path) -> None:
+            download_archive(url, destination, progress)
+
+        try:
+            install_bundle(self._models_dir, model.id, model.url, model.sha256, download)
+        except httpx.HTTPError as exc:
+            raise ModelInstallError(f"download failed: {exc}") from exc
+
+    def remove(self, model_id: str) -> None:
+        bundle = bundle_model_path(self._models_dir, model_id).parent
+        # Move aside first so readers never see a bundle with only some of its files.
+        doomed = bundle.with_name(f".remove-{model_id}")
+        bundle.rename(doomed)
+        shutil.rmtree(doomed)
 
 
 def _verify_sha256(archive: Path, expected: str) -> None:
@@ -112,7 +178,19 @@ def _adopt_owner(bundle: Path, models_dir: Path) -> None:
         os.chown(path, owner.st_uid, owner.st_gid)
 
 
+def hand_over(models_dir: Path, uid: int, gid: int) -> None:
+    """Give the models directory and every bundle in it to the API's user; root only."""
+    if os.geteuid() != 0:
+        logger.info("not running as root; leaving models directory ownership as is")
+        return
+
+    models_dir.mkdir(parents=True, exist_ok=True)
+    for path in (models_dir, *models_dir.rglob("*")):
+        # lchown never follows a link a bundle might carry out of the directory.
+        os.lchown(path, uid, gid)
+
+
 def remove_partial(models_dir: Path) -> None:
     """Drop work directories left behind by an interrupted install."""
-    for leftover in models_dir.glob(".install-*"):
+    for leftover in (*models_dir.glob(".install-*"), *models_dir.glob(".remove-*")):
         shutil.rmtree(leftover, ignore_errors=True)

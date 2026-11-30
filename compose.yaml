@@ -132,6 +132,9 @@ services:
       # Set DEFAULT_MODEL_URL to an empty value to start without the default model.
       DEFAULT_MODEL_URL: ${DEFAULT_MODEL_URL-https://github.com/okoflow/looksee/releases/download/model-dfine-s-coco-v1/dfine-s-coco.tar.gz}
       DEFAULT_MODEL_SHA256: ${DEFAULT_MODEL_SHA256-dd55398761eb38a7d7a476d386cc7c97494bd85ca53ac51962a73bd4e5ffd07c}
+      # The api image runs as uid 1000; it installs and removes models from Studio.
+      MODELS_OWNER_UID: "1000"
+      MODELS_OWNER_GID: "1000"
     image: ${REGISTRY:-looksee}/api:${TAG:-latest}
     logging: *default-logging
     user: "0:0"
@@ -194,7 +197,7 @@ services:
       - api_snapshots:/data/snapshots
       - api_keys:/data/keys
       - media-cache:/var/lib/looksee/media-cache
-      - ./models:/app/models:ro
+      - ./models:/app/models
     build:
       context: .
       dockerfile: apps/api/Dockerfile

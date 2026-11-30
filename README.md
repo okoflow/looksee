@@ -20,7 +20,7 @@ Looksee watches live streams, browser webcams, and video files, runs ONNX object
 ## What it does
 
 - **Any camera.** RTSP, RTMP, SRT, and WHEP streams, browser webcams published over WebRTC, and video files looped as live streams.
-- **Models.** A general object detector is installed on first start, and you can drop your own bundle into `models/`; detection runs on ONNX Runtime with CPU, CUDA, or CoreML providers and ByteTrack tracking.
+- **Models.** Compose installs a general object detector on first start. The owner can download or remove models in Studio, or add a custom bundle under `models/`. Detection uses ONNX Runtime and ByteTrack.
 - **Visual workflows.** Chain detection with class, zone, size, schedule, debounce, and if/else filters, then fan out to actions.
 - **Actions that reach people.** Alerts with history, annotated snapshots, webhooks, Telegram, Discord, email, and MQTT. Slack, line crossing, dwell time, and counting are part of the Enterprise edition.
 - **Live monitor.** Low-latency WebRTC playback with detection overlays, an event feed, and alert history next to every camera.

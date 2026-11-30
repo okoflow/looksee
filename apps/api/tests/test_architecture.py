@@ -21,6 +21,7 @@ CORE_MODULES = (
     "execution",
     "frame_processing",
     "media",
+    "model_library",
     "rate_limits",
     "retention",
     "workflow_validation",
