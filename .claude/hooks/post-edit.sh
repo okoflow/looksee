@@ -26,6 +26,10 @@ collect() {
   fi
 }
 
+studio() {
+  (cd apps/studio && bun run --silent "$@")
+}
+
 cd "$root" || exit 0
 
 case "$relative" in
@@ -35,13 +39,13 @@ case "$relative" in
     ;;
   apps/studio/*.ts | apps/studio/*.tsx)
     studio_file="${relative#apps/studio/}"
-    collect bun run --cwd apps/studio --silent biome check "$studio_file"
+    collect studio biome check "$studio_file"
     if [[ "$studio_file" != src/shared/ui/* ]]; then
-      collect bun run --cwd apps/studio --silent ast-grep scan "$studio_file"
+      collect studio ast-grep scan "$studio_file"
     fi
     ;;
   apps/studio/*.js | apps/studio/*.mjs | apps/studio/*.json | apps/studio/*.jsonc | apps/studio/*.css)
-    collect bun run --cwd apps/studio --silent biome check "${relative#apps/studio/}"
+    collect studio biome check "${relative#apps/studio/}"
     ;;
 esac
 

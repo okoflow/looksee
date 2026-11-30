@@ -86,7 +86,8 @@ jobs:
           node-version: 26
 
       - name: Install dependencies
-        run: bun install --cwd apps/studio --frozen-lockfile
+        run: bun install --frozen-lockfile
+        working-directory: apps/studio
 
       - name: Checks
         run: scripts/checks.sh studio

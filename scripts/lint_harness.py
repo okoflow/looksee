@@ -18,7 +18,7 @@ IMPORT = re.compile(r"^@(?P<path>\S+)$", re.MULTILINE)
 LINK = re.compile(r"\]\((?P<target>[^)\s]+)\)")
 CODE = re.compile(r"`(?P<code>[^`\n]+)`")
 PATH_WORD = re.compile(r"^[\w.@-]+(/[\w.@*-]+)+/?$")
-BUN_SCRIPT = re.compile(r"\bbun(?: --cwd apps/studio)? run (?P<script>[a-z][\w:-]*)")
+BUN_SCRIPT = re.compile(r"\bbun run (?P<script>[a-z][\w:-]*)")
 HOOK_PATH = re.compile(r'"?\$CLAUDE_PROJECT_DIR"?/(?P<path>\S+?)(?:"|\s|$)')
 
 

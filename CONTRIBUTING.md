@@ -34,7 +34,7 @@ cd looksee
 cp .env.example .env
 
 uv sync --all-packages --extra cpu
-bun install --cwd apps/studio --frozen-lockfile
+(cd apps/studio && bun install --frozen-lockfile)
 ```
 
 Run the infrastructure in containers and the services natively. Set private `POSTGRES_PASSWORD`, `MTX_MEDIA_PASSWORD`, and `STORAGE_PASSWORD` values in `.env`. For native services, set `DATABASE_URL` to the local PostgreSQL address and `S3_ENDPOINT_URL=http://localhost:9000`, `S3_ACCESS_KEY_ID=looksee`, and `S3_SECRET_ACCESS_KEY` to the storage password. `compose.native.yaml` connects MediaMTX to the host API and shares the host playback cache. The API must be reachable before media playback starts.
@@ -46,7 +46,7 @@ docker compose -f compose.yaml -f compose.native.yaml up -d --build postgres red
 uv run --package looksee-api alembic -c apps/api/alembic.ini upgrade head
 uv run --package looksee-api fastapi dev apps/api/src/api/main.py
 uv run --package looksee-inference faststream run inference.main:app
-bun run --cwd apps/studio dev
+(cd apps/studio && bun run dev)
 ```
 
 Studio serves `http://localhost:3000`, the API `http://localhost:8000` with OpenAPI at `/docs`. `docker compose up -d --build` runs the whole stack from images instead.
@@ -63,7 +63,7 @@ scripts/checks.sh --fast           # without migrations and the Studio build
 scripts/checks.sh python studio    # only these groups: python, studio, compose
 ```
 
-The full run applies migrations and runs `alembic check`, so it needs PostgreSQL in `DATABASE_URL`. Integration tests also need `TEST_DATABASE_URL` and `TEST_REDIS_URL`; without them they are skipped. `ruff format .` and `bun run --cwd apps/studio lint:fix` apply the formatting fixes.
+The full run applies migrations and runs `alembic check`, so it needs PostgreSQL in `DATABASE_URL`. Integration tests also need `TEST_DATABASE_URL` and `TEST_REDIS_URL`; without them they are skipped. `ruff format .` and `bun run lint:fix` in `apps/studio` apply the formatting fixes.
 
 Install the git hooks once with `uv run lefthook install`. Before a commit they format and lint the staged files, and before a push they run `scripts/checks.sh --fast`.
 

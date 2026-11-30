@@ -54,7 +54,7 @@ alembic() {
 }
 
 studio() {
-  bun run --cwd apps/studio "$@"
+  (cd apps/studio && NEXT_TELEMETRY_DISABLED=1 bun run "$@")
 }
 
 compose_config() {
@@ -84,7 +84,7 @@ studio_checks() {
   step "Studio types" studio typecheck
 
   if [[ $fast == false ]]; then
-    step "Studio build" env NEXT_TELEMETRY_DISABLED=1 bun run --cwd apps/studio build
+    step "Studio build" studio build
   fi
 }
 
