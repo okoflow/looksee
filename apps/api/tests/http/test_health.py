@@ -17,7 +17,5 @@ def test_openapi_document_is_generated(client):
 
     assert schema["info"]["title"] == settings.app_name
     assert schema["info"]["version"] == version("looksee-api")
-    assert {"/health", "/auth/login", "/workflows/{workflow_id}", "/credentials"} <= set(
-        schema["paths"]
-    )
+    assert {"/health", "/auth/login", "/workflows/{workflow_id}", "/credentials"} <= set(schema["paths"])
     assert "WorkflowPatch" in schema["components"]["schemas"]

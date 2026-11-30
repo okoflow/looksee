@@ -20,9 +20,7 @@ ENTERPRISE = Entitlements(edition="enterprise", features=frozenset({"measurement
 @pytest.fixture
 def create(fake_session, effects, basic_graph):
     async def _create(name="Doorway", graph=basic_graph):
-        return await workflows.create_workflow(
-            fake_session, name=name, description=None, graph=graph
-        )
+        return await workflows.create_workflow(fake_session, name=name, description=None, graph=graph)
 
     return _create
 
@@ -37,9 +35,7 @@ def update(fake_session, catalog):
     return _update
 
 
-async def test_create_persists_graph_and_projects_sources_into_cameras(
-    create, fake_session, effects
-):
+async def test_create_persists_graph_and_projects_sources_into_cameras(create, fake_session, effects):
     workflow = await create()
 
     camera = fake_session.rows[Camera][0]
@@ -73,9 +69,7 @@ async def test_create_with_duplicate_name_reports_conflict(create, fake_session)
     assert fake_session.rollbacks == 1
 
 
-async def test_create_without_sources_creates_no_cameras(
-    create, build_graph, fake_session, effects
-):
+async def test_create_without_sources_creates_no_cameras(create, build_graph, fake_session, effects):
     graph = build_graph({"alert": {"kind": "log_alert_action"}})
 
     workflow = await create(graph=graph)
@@ -115,9 +109,7 @@ async def test_enable_validates_then_starts_each_camera(create, update, fake_ses
     assert effects.commands == [command]
 
 
-async def test_enable_with_invalid_graph_leaves_workflow_disabled(
-    create, update, fake_session, effects
-):
+async def test_enable_with_invalid_graph_leaves_workflow_disabled(create, update, fake_session, effects):
     workflow = await create()
     workflow.graph["nodes"][1]["data"]["model_id"] = "missing-model"
 
@@ -138,9 +130,7 @@ async def test_disabled_workflow_accepts_any_graph_without_validation(create, up
     assert updated.graph["nodes"][0]["data"]["model_id"] is None
 
 
-async def test_re_enabling_an_unchanged_workflow_does_not_restart(
-    create, update, fake_session, effects
-):
+async def test_re_enabling_an_unchanged_workflow_does_not_restart(create, update, fake_session, effects):
     workflow = await create()
     await update(workflow.id, enabled=True)
     published_before = list(effects.commands)
@@ -152,9 +142,7 @@ async def test_re_enabling_an_unchanged_workflow_does_not_restart(
     assert effects.commands == published_before
 
 
-async def test_disable_stops_the_active_run_and_clears_desired_state(
-    create, update, fake_session, effects
-):
+async def test_disable_stops_the_active_run_and_clears_desired_state(create, update, fake_session, effects):
     workflow = await create()
     await update(workflow.id, enabled=True)
     started = effects.commands[-1]
@@ -233,9 +221,7 @@ async def test_delete_stops_cameras_and_removes_paths(create, update, fake_sessi
     assert fake_session.rows[Workflow] == []
     assert fake_session.rows[Camera] == []
     assert effects.deleted_paths == [camera_id]
-    assert effects.commands[-1] == StopStream(
-        camera_id=camera_id, revision=2, run_id=started.run_id
-    )
+    assert effects.commands[-1] == StopStream(camera_id=camera_id, revision=2, run_id=started.run_id)
 
 
 async def test_delete_unknown_workflow_raises_not_found(fake_session):
@@ -283,12 +269,8 @@ async def test_enterprise_node_requires_entitlement(create, update, build_graph,
     assert licensed.enabled is True
 
 
-async def test_enable_checks_credentials_exist_for_actions(
-    create, update, fake_session, build_graph, basic_nodes
-):
-    credential = Credential(
-        name="bot", type="telegram_bot", summary="Telegram bot", encrypted_payload="x"
-    )
+async def test_enable_checks_credentials_exist_for_actions(create, update, fake_session, build_graph, basic_nodes):
+    credential = Credential(name="bot", type="telegram_bot", summary="Telegram bot", encrypted_payload="x")
     fake_session.seed(credential)
     basic_nodes["tg"] = {
         "kind": "telegram_action",

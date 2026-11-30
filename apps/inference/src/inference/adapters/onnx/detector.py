@@ -172,9 +172,7 @@ class DetectorRegistry:
         model_path = bundle_model_path(self._models_dir, model_id)
         async with self._load_locks[model_id]:
             try:
-                current = await asyncio.to_thread(
-                    self._current, model_path, self._detectors.get(model_id)
-                )
+                current = await asyncio.to_thread(self._current, model_path, self._detectors.get(model_id))
             except Exception:
                 self._detectors.pop(model_id, None)
 

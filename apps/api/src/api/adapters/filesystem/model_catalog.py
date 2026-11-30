@@ -48,17 +48,13 @@ def event_kind_for_label(label: str) -> str | None:
         normalized = f"CLASS_{normalized}"
 
     kind = (
-        normalized
-        if normalized.endswith(EVENT_KIND_DETECTED_SUFFIX)
-        else f"{normalized}{EVENT_KIND_DETECTED_SUFFIX}"
+        normalized if normalized.endswith(EVENT_KIND_DETECTED_SUFFIX) else f"{normalized}{EVENT_KIND_DETECTED_SUFFIX}"
     )
 
     try:
         return _event_kind_adapter.validate_python(kind)
     except ValueError:
-        logger.warning(
-            "label %r yields no event: derived kind %r is not a valid EventKind", label, kind
-        )
+        logger.warning("label %r yields no event: derived kind %r is not a valid EventKind", label, kind)
 
         return None
 
@@ -78,9 +74,7 @@ class ModelCatalog:
 
     def list(self) -> tuple[ModelDescriptor, ...]:
         if self._models_dir.is_dir():
-            for model_id in sorted(
-                path.parent.name for path in self._models_dir.glob(f"*/{MODEL_FILENAME}")
-            ):
+            for model_id in sorted(path.parent.name for path in self._models_dir.glob(f"*/{MODEL_FILENAME}")):
                 self.get(model_id)
 
         with self._lock:

@@ -24,9 +24,7 @@ def test_template_fills_every_supported_placeholder(make_event):
 
     rendered = format_template(template, event, {"snapshot_url": "/snapshots/a.jpg"})
 
-    assert rendered == (
-        f"PERSON_DETECTED|{event.camera_id}|{event.ts.isoformat()}|3|/snapshots/a.jpg"
-    )
+    assert rendered == (f"PERSON_DETECTED|{event.camera_id}|{event.ts.isoformat()}|3|/snapshots/a.jpg")
 
 
 def test_count_falls_back_to_detection_count_and_snapshot_to_empty(make_event, make_detection):

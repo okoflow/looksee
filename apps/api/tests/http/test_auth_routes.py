@@ -14,9 +14,7 @@ def test_fresh_instance_requires_setup(client):
 
 
 def test_setup_creates_the_owner_and_opens_a_session(client):
-    response = client.post(
-        "/auth/setup", json={"email": "Owner@Example.com", "name": "Owner", "password": "Secret123"}
-    )
+    response = client.post("/auth/setup", json={"email": "Owner@Example.com", "name": "Owner", "password": "Secret123"})
 
     cookie = response.headers["set-cookie"].lower()
     body = response.json()
@@ -52,9 +50,7 @@ def test_setup_is_refused_once_an_owner_exists(client, owner):
     ],
 )
 def test_setup_enforces_password_strength(client, password, message):
-    response = client.post(
-        "/auth/setup", json={"email": "owner@example.com", "name": "Owner", "password": password}
-    )
+    response = client.post("/auth/setup", json={"email": "owner@example.com", "name": "Owner", "password": password})
 
     [error] = response.json()["detail"]
     assert response.status_code == 422
@@ -80,9 +76,7 @@ def test_logout_ends_the_session(client, owner):
 def test_login_opens_a_new_session(client, owner):
     client.post("/auth/logout")
 
-    response = client.post(
-        "/auth/login", json={"email": "OWNER@example.com", "password": "Secret123"}
-    )
+    response = client.post("/auth/login", json={"email": "OWNER@example.com", "password": "Secret123"})
 
     assert response.status_code == 200
     assert response.json()["id"] == owner["id"]
@@ -90,9 +84,7 @@ def test_login_opens_a_new_session(client, owner):
 
 
 def test_login_with_wrong_password_is_unauthorized(client, owner):
-    response = client.post(
-        "/auth/login", json={"email": "owner@example.com", "password": "Wrong123"}
-    )
+    response = client.post("/auth/login", json={"email": "owner@example.com", "password": "Wrong123"})
 
     assert response.status_code == 401
     assert response.json() == {"detail": "invalid email or password"}

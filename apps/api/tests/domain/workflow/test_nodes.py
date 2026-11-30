@@ -93,9 +93,7 @@ def test_fields_of_another_kind_are_rejected():
 
 
 def test_accepts_node_data_instances():
-    node = WorkflowNode(
-        id="n1", position=NodePosition(x=1.0, y=2.0), data=DetectData(model_id="yolo")
-    )
+    node = WorkflowNode(id="n1", position=NodePosition(x=1.0, y=2.0), data=DetectData(model_id="yolo"))
 
     assert node.data.model_id == "yolo"
     assert node.position == NodePosition(x=1.0, y=2.0)

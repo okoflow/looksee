@@ -68,9 +68,7 @@ async def test_list_filters_by_camera_workflow_and_severity(fake_session, seeded
     by_camera = await list_messages(fake_session, camera_id=seeded["camera_a"])
     by_workflow = await list_messages(fake_session, workflow_id=seeded["workflow"])
     by_severity = await list_messages(fake_session, severity=AlertSeverity.INFO)
-    combined = await list_messages(
-        fake_session, camera_id=seeded["camera_b"], workflow_id=seeded["workflow"]
-    )
+    combined = await list_messages(fake_session, camera_id=seeded["camera_b"], workflow_id=seeded["workflow"])
 
     assert by_camera == ["2", "1"]
     assert by_workflow == ["3", "2", "1"]
@@ -97,9 +95,7 @@ async def test_delete_unknown_alert_raises_not_found(fake_session):
 
 
 async def test_clear_is_scoped_by_camera_and_workflow(fake_session, seeded):
-    await alerts.clear_alerts(
-        fake_session, camera_id=seeded["camera_b"], workflow_id=seeded["workflow"]
-    )
+    await alerts.clear_alerts(fake_session, camera_id=seeded["camera_b"], workflow_id=seeded["workflow"])
 
     assert await list_messages(fake_session) == ["4", "2", "1"]
 

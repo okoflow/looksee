@@ -51,9 +51,7 @@ class WorkflowPatch(BaseModel):
 
 async def list_workflows(session: AsyncSession) -> list[Workflow]:
     result = await session.execute(
-        select(Workflow)
-        .options(selectinload(Workflow.cameras))
-        .order_by(Workflow.created_at.desc())
+        select(Workflow).options(selectinload(Workflow.cameras)).order_by(Workflow.created_at.desc())
     )
 
     return list(result.scalars().all())
@@ -99,9 +97,7 @@ async def get_workflow(
     if for_update:
         statement = statement.with_for_update()
     if load_cameras:
-        statement = statement.options(selectinload(Workflow.cameras)).execution_options(
-            populate_existing=True
-        )
+        statement = statement.options(selectinload(Workflow.cameras)).execution_options(populate_existing=True)
 
     result = await session.execute(statement)
     workflow = result.scalar_one_or_none()

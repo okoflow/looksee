@@ -28,9 +28,7 @@ def store(monkeypatch, tmp_path, owner):
         return [objects[key] for key in sorted(objects)]
 
     async def upload_asset(key, fileobj, content_type):
-        objects[key] = StoredAsset(
-            etag="e1", key=key, last_modified=MODIFIED, size=len(fileobj.read())
-        )
+        objects[key] = StoredAsset(etag="e1", key=key, last_modified=MODIFIED, size=len(fileobj.read()))
 
     async def download_asset(key, destination):
         write_file(destination, b"video-bytes")
@@ -90,15 +88,11 @@ def test_storage_failure_returns_readable_cors_response(client, owner, monkeypat
     monkeypatch.setattr(s3, "_client", unavailable)
     files = {"file": ("clip.mp4", b"video", "video/mp4")} if method == "POST" else None
 
-    response = client.request(
-        method, path, files=files, headers={"Origin": "http://localhost:3000"}
-    )
+    response = client.request(method, path, files=files, headers={"Origin": "http://localhost:3000"})
 
     assert response.status_code == 503
     assert response.headers["access-control-allow-origin"] == "http://localhost:3000"
-    assert response.json() == {
-        "detail": "Video storage is unavailable. Check its connection and S3 credentials."
-    }
+    assert response.json() == {"detail": "Video storage is unavailable. Check its connection and S3 credentials."}
 
 
 def test_upload_then_list(client, store):
@@ -117,9 +111,7 @@ def test_upload_then_list(client, store):
 
 
 def test_content_is_served_from_the_playback_cache(client, store):
-    store["clips/lobby.mp4"] = StoredAsset(
-        etag="e1", key="clips/lobby.mp4", last_modified=MODIFIED, size=11
-    )
+    store["clips/lobby.mp4"] = StoredAsset(etag="e1", key="clips/lobby.mp4", last_modified=MODIFIED, size=11)
 
     response = client.get("/assets/clips/lobby.mp4/content")
 

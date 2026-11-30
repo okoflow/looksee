@@ -10,9 +10,7 @@ from api.main import app
 
 @pytest.fixture
 def history():
-    repository = SimpleNamespace(
-        recent=AsyncMock(return_value=[]), retry=AsyncMock(return_value=True)
-    )
+    repository = SimpleNamespace(recent=AsyncMock(return_value=[]), retry=AsyncMock(return_value=True))
     app.dependency_overrides[get_delivery_history] = lambda: repository
 
     yield repository

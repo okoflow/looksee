@@ -59,8 +59,7 @@ class ZoneFilterData(_ZoneFilterFields):
             return True
 
         return any(
-            point_in_polygon(_detection_center(event, detection), self.polygon)
-            for detection in event.detections
+            point_in_polygon(_detection_center(event, detection), self.polygon) for detection in event.detections
         )
 
 
@@ -145,12 +144,7 @@ class SizeFilterData(FilterNodeData):
 
 
 FilterData = (
-    IfElseFilterData
-    | ZoneFilterData
-    | ClassFilterData
-    | DebounceFilterData
-    | TimeWindowFilterData
-    | SizeFilterData
+    IfElseFilterData | ZoneFilterData | ClassFilterData | DebounceFilterData | TimeWindowFilterData | SizeFilterData
 )
 
 

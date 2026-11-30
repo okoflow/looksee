@@ -41,9 +41,7 @@ def test_every_filter_extends_the_base():
 
 
 def test_filter_union_kinds():
-    kinds = {
-        filter_type.model_fields["kind"].default for filter_type in typing.get_args(FilterData)
-    }
+    kinds = {filter_type.model_fields["kind"].default for filter_type in typing.get_args(FilterData)}
 
     expected = {
         "if_else_filter",
@@ -128,9 +126,7 @@ def test_zone_normalizes_centers_by_frame_size(make_event, make_detection, make_
 
 
 @pytest.mark.parametrize("polygon", [[], [(0.0, 0.0), (1.0, 1.0)]], ids=["empty", "two_points"])
-def test_zone_without_a_polygon_passes_everything(
-    make_event, make_detection, make_runtime, polygon
-):
+def test_zone_without_a_polygon_passes_everything(make_event, make_detection, make_runtime, polygon):
     data = ZoneFilterData(polygon=polygon)
     event = make_event(detections=[make_detection(bounding_box=CORNER_BOX)])
 
@@ -187,9 +183,7 @@ def test_class_filter_defaults_to_no_classes():
         "case_sensitive",
     ],
 )
-def test_class_filter_passes_on_label_overlap(
-    make_event, make_detection, make_runtime, classes, labels, expected
-):
+def test_class_filter_passes_on_label_overlap(make_event, make_detection, make_runtime, classes, labels, expected):
     data = ClassFilterData(classes=classes)
     event = make_event(detections=[make_detection(label=label) for label in labels])
 

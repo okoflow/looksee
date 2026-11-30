@@ -56,9 +56,7 @@ def test_to_detections_returns_empty_result_with_all_fields_for_no_rows():
         ([[0, 10, 10, 5]], [0.5], [0], "degenerate_box"),
     ],
 )
-def test_to_detections_drops_out_of_contract_rows_and_names_the_rule(
-    boxes, confidence, class_ids, rule, caplog
-):
+def test_to_detections_drops_out_of_contract_rows_and_names_the_rule(boxes, confidence, class_ids, rule, caplog):
     with caplog.at_level(logging.WARNING):
         detections = to_detections(boxes, confidence, class_ids)
 

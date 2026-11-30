@@ -41,9 +41,7 @@ def test_owner_updates_the_policy(client, owner, retention_settings):
 
     assert response.status_code == 200
     assert response.json() == body
-    assert retention_settings.policy == RetentionPolicy(
-        snapshots_days=7, alerts_days=0, deliveries_days=90
-    )
+    assert retention_settings.policy == RetentionPolicy(snapshots_days=7, alerts_days=0, deliveries_days=90)
 
 
 @pytest.mark.parametrize("days", [-1, 3651])
@@ -66,9 +64,7 @@ def test_patch_changes_only_the_submitted_period(client, owner, retention_settin
     assert client.patch("/settings/retention", json={}).json() == response.json()
 
 
-@pytest.mark.parametrize(
-    "changes", [{"alerts_days": None}, {"unknown_days": 0}, {"alerts_days": -1}]
-)
+@pytest.mark.parametrize("changes", [{"alerts_days": None}, {"unknown_days": 0}, {"alerts_days": -1}])
 def test_patch_rejects_invalid_changes(client, owner, retention_settings, changes):
     response = client.patch("/settings/retention", json=changes)
 

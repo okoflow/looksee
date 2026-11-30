@@ -109,9 +109,7 @@ def write_bundle(directory, label):
     (directory / "manifest.json").write_text(json.dumps({"labels": [label]}))
 
 
-async def test_new_workers_share_the_reinstalled_bundle_and_running_workers_keep_their_session(
-    open_sessions, tmp_path
-):
+async def test_new_workers_share_the_reinstalled_bundle_and_running_workers_keep_their_session(open_sessions, tmp_path):
     opened = open_sessions(CPU)
     bundle = tmp_path / "custom"
     write_bundle(bundle, "car")

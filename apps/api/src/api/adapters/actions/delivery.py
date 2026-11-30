@@ -56,9 +56,7 @@ async def run_webhook(
             config.method,
             config.url,
             json=event_payload(event, context),
-            headers={"Idempotency-Key": str(context["delivery_id"])}
-            if "delivery_id" in context
-            else {},
+            headers={"Idempotency-Key": str(context["delivery_id"])} if "delivery_id" in context else {},
             timeout=5,
         )
         response.raise_for_status()
@@ -191,9 +189,7 @@ async def run_discord(
 
     # The webhook URL embeds its token, so failures must not log it.
     try:
-        response = await client.post(
-            str(credential.webhook_url), json={"content": message}, timeout=10
-        )
+        response = await client.post(str(credential.webhook_url), json={"content": message}, timeout=10)
         response.raise_for_status()
     except httpx.HTTPError as exc:
         logger.warning("discord delivery failed workflow=%s", identity.workflow_id)

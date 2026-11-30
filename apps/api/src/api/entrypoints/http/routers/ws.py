@@ -17,9 +17,7 @@ router = APIRouter(prefix="/ws", tags=["ws"])
 @router.websocket("/cameras/{camera_id}")
 async def camera_socket(websocket: WebSocket, camera_id: UUID) -> None:
     if not await _socket_authenticated(websocket):
-        raise WebSocketException(
-            code=status.WS_1008_POLICY_VIOLATION, reason="authentication required"
-        )
+        raise WebSocketException(code=status.WS_1008_POLICY_VIOLATION, reason="authentication required")
 
     if not await _camera_exists(camera_id):
         raise WebSocketException(code=status.WS_1008_POLICY_VIOLATION, reason="unknown camera")

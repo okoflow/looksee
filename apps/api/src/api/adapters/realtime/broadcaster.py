@@ -42,17 +42,12 @@ class CameraBroadcaster:
             return
 
         results = await asyncio.gather(
-            *(
-                asyncio.wait_for(websocket.send_json(payload), _SEND_TIMEOUT_SECONDS)
-                for websocket in sockets
-            ),
+            *(asyncio.wait_for(websocket.send_json(payload), _SEND_TIMEOUT_SECONDS) for websocket in sockets),
             return_exceptions=True,
         )
 
         dead = [
-            websocket
-            for websocket, result in zip(sockets, results, strict=True)
-            if isinstance(result, BaseException)
+            websocket for websocket, result in zip(sockets, results, strict=True) if isinstance(result, BaseException)
         ]
 
         if not dead:

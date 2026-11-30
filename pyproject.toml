@@ -16,8 +16,13 @@ dev = [
 ]
 
 [tool.ruff]
-line-length = 100
+force-exclude = true
+line-length = 120
 src = ["apps/api/src", "apps/inference/src", "packages/shared/src", "ee/api/src"]
+
+[tool.ruff.format]
+# These applied revisions were formatted at 100 columns and must remain byte-for-byte intact.
+exclude = ["apps/api/alembic/versions/0002_delivery_outbox.py", "apps/api/alembic/versions/0003_retention_settings.py"]
 
 [tool.ruff.lint]
 select = [
@@ -25,9 +30,7 @@ select = [
     "B",
     "C4",
     "DTZ",
-    "E4",
-    "E7",
-    "E9",
+    "E",
     "F",
     "FAST",
     "G",

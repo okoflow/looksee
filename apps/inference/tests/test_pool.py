@@ -100,9 +100,7 @@ async def test_start_runs_a_worker_for_the_command(pool, factory, make_start_com
     assert worker.command == command
 
 
-async def test_repeating_the_same_start_replays_state_instead_of_restarting(
-    pool, factory, make_start_command
-):
+async def test_repeating_the_same_start_replays_state_instead_of_restarting(pool, factory, make_start_command):
     command = make_start_command()
     await pool.start_camera(command)
 
@@ -135,9 +133,7 @@ async def test_conflicting_start_at_same_revision_is_ignored(pool, factory, make
     assert worker.replay_calls == 0
 
 
-async def test_newer_start_is_applied_in_place_when_worker_accepts_it(
-    pool, factory, make_start_command
-):
+async def test_newer_start_is_applied_in_place_when_worker_accepts_it(pool, factory, make_start_command):
     factory.accepts_apply = True
     camera_id = uuid4()
     await pool.start_camera(make_start_command(camera_id=camera_id, revision=1))
@@ -151,9 +147,7 @@ async def test_newer_start_is_applied_in_place_when_worker_accepts_it(
     assert not worker.cancelled
 
 
-async def test_in_place_apply_makes_the_new_command_the_active_run(
-    pool, factory, make_start_command
-):
+async def test_in_place_apply_makes_the_new_command_the_active_run(pool, factory, make_start_command):
     factory.accepts_apply = True
     camera_id = uuid4()
     await pool.start_camera(make_start_command(camera_id=camera_id, revision=1))
@@ -167,9 +161,7 @@ async def test_in_place_apply_makes_the_new_command_the_active_run(
     assert worker.replay_calls == 1
 
 
-async def test_newer_start_restarts_worker_that_refuses_in_place_apply(
-    pool, factory, make_start_command
-):
+async def test_newer_start_restarts_worker_that_refuses_in_place_apply(pool, factory, make_start_command):
     camera_id = uuid4()
     await pool.start_camera(make_start_command(camera_id=camera_id, revision=1))
     await wait_started(factory.workers[0])
@@ -183,9 +175,7 @@ async def test_newer_start_restarts_worker_that_refuses_in_place_apply(
     assert new.command == retarget
 
 
-async def test_stop_cancels_worker_and_publishes_stopped_event(
-    pool, factory, output, make_start_command
-):
+async def test_stop_cancels_worker_and_publishes_stopped_event(pool, factory, output, make_start_command):
     command = make_start_command(revision=1)
     await pool.start_camera(command)
     await wait_started(factory.workers[0])
@@ -235,18 +225,14 @@ async def test_targeted_stop_for_the_active_run_stops_it(pool, factory, output, 
     await pool.start_camera(command)
     await wait_started(factory.workers[0])
 
-    await pool.stop_camera(
-        StopStream(camera_id=command.camera_id, revision=3, run_id=command.run_id)
-    )
+    await pool.stop_camera(StopStream(camera_id=command.camera_id, revision=3, run_id=command.run_id))
 
     [event] = output.events
     assert factory.workers[0].cancelled
     assert event.revision == 3
 
 
-async def test_untargeted_stop_at_same_revision_stops_the_active_run(
-    pool, factory, output, make_start_command
-):
+async def test_untargeted_stop_at_same_revision_stops_the_active_run(pool, factory, output, make_start_command):
     command = make_start_command(revision=3)
     await pool.start_camera(command)
     await wait_started(factory.workers[0])
@@ -316,9 +302,7 @@ async def test_cameras_are_fenced_independently(pool, factory, make_start_comman
     assert len(factory.workers) == 2
 
 
-async def test_shutdown_cancels_every_worker_without_events(
-    pool, factory, output, make_start_command
-):
+async def test_shutdown_cancels_every_worker_without_events(pool, factory, output, make_start_command):
     await pool.start_camera(make_start_command())
     await pool.start_camera(make_start_command())
     for worker in factory.workers:

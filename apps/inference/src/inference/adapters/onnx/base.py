@@ -36,14 +36,8 @@ class OnnxSignature:
     @classmethod
     def from_session(cls, session: ort.InferenceSession) -> OnnxSignature:
         return cls(
-            inputs=tuple(
-                OnnxTensorSpec(item.name, item.type, tuple(item.shape))
-                for item in session.get_inputs()
-            ),
-            outputs=tuple(
-                OnnxTensorSpec(item.name, item.type, tuple(item.shape))
-                for item in session.get_outputs()
-            ),
+            inputs=tuple(OnnxTensorSpec(item.name, item.type, tuple(item.shape)) for item in session.get_inputs()),
+            outputs=tuple(OnnxTensorSpec(item.name, item.type, tuple(item.shape)) for item in session.get_outputs()),
         )
 
     @property
@@ -119,13 +113,9 @@ def square_input_size(signature: OnnxSignature, input_name: str) -> int:
     height, width = spec.shape[-2:]
 
     if not isinstance(height, int) or not isinstance(width, int):
-        raise UnsupportedModelError(
-            f"input '{input_name}' must have static spatial dimensions; got {spec.shape}"
-        )
+        raise UnsupportedModelError(f"input '{input_name}' must have static spatial dimensions; got {spec.shape}")
 
     if height != width or height < 1:
-        raise UnsupportedModelError(
-            f"input '{input_name}' must be square with a positive size; got {spec.shape}"
-        )
+        raise UnsupportedModelError(f"input '{input_name}' must be square with a positive size; got {spec.shape}")
 
     return height

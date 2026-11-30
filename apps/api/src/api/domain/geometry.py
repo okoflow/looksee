@@ -26,9 +26,7 @@ def point_in_polygon(point: Point, polygon: Sequence[Point]) -> bool:
     for index, (x_current, y_current) in enumerate(polygon):
         x_previous, y_previous = polygon[previous_index]
         intersects = ((y_current > py) != (y_previous > py)) and (
-            px
-            < (x_previous - x_current) * (py - y_current) / (y_previous - y_current + 1e-12)
-            + x_current
+            px < (x_previous - x_current) * (py - y_current) / (y_previous - y_current + 1e-12) + x_current
         )
         if intersects:
             inside = not inside

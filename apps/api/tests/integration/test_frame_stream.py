@@ -55,9 +55,7 @@ async def test_stream_delivers_frames_to_realtime_and_workflow(
             await valkey.xgroup_create(stream, settings.consumer_group, id="0-0", mkstream=True)
             message_id = await valkey.xadd(stream, {"__data__": frame.model_dump_json()})
             await valkey.xreadgroup(settings.consumer_group, "abandoned", {stream: ">"}, count=1)
-            await valkey.xclaim(
-                stream, settings.consumer_group, "abandoned", 0, [message_id], idle=60_001
-            )
+            await valkey.xclaim(stream, settings.consumer_group, "abandoned", 0, [message_id], idle=60_001)
 
         await broker.start()
 

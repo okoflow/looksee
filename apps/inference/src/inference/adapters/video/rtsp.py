@@ -126,9 +126,7 @@ class RtspReader:
         options = {"rtsp_transport": self._transport, **_LOW_LATENCY_OPTIONS}
         # (open, read) timeouts interrupt blocked ffmpeg io from inside the decode
         # thread; closing the container from another thread is not safe.
-        container = av.open(
-            self._rtsp_url, options=options, timeout=(_CONNECT_TIMEOUT, _READ_TIMEOUT)
-        )
+        container = av.open(self._rtsp_url, options=options, timeout=(_CONNECT_TIMEOUT, _READ_TIMEOUT))
 
         try:
             stream = container.streams.video[0]

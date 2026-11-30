@@ -86,9 +86,7 @@ def test_disconnected_detect_still_needs_an_installed_model(expect_error, basic_
 def test_detect_selecting_events_the_model_lacks_is_rejected(expect_error, basic_nodes):
     basic_nodes["det"]["event_kinds"] = ["PERSON_DETECTED", "DOG_DETECTED"]
 
-    message = expect_error(
-        basic_nodes, LINEAR, GraphErrorCode.UNSUPPORTED_EVENT_KINDS, node_id="det"
-    )
+    message = expect_error(basic_nodes, LINEAR, GraphErrorCode.UNSUPPORTED_EVENT_KINDS, node_id="det")
 
     assert message.endswith(": DOG_DETECTED")
 
@@ -142,9 +140,7 @@ def test_if_else_event_condition_must_match_upstream_events(expect_error, basic_
     }
     edges = [("cam", "det"), ("det", "gate"), ("gate", "alert", "if")]
 
-    message = expect_error(
-        basic_nodes, edges, GraphErrorCode.UNSUPPORTED_CONDITION_EVENT, node_id="gate"
-    )
+    message = expect_error(basic_nodes, edges, GraphErrorCode.UNSUPPORTED_CONDITION_EVENT, node_id="gate")
 
     assert "'DOG_DETECTED'" in message
     assert "'people'" in message
@@ -194,9 +190,7 @@ def test_if_else_with_compatible_condition_passes(validate, basic_nodes, conditi
         ),
     ],
 )
-def test_enterprise_nodes_need_their_feature_licensed(
-    expect_error, validate, basic_nodes, node, feature
-):
+def test_enterprise_nodes_need_their_feature_licensed(expect_error, validate, basic_nodes, node, feature):
     basic_nodes["ent"] = node
     edges = [("cam", "det"), ("det", "ent")]
 
@@ -271,9 +265,7 @@ def test_well_formed_sources_are_runnable(validate, basic_nodes, node):
         ({"kind": "discord_action", "credential_id": "nope"}, "credential_id"),
     ],
 )
-def test_nodes_missing_runtime_preconditions_are_not_runnable(
-    expect_error, basic_nodes, node, reason_field
-):
+def test_nodes_missing_runtime_preconditions_are_not_runnable(expect_error, basic_nodes, node, reason_field):
     basic_nodes["node"] = node
     edges = [("cam", "det"), ("det", "node")]
 

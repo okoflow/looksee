@@ -129,9 +129,7 @@ async def test_list_walks_every_page(transport):
         {"pageCount": 2, "items": [{"name": "a"}, {"name": "b"}]},
         {"pageCount": 2, "items": [{"name": "c"}]},
     ]
-    transport.responder["handle"] = lambda request: httpx.Response(
-        200, json=pages[int(request.url.params["page"])]
-    )
+    transport.responder["handle"] = lambda request: httpx.Response(200, json=pages[int(request.url.params["page"])])
 
     names = await mediamtx.list_path_names()
 
@@ -141,9 +139,7 @@ async def test_list_walks_every_page(transport):
 
 
 async def test_list_stops_at_an_empty_page(transport):
-    transport.responder["handle"] = lambda request: httpx.Response(
-        200, json={"pageCount": 5, "items": []}
-    )
+    transport.responder["handle"] = lambda request: httpx.Response(200, json={"pageCount": 5, "items": []})
 
     assert await mediamtx.list_path_names() == set()
     assert len(transport.requests) == 1

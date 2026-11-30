@@ -102,9 +102,7 @@ class _EventExecutor:
         selected_branch = "if" if data.passes(self._event, runtime) else "else"
 
         edges = (
-            edge
-            for edge in self._index.outgoing_edges.get(node_id, ())
-            if edge.effective_branch == selected_branch
+            edge for edge in self._index.outgoing_edges.get(node_id, ()) if edge.effective_branch == selected_branch
         )
         await self._walk_edges(edges)
 

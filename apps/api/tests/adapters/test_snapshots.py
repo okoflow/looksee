@@ -38,9 +38,7 @@ def written_files(tmp_path):
     return sorted(tmp_path.iterdir())
 
 
-async def test_snapshot_is_written_and_shared_through_the_context(
-    frames, tmp_path, identity, make_event
-):
+async def test_snapshot_is_written_and_shared_through_the_context(frames, tmp_path, identity, make_event):
     event = make_event()
     context = {}
 
@@ -64,9 +62,7 @@ async def test_missing_frame_writes_nothing(frames, tmp_path, identity, make_eve
     assert "no recent frame for snapshot" in caplog.text
 
 
-async def test_annotation_draws_each_detection_box(
-    frames, tmp_path, identity, make_event, make_detection
-):
+async def test_annotation_draws_each_detection_box(frames, tmp_path, identity, make_event, make_detection):
     event = make_event(detections=[make_detection(bounding_box=(100.0, 100.0, 300.0, 400.0))])
 
     await run_snapshot(identity, event, SnapshotActionData(annotate=True), {})

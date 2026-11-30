@@ -11,9 +11,7 @@ from api.adapters.persistence.db.base import Base, TimestampMixin, UUIDMixin
 class Delivery(Base, UUIDMixin, TimestampMixin):
     __tablename__ = "deliveries"
     __table_args__ = (
-        CheckConstraint(
-            "status IN ('pending', 'processing', 'sent', 'failed')", name="delivery_status"
-        ),
+        CheckConstraint("status IN ('pending', 'processing', 'sent', 'failed')", name="delivery_status"),
         CheckConstraint("attempts >= 0", name="delivery_attempts"),
         Index("ix_deliveries_status_available", "status", "available_at"),
     )

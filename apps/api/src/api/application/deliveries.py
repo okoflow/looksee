@@ -35,9 +35,7 @@ class DeliveryRequest(BaseModel):
     @field_validator("action")
     @classmethod
     def external_action(cls, value: NodeData) -> ActionNodeData:
-        if not isinstance(value, ActionNodeData) or isinstance(
-            value, LogAlertActionData | SnapshotActionData
-        ):
+        if not isinstance(value, ActionNodeData) or isinstance(value, LogAlertActionData | SnapshotActionData):
             raise ValueError("expected an external delivery action")
 
         return value

@@ -59,9 +59,7 @@ async def transport(monkeypatch):
     await client.aclose()
 
 
-async def test_webhook_sends_the_event_payload_with_the_configured_method(
-    transport, identity, make_event
-):
+async def test_webhook_sends_the_event_payload_with_the_configured_method(transport, identity, make_event):
     event = make_event()
     config = WebhookActionData(url="https://hooks.example.com/looksee", method="PUT")
 
@@ -84,16 +82,12 @@ async def test_webhook_failure_is_reported_safely(transport, identity, make_even
     transport.responder["status"] = 502
 
     with pytest.raises(DeliveryError):
-        await delivery.run_webhook(
-            identity, make_event(), WebhookActionData(url="https://x.example"), {}
-        )
+        await delivery.run_webhook(identity, make_event(), WebhookActionData(url="https://x.example"), {})
 
     assert "webhook delivery failed node=" in caplog.text
 
 
-async def test_telegram_without_credential_sends_nothing(
-    transport, credential, identity, make_event, caplog
-):
+async def test_telegram_without_credential_sends_nothing(transport, credential, identity, make_event, caplog):
     config = TelegramActionData(credential_id=CREDENTIAL_ID, chat_id="42")
 
     with pytest.raises(DeliveryError):
@@ -106,9 +100,7 @@ async def test_telegram_without_credential_sends_nothing(
 
 async def test_telegram_sends_a_formatted_message(transport, credential, identity, make_event):
     credential["payload"] = TelegramBotPayload(bot_token="123:secret-token")
-    config = TelegramActionData(
-        credential_id=CREDENTIAL_ID, chat_id="42", message_template="{kind} x{count}"
-    )
+    config = TelegramActionData(credential_id=CREDENTIAL_ID, chat_id="42", message_template="{kind} x{count}")
 
     await delivery.run_telegram(identity, make_event(), config, {})
 
@@ -118,9 +110,7 @@ async def test_telegram_sends_a_formatted_message(transport, credential, identit
     assert json.loads(request.content) == {"chat_id": "42", "text": "PERSON_DETECTED x1"}
 
 
-async def test_telegram_attaches_the_snapshot_as_a_photo(
-    transport, credential, identity, make_event
-):
+async def test_telegram_attaches_the_snapshot_as_a_photo(transport, credential, identity, make_event):
     credential["payload"] = TelegramBotPayload(bot_token="123:secret-token")
     config = TelegramActionData(credential_id=CREDENTIAL_ID, chat_id="42")
 
@@ -134,9 +124,7 @@ async def test_telegram_attaches_the_snapshot_as_a_photo(
     assert b"jpeg-bytes" in request.content
 
 
-async def test_telegram_failure_is_reported_safely(
-    transport, credential, identity, make_event, caplog
-):
+async def test_telegram_failure_is_reported_safely(transport, credential, identity, make_event, caplog):
     credential["payload"] = TelegramBotPayload(bot_token="123:secret-token")
     transport.responder["status"] = 401
 
@@ -151,9 +139,7 @@ async def test_telegram_failure_is_reported_safely(
     assert "telegram delivery failed chat=42" in caplog.text
 
 
-async def test_telegram_failure_log_never_leaks_the_bot_token(
-    transport, credential, identity, make_event, caplog
-):
+async def test_telegram_failure_log_never_leaks_the_bot_token(transport, credential, identity, make_event, caplog):
     credential["payload"] = TelegramBotPayload(bot_token="123:secret-token")
     transport.responder["status"] = 401
 
@@ -168,12 +154,8 @@ async def test_telegram_failure_log_never_leaks_the_bot_token(
     assert "secret-token" not in caplog.text
 
 
-async def test_discord_truncates_to_the_platform_limit(
-    transport, credential, identity, make_event, caplog
-):
-    credential["payload"] = DiscordWebhookPayload(
-        webhook_url="https://discord.com/api/webhooks/1/tok"
-    )
+async def test_discord_truncates_to_the_platform_limit(transport, credential, identity, make_event, caplog):
+    credential["payload"] = DiscordWebhookPayload(webhook_url="https://discord.com/api/webhooks/1/tok")
     config = DiscordActionData(credential_id=CREDENTIAL_ID, message_template="x" * 1990 + "{kind}")
 
     await delivery.run_discord(identity, make_event(), config, {})
@@ -185,34 +167,22 @@ async def test_discord_truncates_to_the_platform_limit(
     assert "discord message truncated to 2000 chars" in caplog.text
 
 
-async def test_discord_failure_is_reported_safely(
-    transport, credential, identity, make_event, caplog
-):
-    credential["payload"] = DiscordWebhookPayload(
-        webhook_url="https://discord.com/api/webhooks/1/tok"
-    )
+async def test_discord_failure_is_reported_safely(transport, credential, identity, make_event, caplog):
+    credential["payload"] = DiscordWebhookPayload(webhook_url="https://discord.com/api/webhooks/1/tok")
     transport.responder["status"] = 500
 
     with pytest.raises(DeliveryError):
-        await delivery.run_discord(
-            identity, make_event(), DiscordActionData(credential_id=CREDENTIAL_ID), {}
-        )
+        await delivery.run_discord(identity, make_event(), DiscordActionData(credential_id=CREDENTIAL_ID), {})
 
     assert "discord delivery failed" in caplog.text
 
 
-async def test_discord_failure_log_never_leaks_the_webhook(
-    transport, credential, identity, make_event, caplog
-):
-    credential["payload"] = DiscordWebhookPayload(
-        webhook_url="https://discord.com/api/webhooks/1/tok"
-    )
+async def test_discord_failure_log_never_leaks_the_webhook(transport, credential, identity, make_event, caplog):
+    credential["payload"] = DiscordWebhookPayload(webhook_url="https://discord.com/api/webhooks/1/tok")
     transport.responder["status"] = 500
 
     with pytest.raises(DeliveryError):
-        await delivery.run_discord(
-            identity, make_event(), DiscordActionData(credential_id=CREDENTIAL_ID), {}
-        )
+        await delivery.run_discord(identity, make_event(), DiscordActionData(credential_id=CREDENTIAL_ID), {})
 
     assert "webhooks/1/tok" not in caplog.text
 
@@ -231,9 +201,7 @@ class TestEmail:
 
         return sent
 
-    async def test_email_is_built_from_credential_and_templates(
-        self, smtp, credential, identity, make_event
-    ):
+    async def test_email_is_built_from_credential_and_templates(self, smtp, credential, identity, make_event):
         credential["payload"] = SmtpPayload(
             host="smtp.example.com",
             username="user",
@@ -278,32 +246,22 @@ class TestEmail:
     ):
         credential["payload"] = payload
 
-        await delivery.run_email(
-            identity, make_event(), EmailActionData(credential_id=CREDENTIAL_ID, to="a@b"), {}
-        )
+        await delivery.run_email(identity, make_event(), EmailActionData(credential_id=CREDENTIAL_ID, to="a@b"), {})
 
         assert smtp[0][0]["From"] == expected_from
         assert list(smtp[0][0].iter_attachments()) == []
 
-    async def test_smtp_failure_is_reported_safely(
-        self, smtp, credential, identity, make_event, caplog
-    ):
+    async def test_smtp_failure_is_reported_safely(self, smtp, credential, identity, make_event, caplog):
         credential["payload"] = SmtpPayload(host="down.example.com")
 
         with pytest.raises(DeliveryError):
-            await delivery.run_email(
-                identity, make_event(), EmailActionData(credential_id=CREDENTIAL_ID, to="a@b"), {}
-            )
+            await delivery.run_email(identity, make_event(), EmailActionData(credential_id=CREDENTIAL_ID, to="a@b"), {})
 
         assert "email delivery failed to=a@b" in caplog.text
 
-    async def test_missing_credential_is_reported(
-        self, smtp, credential, identity, make_event, caplog
-    ):
+    async def test_missing_credential_is_reported(self, smtp, credential, identity, make_event, caplog):
         with pytest.raises(DeliveryError):
-            await delivery.run_email(
-                identity, make_event(), EmailActionData(credential_id=CREDENTIAL_ID, to="a@b"), {}
-            )
+            await delivery.run_email(identity, make_event(), EmailActionData(credential_id=CREDENTIAL_ID, to="a@b"), {})
 
         assert smtp == []
         assert "smtp credential unavailable" in caplog.text
@@ -334,15 +292,11 @@ class TestMqtt:
 
         return state
 
-    async def test_default_payload_is_the_json_event(
-        self, broker, credential, identity, make_event
-    ):
+    async def test_default_payload_is_the_json_event(self, broker, credential, identity, make_event):
         credential["payload"] = MqttPayload(host="broker.local", username="u", password="p")
         event = make_event()
 
-        await delivery.run_mqtt(
-            identity, event, MqttActionData(credential_id=CREDENTIAL_ID, topic="site/events"), {}
-        )
+        await delivery.run_mqtt(identity, event, MqttActionData(credential_id=CREDENTIAL_ID, topic="site/events"), {})
 
         [(topic, payload)] = broker["published"]
 
@@ -358,9 +312,7 @@ class TestMqtt:
             }
         ]
 
-    async def test_payload_template_overrides_the_json_document(
-        self, broker, credential, identity, make_event
-    ):
+    async def test_payload_template_overrides_the_json_document(self, broker, credential, identity, make_event):
         credential["payload"] = MqttPayload(host="broker.local")
         config = MqttActionData(credential_id=CREDENTIAL_ID, payload_template="{kind}:{count}")
 
@@ -368,16 +320,12 @@ class TestMqtt:
 
         assert broker["published"] == [("looksee/events", "PERSON_DETECTED:1")]
 
-    async def test_broker_failure_is_reported_safely(
-        self, broker, credential, identity, make_event, caplog
-    ):
+    async def test_broker_failure_is_reported_safely(self, broker, credential, identity, make_event, caplog):
         credential["payload"] = MqttPayload(host="broker.local")
         broker["fail"] = True
 
         with pytest.raises(DeliveryError):
-            await delivery.run_mqtt(
-                identity, make_event(), MqttActionData(credential_id=CREDENTIAL_ID), {}
-            )
+            await delivery.run_mqtt(identity, make_event(), MqttActionData(credential_id=CREDENTIAL_ID), {})
 
         assert broker["published"] == []
         assert "mqtt publish failed topic=looksee/events" in caplog.text

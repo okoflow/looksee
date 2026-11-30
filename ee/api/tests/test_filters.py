@@ -43,19 +43,13 @@ class TestLineCrossing:
         line = LineCrossingFilterData(line=LINE)
         line.passes(make_event(make_detection(center=(0.5, 0.8)), ts=at(0)), runtime)
 
-        assert (
-            line.passes(make_event(make_detection(center=(0.9, 0.7)), ts=at(1)), runtime) is False
-        )
+        assert line.passes(make_event(make_detection(center=(0.9, 0.7)), ts=at(1)), runtime) is False
 
     def test_untracked_detections_are_ignored(self, make_event, make_detection, runtime):
         line = LineCrossingFilterData(line=LINE)
-        line.passes(
-            make_event(make_detection(center=(0.5, 0.8), tracker_id=None), ts=at(0)), runtime
-        )
+        line.passes(make_event(make_detection(center=(0.5, 0.8), tracker_id=None), ts=at(0)), runtime)
 
-        crossed = line.passes(
-            make_event(make_detection(center=(0.5, 0.2), tracker_id=None), ts=at(1)), runtime
-        )
+        crossed = line.passes(make_event(make_detection(center=(0.5, 0.2), tracker_id=None), ts=at(1)), runtime)
 
         assert crossed is False
 
@@ -63,9 +57,7 @@ class TestLineCrossing:
         line = LineCrossingFilterData(line=LINE)
         line.passes(make_event(make_detection(center=(0.5, 0.8), tracker_id=1), ts=at(0)), runtime)
 
-        other_track = line.passes(
-            make_event(make_detection(center=(0.5, 0.2), tracker_id=2), ts=at(1)), runtime
-        )
+        other_track = line.passes(make_event(make_detection(center=(0.5, 0.2), tracker_id=2), ts=at(1)), runtime)
 
         assert other_track is False
 
@@ -74,9 +66,7 @@ class TestDwell:
     def test_incomplete_polygon_passes_everything(self, make_event, runtime):
         assert DwellFilterData(polygon=[(0, 0), (1, 1)]).passes(make_event(), runtime) is True
 
-    def test_dwell_passes_once_the_track_stayed_long_enough(
-        self, make_event, make_detection, runtime
-    ):
+    def test_dwell_passes_once_the_track_stayed_long_enough(self, make_event, make_detection, runtime):
         dwell = DwellFilterData(polygon=ZONE, min_seconds=60)
         inside = make_detection(center=(0.5, 0.5))
 

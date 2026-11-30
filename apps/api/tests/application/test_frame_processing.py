@@ -70,9 +70,7 @@ async def test_cooldown_is_scoped_per_run(effects, basic_graph, make_frame, iden
     assert len(effects.actions) == 2
 
 
-async def test_zero_cooldown_processes_every_frame(
-    effects, basic_graph, make_frame, identity, people_model
-):
+async def test_zero_cooldown_processes_every_frame(effects, basic_graph, make_frame, identity, people_model):
     index = WorkflowGraphIndex.build(basic_graph)
     camera_id = uuid4()
 
@@ -102,9 +100,7 @@ async def test_line_crossing_is_observed_inside_realtime_cooldown(
         )
     )
     dependencies = replace(effects.frames, event_cooldown_seconds=2)
-    before = make_frame(
-        detections=(make_detection(tracker_id=7, bounding_box=(100, 100, 300, 400)),)
-    )
+    before = make_frame(detections=(make_detection(tracker_id=7, bounding_box=(100, 100, 300, 400)),))
     after = before.model_copy(
         update={
             "timestamp": before.timestamp + timedelta(milliseconds=100),
@@ -155,9 +151,7 @@ async def test_failed_queue_write_does_not_consume_debounce(
 
 class TestHandleDetectionFrame:
     def seed(self, fake_session, basic_graph, enabled=True, revision=1):
-        workflow = Workflow(
-            name="Doorway", enabled=enabled, graph=basic_graph.model_dump(mode="json")
-        )
+        workflow = Workflow(name="Doorway", enabled=enabled, graph=basic_graph.model_dump(mode="json"))
         fake_session.seed(workflow)
         camera = Camera(
             workflow_id=workflow.id,
@@ -192,9 +186,7 @@ class TestHandleDetectionFrame:
 
         return make_frame(**fields)
 
-    async def test_matching_frame_runs_the_persisted_graph(
-        self, effects, fake_session, basic_graph, make_frame
-    ):
+    async def test_matching_frame_runs_the_persisted_graph(self, effects, fake_session, basic_graph, make_frame):
         _workflow, camera, start = self.seed(fake_session, basic_graph)
 
         await handle_detection_frame(self.matching_frame(make_frame, camera, start), effects.frames)
@@ -215,14 +207,10 @@ class TestHandleDetectionFrame:
 
         await handle_detection_frame(frame, effects.frames)
 
-        assert effects.commands == [
-            StopStream(camera_id=frame.camera_id, revision=frame.revision, run_id=frame.run_id)
-        ]
+        assert effects.commands == [StopStream(camera_id=frame.camera_id, revision=frame.revision, run_id=frame.run_id)]
         assert effects.realtime == []
 
-    async def test_frame_naming_another_workflow_stops_its_run(
-        self, effects, fake_session, basic_graph, make_frame
-    ):
+    async def test_frame_naming_another_workflow_stops_its_run(self, effects, fake_session, basic_graph, make_frame):
         _workflow, camera, start = self.seed(fake_session, basic_graph)
         frame = self.matching_frame(make_frame, camera, start, workflow_id=uuid4())
 
@@ -231,9 +219,7 @@ class TestHandleDetectionFrame:
         assert [type(command) for command in effects.commands] == [StopStream]
         assert effects.actions == []
 
-    async def test_frame_for_camera_without_desired_run_stops_it(
-        self, effects, fake_session, basic_graph, make_frame
-    ):
+    async def test_frame_for_camera_without_desired_run_stops_it(self, effects, fake_session, basic_graph, make_frame):
         _workflow, camera, start = self.seed(fake_session, basic_graph)
         camera.start_command = None
 
@@ -241,35 +227,25 @@ class TestHandleDetectionFrame:
 
         assert [type(command) for command in effects.commands] == [StopStream]
 
-    async def test_stale_revision_is_dropped_silently(
-        self, effects, fake_session, basic_graph, make_frame, caplog
-    ):
+    async def test_stale_revision_is_dropped_silently(self, effects, fake_session, basic_graph, make_frame, caplog):
         _workflow, camera, start = self.seed(fake_session, basic_graph, revision=3)
         caplog.set_level("DEBUG", logger="api.application.frame_processing")
 
-        await handle_detection_frame(
-            self.matching_frame(make_frame, camera, start, revision=2), effects.frames
-        )
+        await handle_detection_frame(self.matching_frame(make_frame, camera, start, revision=2), effects.frames)
 
         assert effects.commands == []
         assert effects.realtime == []
         assert "dropping stale frame" in caplog.text
 
-    async def test_frame_from_superseded_run_is_dropped(
-        self, effects, fake_session, basic_graph, make_frame
-    ):
+    async def test_frame_from_superseded_run_is_dropped(self, effects, fake_session, basic_graph, make_frame):
         _workflow, camera, start = self.seed(fake_session, basic_graph)
 
-        await handle_detection_frame(
-            self.matching_frame(make_frame, camera, start, run_id=uuid4()), effects.frames
-        )
+        await handle_detection_frame(self.matching_frame(make_frame, camera, start, run_id=uuid4()), effects.frames)
 
         assert effects.commands == []
         assert effects.actions == []
 
-    async def test_frame_for_disabled_workflow_is_dropped(
-        self, effects, fake_session, basic_graph, make_frame
-    ):
+    async def test_frame_for_disabled_workflow_is_dropped(self, effects, fake_session, basic_graph, make_frame):
         _workflow, camera, start = self.seed(fake_session, basic_graph, enabled=False)
 
         await handle_detection_frame(self.matching_frame(make_frame, camera, start), effects.frames)
@@ -283,9 +259,7 @@ class TestHandleDetectionFrame:
         _workflow, camera, start = self.seed(fake_session, basic_graph)
         camera.start_command["config"]["model_id"] = "ghost"
 
-        await handle_detection_frame(
-            self.matching_frame(make_frame, camera, start, model_id="ghost"), effects.frames
-        )
+        await handle_detection_frame(self.matching_frame(make_frame, camera, start, model_id="ghost"), effects.frames)
 
         assert effects.actions == []
         assert "unavailable model=ghost" in caplog.text
@@ -312,9 +286,7 @@ class TestHandleDetectionFrame:
         assert effects.actions == []
         assert "invalid persisted runtime state" in caplog.text
 
-    async def test_lookup_failure_is_retryable_without_stopping(
-        self, effects, fake_session, make_frame, caplog
-    ):
+    async def test_lookup_failure_is_retryable_without_stopping(self, effects, fake_session, make_frame, caplog):
         fake_session.fail_on_execute = RuntimeError("database away")
 
         with pytest.raises(RetryableFrameError):

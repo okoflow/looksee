@@ -30,32 +30,20 @@ _MESSAGES: dict[GraphErrorCode, str] = {
     GraphErrorCode.DUPLICATE_NODE_IDS: "duplicate node ids: {names}",
     GraphErrorCode.DUPLICATE_EDGE_ID: "duplicate edge id: {edge_id}",
     GraphErrorCode.EDGE_NODE_MISSING: "edge '{edge_id}' references a missing node",
-    GraphErrorCode.BRANCH_ON_NON_FILTER: (
-        "edge '{edge_id}' uses branch '{branch}' but its source is not a filter"
-    ),
+    GraphErrorCode.BRANCH_ON_NON_FILTER: ("edge '{edge_id}' uses branch '{branch}' but its source is not a filter"),
     GraphErrorCode.NO_CAMERA_SOURCE: "workflow requires at least one camera source",
     GraphErrorCode.GRAPH_CYCLE: "workflow contains a cycle through node '{node_id}'",
     GraphErrorCode.NODE_NOT_RUNNABLE: "node '{node_id}' is not runnable: {reason}",
     GraphErrorCode.FEATURE_NOT_LICENSED: ("node '{node_id}' requires licensed feature '{feature}'"),
-    GraphErrorCode.MULTIPLE_DETECT_NODES: (
-        "camera source '{node_id}' reaches multiple detect nodes: {names}"
-    ),
-    GraphErrorCode.DETECT_NODE_MISSING: (
-        "camera source '{node_id}' must reach exactly one detect node"
-    ),
+    GraphErrorCode.MULTIPLE_DETECT_NODES: ("camera source '{node_id}' reaches multiple detect nodes: {names}"),
+    GraphErrorCode.DETECT_NODE_MISSING: ("camera source '{node_id}' must reach exactly one detect node"),
     GraphErrorCode.MODEL_NOT_SELECTED: "detect node '{node_id}' has no model selected",
-    GraphErrorCode.MODEL_UNAVAILABLE: (
-        "detect node '{node_id}' selects unavailable model '{model_id}'"
-    ),
+    GraphErrorCode.MODEL_UNAVAILABLE: ("detect node '{node_id}' selects unavailable model '{model_id}'"),
     GraphErrorCode.ASSET_STORE_NOT_CONFIGURED: (
         "camera source '{node_id}' uses a file asset but the asset store is not configured"
     ),
-    GraphErrorCode.ASSET_UNAVAILABLE: (
-        "camera source '{node_id}' references missing asset '{key}'"
-    ),
-    GraphErrorCode.CREDENTIAL_UNAVAILABLE: (
-        "action node '{node_id}' references a missing credential"
-    ),
+    GraphErrorCode.ASSET_UNAVAILABLE: ("camera source '{node_id}' references missing asset '{key}'"),
+    GraphErrorCode.CREDENTIAL_UNAVAILABLE: ("action node '{node_id}' references a missing credential"),
     GraphErrorCode.CREDENTIAL_TYPE_MISMATCH: (
         "action node '{node_id}' needs a '{expected}' credential but got '{actual}'"
     ),

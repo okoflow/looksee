@@ -115,9 +115,7 @@ async def test_desired_start_is_republished_every_tick(effects, seed_camera):
     assert effects.commands == [StartStream.model_validate(camera.start_command)]
 
 
-async def test_corrupt_desired_run_is_cleared_and_marked_errored(
-    effects, fake_session, seed_camera
-):
+async def test_corrupt_desired_run_is_cleared_and_marked_errored(effects, fake_session, seed_camera):
     camera = seed_camera(start_command={"type": "start_stream", "revision": -1})
 
     await reconcile_once()
@@ -188,9 +186,7 @@ async def test_path_of_a_camera_created_mid_tick_survives(effects, fake_session,
     assert effects.deleted_paths == []
 
 
-async def test_mediamtx_outage_is_logged_and_commands_still_flow(
-    monkeypatch, effects, seed_camera, caplog
-):
+async def test_mediamtx_outage_is_logged_and_commands_still_flow(monkeypatch, effects, seed_camera, caplog):
     seed_camera()
 
     async def failing_list():
@@ -204,9 +200,7 @@ async def test_mediamtx_outage_is_logged_and_commands_still_flow(
     assert len(effects.commands) == 1
 
 
-async def test_one_failed_publish_does_not_block_the_others(
-    monkeypatch, effects, seed_camera, caplog
-):
+async def test_one_failed_publish_does_not_block_the_others(monkeypatch, effects, seed_camera, caplog):
     poisoned = seed_camera()
     healthy = seed_camera()
     published = []

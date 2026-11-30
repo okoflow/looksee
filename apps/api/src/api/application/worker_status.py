@@ -80,9 +80,7 @@ async def apply_worker_event(
     session: AsyncSession,
     event: WorkerEvent,
 ) -> None:
-    result = await session.execute(
-        select(Camera).where(Camera.id == event.camera_id).with_for_update()
-    )
+    result = await session.execute(select(Camera).where(Camera.id == event.camera_id).with_for_update())
     camera = result.scalar_one_or_none()
 
     desired_start: StartStream | None = None

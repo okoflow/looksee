@@ -72,9 +72,7 @@ async def _locked_workflow_cameras(
     session: AsyncSession,
     workflow_id: UUID,
 ) -> list[Camera]:
-    result = await session.execute(
-        select(Camera).where(Camera.workflow_id == workflow_id).with_for_update()
-    )
+    result = await session.execute(select(Camera).where(Camera.workflow_id == workflow_id).with_for_update())
 
     return list(result.scalars().all())
 
@@ -90,9 +88,7 @@ async def sync_workflow_cameras(
         plan = CameraRuntimePlan()
 
     sources = index.source_nodes()
-    existing = {
-        camera.node_id: camera for camera in await _locked_workflow_cameras(session, workflow.id)
-    }
+    existing = {camera.node_id: camera for camera in await _locked_workflow_cameras(session, workflow.id)}
 
     for node_id, camera in existing.items():
         if node_id in sources:

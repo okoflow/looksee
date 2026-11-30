@@ -155,11 +155,7 @@ async def test_list_strips_the_prefix_skips_the_folder_marker_and_sorts(stub):
                     {"Key": "assets/", "Size": 0, "ETag": '"m"', "LastModified": MODIFIED},
                 ]
             },
-            {
-                "Contents": [
-                    {"Key": "assets/apple.mp4", "Size": 1, "ETag": '"a"', "LastModified": MODIFIED}
-                ]
-            },
+            {"Contents": [{"Key": "assets/apple.mp4", "Size": 1, "ETag": '"a"', "LastModified": MODIFIED}]},
             {},
         ]
     )
@@ -187,9 +183,7 @@ async def test_upload_sets_the_content_type(stub):
 async def test_download_targets_the_destination_path(stub, tmp_path):
     await s3.download_asset("clip.mp4", tmp_path / "clip.partial")
 
-    assert stub.calls == [
-        ("download_file", "media", "assets/clip.mp4", str(tmp_path / "clip.partial"))
-    ]
+    assert stub.calls == [("download_file", "media", "assets/clip.mp4", str(tmp_path / "clip.partial"))]
 
 
 async def test_delete_addresses_the_prefixed_key(stub):

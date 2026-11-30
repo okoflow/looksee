@@ -37,9 +37,7 @@ async def run_slack(
 
     # The webhook URL embeds its token, so failures must not log it.
     try:
-        response = await client.post(
-            str(credential.webhook_url), json={"text": message}, timeout=10
-        )
+        response = await client.post(str(credential.webhook_url), json={"text": message}, timeout=10)
         response.raise_for_status()
     except httpx.HTTPError as exc:
         logger.warning("slack delivery failed workflow=%s", identity.workflow_id)

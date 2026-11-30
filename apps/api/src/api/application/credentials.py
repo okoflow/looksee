@@ -34,9 +34,7 @@ if TYPE_CHECKING:
 _NAME_CONSTRAINT = "uq_credentials_name"
 
 
-def validate_payload(
-    credential_type: CredentialType, payload: dict[str, object]
-) -> CredentialPayload:
+def validate_payload(credential_type: CredentialType, payload: dict[str, object]) -> CredentialPayload:
     try:
         return CREDENTIAL_PAYLOADS[credential_type].model_validate(payload)
     except ValidationError:

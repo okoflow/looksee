@@ -136,9 +136,7 @@ def test_inference_config_comes_from_the_selected_detect_node(build_graph, basic
 
 
 async def test_sync_creates_cameras_for_new_sources(fake_session, workflow, basic_graph):
-    plan = await sync_workflow_cameras(
-        fake_session, workflow, WorkflowGraphIndex.build(basic_graph)
-    )
+    plan = await sync_workflow_cameras(fake_session, workflow, WorkflowGraphIndex.build(basic_graph))
 
     camera = fake_session.rows[Camera][0]
     assert camera.workflow_id == workflow.id
@@ -156,9 +154,7 @@ async def test_sync_creates_cameras_for_new_sources(fake_session, workflow, basi
         ({"kind": "camera_source", "source_type": "file", "url": "clip.mp4"}, "clip.mp4"),
     ],
 )
-async def test_sync_persists_only_meaningful_source_urls(
-    fake_session, workflow, build_graph, source, expected_url
-):
+async def test_sync_persists_only_meaningful_source_urls(fake_session, workflow, build_graph, source, expected_url):
     index = WorkflowGraphIndex.build(build_graph({"cam": source}))
 
     await sync_workflow_cameras(fake_session, workflow, index)
@@ -169,19 +165,13 @@ async def test_sync_persists_only_meaningful_source_urls(
 async def test_sync_renames_without_restart_but_restarts_on_source_change(
     fake_session, workflow, build_graph, basic_nodes
 ):
-    await sync_workflow_cameras(
-        fake_session, workflow, WorkflowGraphIndex.build(build_graph(basic_nodes))
-    )
+    await sync_workflow_cameras(fake_session, workflow, WorkflowGraphIndex.build(build_graph(basic_nodes)))
     camera = fake_session.rows[Camera][0]
     basic_nodes["cam"]["name"] = "Back door"
-    renamed = await sync_workflow_cameras(
-        fake_session, workflow, WorkflowGraphIndex.build(build_graph(basic_nodes))
-    )
+    renamed = await sync_workflow_cameras(fake_session, workflow, WorkflowGraphIndex.build(build_graph(basic_nodes)))
     basic_nodes["cam"].update({"source_type": "rtmp", "url": "rtmp://cam/live"})
 
-    changed = await sync_workflow_cameras(
-        fake_session, workflow, WorkflowGraphIndex.build(build_graph(basic_nodes))
-    )
+    changed = await sync_workflow_cameras(fake_session, workflow, WorkflowGraphIndex.build(build_graph(basic_nodes)))
 
     assert camera.name == "Back door"
     assert renamed.restart_camera_ids == set()
@@ -190,9 +180,7 @@ async def test_sync_renames_without_restart_but_restarts_on_source_change(
     assert camera.source_type is CameraSource.RTMP
 
 
-async def test_start_assigns_a_fresh_run_and_bumps_the_revision(
-    fake_session, workflow, basic_graph
-):
+async def test_start_assigns_a_fresh_run_and_bumps_the_revision(fake_session, workflow, basic_graph):
     index = WorkflowGraphIndex.build(basic_graph)
     await sync_workflow_cameras(fake_session, workflow, index)
 
@@ -208,9 +196,7 @@ async def test_start_assigns_a_fresh_run_and_bumps_the_revision(
     assert camera.status is CameraStatus.PENDING
 
 
-async def test_start_is_idempotent_until_config_or_restart_changes(
-    fake_session, workflow, basic_graph
-):
+async def test_start_is_idempotent_until_config_or_restart_changes(fake_session, workflow, basic_graph):
     index = WorkflowGraphIndex.build(basic_graph)
     await sync_workflow_cameras(fake_session, workflow, index)
     first = await start_workflow_cameras(fake_session, workflow, index)
@@ -226,9 +212,7 @@ async def test_start_is_idempotent_until_config_or_restart_changes(
     assert forced.commands[0].run_id != first.commands[0].run_id
 
 
-async def test_stop_targets_the_current_run_and_disables_the_camera(
-    fake_session, workflow, basic_graph
-):
+async def test_stop_targets_the_current_run_and_disables_the_camera(fake_session, workflow, basic_graph):
     index = WorkflowGraphIndex.build(basic_graph)
     await sync_workflow_cameras(fake_session, workflow, index)
     started = (await start_workflow_cameras(fake_session, workflow, index)).commands[0]
@@ -250,9 +234,7 @@ async def test_stop_of_a_never_started_camera_cancels_any_run(fake_session, work
     assert plan.commands == [StopStream(camera_id=camera.id, revision=1, run_id=None)]
 
 
-async def test_teardown_plans_stops_and_path_deletes_but_keeps_rows(
-    fake_session, workflow, basic_graph
-):
+async def test_teardown_plans_stops_and_path_deletes_but_keeps_rows(fake_session, workflow, basic_graph):
     await sync_workflow_cameras(fake_session, workflow, WorkflowGraphIndex.build(basic_graph))
     camera = fake_session.rows[Camera][0]
 
@@ -263,9 +245,7 @@ async def test_teardown_plans_stops_and_path_deletes_but_keeps_rows(
     assert fake_session.rows[Camera] == [camera]
 
 
-async def test_apply_runs_upserts_then_commands_then_deletes(
-    monkeypatch, fake_session, workflow, desired
-):
+async def test_apply_runs_upserts_then_commands_then_deletes(monkeypatch, fake_session, workflow, desired):
     camera = Camera(
         workflow_id=workflow.id,
         node_id="cam",
@@ -292,9 +272,7 @@ async def test_apply_runs_upserts_then_commands_then_deletes(
     other_id = uuid4()
 
     await apply_camera_runtime_plan(
-        CameraRuntimePlan(
-            upsert_path_ids={camera.id}, commands=[desired], delete_path_ids=[other_id]
-        )
+        CameraRuntimePlan(upsert_path_ids={camera.id}, commands=[desired], delete_path_ids=[other_id])
     )
 
     assert order == [("upsert", camera.id), ("publish", desired.camera_id), ("delete", other_id)]
@@ -340,9 +318,7 @@ async def test_apply_deletes_the_path_of_a_camera_that_vanished(effects):
     assert effects.deleted_paths == [gone]
 
 
-async def test_apply_logs_and_continues_when_provisioning_fails(
-    effects, fake_session, workflow, caplog
-):
+async def test_apply_logs_and_continues_when_provisioning_fails(effects, fake_session, workflow, caplog):
     camera = Camera(
         workflow_id=workflow.id,
         node_id="cam",
@@ -364,7 +340,5 @@ async def test_apply_logs_publish_failures_and_still_deletes_paths(effects, desi
 
     await apply_camera_runtime_plan(CameraRuntimePlan(commands=[desired], delete_path_ids=[orphan]))
 
-    assert (
-        f"stream command publish failed camera={desired.camera_id} type=start_stream" in caplog.text
-    )
+    assert f"stream command publish failed camera={desired.camera_id} type=start_stream" in caplog.text
     assert effects.deleted_paths == [orphan]

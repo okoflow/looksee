@@ -8,9 +8,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from shared import ModelId
 
 COCO_MODEL_ID = "dfine-s-coco"
-COCO_MODEL_URL = (
-    "https://github.com/okoflow/looksee/releases/download/model-dfine-s-coco-v1/dfine-s-coco.tar.gz"
-)
+COCO_MODEL_URL = "https://github.com/okoflow/looksee/releases/download/model-dfine-s-coco-v1/dfine-s-coco.tar.gz"
 COCO_MODEL_SHA256 = "dd55398761eb38a7d7a476d386cc7c97494bd85ca53ac51962a73bd4e5ffd07c"
 
 

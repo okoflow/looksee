@@ -74,18 +74,12 @@ class WorkflowGraphIndex:
         return cls(
             nodes_by_id=nodes_by_id,
             adjacency={node_id: tuple(targets) for node_id, targets in adjacency.items()},
-            reverse_adjacency={
-                node_id: tuple(sources) for node_id, sources in reverse_adjacency.items()
-            },
+            reverse_adjacency={node_id: tuple(sources) for node_id, sources in reverse_adjacency.items()},
             outgoing_edges={node_id: tuple(edges) for node_id, edges in outgoing_edges.items()},
         )
 
     def source_nodes(self) -> dict[str, CameraSourceData]:
-        return {
-            node_id: data
-            for node_id, data in self.nodes_by_id.items()
-            if isinstance(data, CameraSourceData)
-        }
+        return {node_id: data for node_id, data in self.nodes_by_id.items() if isinstance(data, CameraSourceData)}
 
     def reachable_from(self, start_node_id: str) -> set[str]:
         return self._collect_reachable(start_node_id, self.adjacency)

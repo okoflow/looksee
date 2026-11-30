@@ -50,8 +50,7 @@ def validate_runnable_graph(
     _validate_models_available(index, catalog)
 
     source_capabilities = {
-        source_node_id: _resolve_source_capabilities(index, source_node_id, catalog)
-        for source_node_id in sources
+        source_node_id: _resolve_source_capabilities(index, source_node_id, catalog) for source_node_id in sources
     }
     _validate_vocabulary_filters(index, source_capabilities)
 
@@ -163,9 +162,7 @@ def _source_capabilities(detect: DetectData, model: ModelDescriptor) -> _SourceC
         model_id=model.id,
         labels=frozenset(model_class.label for model_class in reachable_classes),
         event_kinds=frozenset(
-            model_class.event_kind
-            for model_class in reachable_classes
-            if model_class.event_kind is not None
+            model_class.event_kind for model_class in reachable_classes if model_class.event_kind is not None
         ),
     )
 
@@ -181,8 +178,7 @@ def _validate_vocabulary_filters(
             continue
 
         upstream = [
-            source_capabilities[source_id]
-            for source_id in source_ids.intersection(index.ancestors_of(node_id))
+            source_capabilities[source_id] for source_id in source_ids.intersection(index.ancestors_of(node_id))
         ]
         if not upstream:
             continue
@@ -213,9 +209,7 @@ def _validate_if_else_filter(
     labels: set[str],
 ) -> None:
     models = ", ".join(sorted({capabilities.model_id for capabilities in upstream}))
-    event_kinds = {
-        event_kind for capabilities in upstream for event_kind in capabilities.event_kinds
-    }
+    event_kinds = {event_kind for capabilities in upstream for event_kind in capabilities.event_kinds}
 
     event_kind = data.condition.selected_event_kind()
     if event_kind is not None and event_kind not in event_kinds:

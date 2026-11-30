@@ -107,9 +107,7 @@ def test_list_of_a_missing_directory_is_empty(catalog):
 def test_changed_bundle_keeps_the_cached_model_and_warns_once(models_dir, catalog, caplog):
     bundle = write_bundle(models_dir, "fire", {"name": "Before", "labels": ["fire"]})
     catalog.get("fire")
-    (bundle / "manifest.json").write_text(
-        json.dumps({"name": "After!", "labels": ["fire", "smoke"]})
-    )
+    (bundle / "manifest.json").write_text(json.dumps({"name": "After!", "labels": ["fire", "smoke"]}))
 
     first = catalog.list()
     second = catalog.list()

@@ -22,9 +22,7 @@ class ModelDescriptor(BaseModel):
     recommended_confidence_threshold: float | None = Field(default=None, ge=0.0, le=1.0)
 
     def event_classes(self) -> tuple[ModelClassDescriptor, ...]:
-        return tuple(
-            model_class for model_class in self.classes if model_class.event_kind is not None
-        )
+        return tuple(model_class for model_class in self.classes if model_class.event_kind is not None)
 
     def events_by_label(self) -> dict[str, EventKind]:
         return {

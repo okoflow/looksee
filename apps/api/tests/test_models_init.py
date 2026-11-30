@@ -55,9 +55,7 @@ def test_missing_checksum_skips_the_install(monkeypatch, tmp_path, checksum):
     monkeypatch.setattr(models_init.settings, "default_model_url", "https://example.test/m.tar.gz")
     monkeypatch.setattr(models_init.settings, "default_model_sha256", checksum)
     monkeypatch.setattr(models_init.settings, "models_dir", tmp_path)
-    monkeypatch.setattr(
-        models_init, "download_archive", lambda *_: pytest.fail("downloaded an unpinned archive")
-    )
+    monkeypatch.setattr(models_init, "download_archive", lambda *_: pytest.fail("downloaded an unpinned archive"))
 
     assert models_init.main() == 0
     assert list(tmp_path.iterdir()) == []

@@ -48,9 +48,7 @@ def test_list_filters_by_camera_and_severity(client, alerts):
     assert [a["message"] for a in critical] == ["2"]
 
 
-@pytest.mark.parametrize(
-    "params", [{"limit": 0}, {"limit": 501}, {"severity": "loud"}, {"camera_id": "x"}]
-)
+@pytest.mark.parametrize("params", [{"limit": 0}, {"limit": 501}, {"severity": "loud"}, {"camera_id": "x"}])
 def test_list_validates_query_parameters(client, owner, params):
     assert client.get("/alerts", params=params).status_code == 422
 

@@ -52,9 +52,7 @@ async def test_camera_grant_authorizes_only_its_action(media, action):
     token = await access.issue(user_id, camera_id, action)
 
     assert await authorize(access, camera_id, action=action, token=token)
-    assert not await authorize(
-        access, camera_id, action="publish" if action == "read" else "read", token=token
-    )
+    assert not await authorize(access, camera_id, action="publish" if action == "read" else "read", token=token)
 
 
 async def test_grant_cannot_be_reused_for_another_camera(media):

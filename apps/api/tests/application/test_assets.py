@@ -116,9 +116,7 @@ async def test_ensure_cached_downloads_once_under_a_key_and_etag_derived_name(st
     assert list((tmp_path / "cache").iterdir()) == [cached]
 
 
-async def test_re_uploaded_asset_gets_a_fresh_cache_entry_and_stale_copies_are_pruned(
-    store, tmp_path
-):
+async def test_re_uploaded_asset_gets_a_fresh_cache_entry_and_stale_copies_are_pruned(store, tmp_path):
     store.put("lobby.mp4", etag="v1")
     stale = await assets.ensure_cached("lobby.mp4")
     store.put("lobby.mp4", etag="v2", body=b"new-bytes")
@@ -200,16 +198,12 @@ class TestValidateAssetsAvailable:
     def index(self, build_graph, basic_nodes, source_type="file", url="clips/lobby.mp4"):
         basic_nodes["cam"].update({"source_type": source_type, "url": url})
 
-        return WorkflowGraphIndex.build(
-            build_graph(basic_nodes, [("cam", "det"), ("det", "alert")])
-        )
+        return WorkflowGraphIndex.build(build_graph(basic_nodes, [("cam", "det"), ("det", "alert")]))
 
     async def test_non_file_sources_are_not_checked(self, store, build_graph, basic_nodes):
         store.configured = False
 
-        await assets.validate_assets_available(
-            self.index(build_graph, basic_nodes, "rtsp", "rtsp://cam/stream")
-        )
+        await assets.validate_assets_available(self.index(build_graph, basic_nodes, "rtsp", "rtsp://cam/stream"))
 
     async def test_file_source_needs_a_configured_store(self, store, build_graph, basic_nodes):
         store.configured = False
