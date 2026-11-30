@@ -26,7 +26,7 @@ Each Python package and Studio has a README that explains its internal layout an
 
 ## Development setup
 
-Prerequisites: [uv](https://docs.astral.sh/uv/), Python 3.12, Node.js 26, [pnpm](https://pnpm.io/) 12, Docker with Compose 2.24 or later.
+Prerequisites: [uv](https://docs.astral.sh/uv/), Python 3.12, Node.js 26, [Bun](https://bun.sh/) 1.4, Docker with Compose 2.24 or later.
 
 ```bash
 git clone https://github.com/okoflow/looksee.git
@@ -34,7 +34,7 @@ cd looksee
 cp .env.example .env
 
 uv sync --all-packages --extra cpu
-pnpm -C apps/studio install --frozen-lockfile
+(cd apps/studio && bun install --frozen-lockfile)
 ```
 
 Run the infrastructure in containers and the services natively. Set private `POSTGRES_PASSWORD`, `MTX_MEDIA_PASSWORD`, and `STORAGE_PASSWORD` values in `.env`. For native services, set `DATABASE_URL` to the local PostgreSQL address and `S3_ENDPOINT_URL=http://localhost:9000`, `S3_ACCESS_KEY_ID=looksee`, and `S3_SECRET_ACCESS_KEY` to the storage password. `compose.native.yaml` connects MediaMTX to the host API and shares the host playback cache. The API must be reachable before media playback starts.
@@ -46,32 +46,26 @@ docker compose -f compose.yaml -f compose.native.yaml up -d --build postgres red
 uv run --package looksee-api alembic -c apps/api/alembic.ini upgrade head
 uv run --package looksee-api fastapi dev apps/api/src/api/main.py
 uv run --package looksee-inference faststream run inference.main:app
-pnpm -C apps/studio dev
+(cd apps/studio && bun run dev)
 ```
 
 Studio serves `http://localhost:3000`, the API `http://localhost:8000` with OpenAPI at `/docs`. `docker compose up -d --build` runs the whole stack from images instead.
 
-Model bundles are not committed. Place a directory under `models/` with a `manifest.json` and a `model.onnx`; the API discovers it on the next request.
+Model bundles are not committed. `docker compose up` installs the default bundle into an empty `models/`; for native services, run `uv run --package looksee-api python -m api.entrypoints.models_init` with `DEFAULT_MODEL_URL` and `DEFAULT_MODEL_SHA256` from `compose.yaml`, or place a directory under `models/` with a `manifest.json` and a `model.onnx`. The API discovers it on the next request.
 
 ## Checks
 
-Continuous integration runs the same commands on every pull request. Run them before you push.
+`scripts/checks.sh` runs every check a change has to pass, and continuous integration runs the same script on every pull request. Run it before you push.
 
 ```bash
-uv run ruff check .
-uv run ruff format --check .
-uv run pytest
-uv run --package looksee-api alembic -c apps/api/alembic.ini check
-
-pnpm -C apps/studio lint
-pnpm -C apps/studio lint:fsd
-pnpm -C apps/studio typecheck
-pnpm -C apps/studio build
-
-docker compose --env-file .env.example config --quiet
+scripts/checks.sh                  # everything CI runs
+scripts/checks.sh --fast           # without migrations and the Studio build
+scripts/checks.sh python studio    # only these groups: python, studio, compose
 ```
 
-`alembic check` needs a database at head: run `upgrade head` first. `ruff format .` and `pnpm lint:fix` apply the formatting fixes.
+The full run applies migrations and runs `alembic check`, so it needs PostgreSQL in `DATABASE_URL`. Integration tests also need `TEST_DATABASE_URL` and `TEST_REDIS_URL`; without them they are skipped. `ruff format .` and `bun run lint:fix` in `apps/studio` apply the formatting fixes.
+
+Install the git hooks once with `uv run lefthook install`. Before a commit they format and lint the staged files, and before a push they run `scripts/checks.sh --fast`.
 
 ## Code guidelines
 
@@ -86,7 +80,7 @@ docker compose --env-file .env.example config --quiet
 
 ### Studio
 
-- Studio follows Feature-Sliced Design: `app`, `_pages`, `widgets`, `features`, `entities`, `shared`. Import across slices only through a slice's `index.ts`; `pnpm lint:fsd` checks the boundaries.
+- Studio follows Feature-Sliced Design: `app`, `_pages`, `widgets`, `features`, `entities`, `shared`. Import across slices only through a slice's `index.ts`; `bun run lint:fsd` checks the boundaries.
 - Biome, configured through Ultracite, formats and lints the code. Add components from shadcn into `src/shared/ui`.
 - Runtime configuration comes from `RUNTIME_*` variables validated on the server; never read `process.env` in client code.
 
@@ -96,6 +90,10 @@ docker compose --env-file .env.example config --quiet
 - Unit tests do not need PostgreSQL, Valkey, MediaMTX, or the network. Use the in-memory adapters and small fakes for ports.
 - Integration tests use `TEST_DATABASE_URL` and `TEST_REDIS_URL`; without those variables they are skipped. Each PostgreSQL test creates and removes its own schema; Valkey tests use unique keys. CI supplies both services and runs them.
 - Name tests after the behaviour they prove, one module per source module.
+
+### Agents
+
+The repository ships its agent setup in `.claude/`: path-scoped rules in `.claude/rules` that mirror these guidelines, and a hook that shows the agent the Ruff, Biome, and ast-grep output for every file it edits. `scripts/lint_harness.py`, part of `scripts/checks.sh`, fails when `AGENTS.md`, `CLAUDE.md`, or `.claude/` point at a file, path, or script that does not exist. Change a rule here and in `.claude/rules` together.
 
 ## Commits
 

@@ -1,7 +1,7 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import type { ApiMutationOptions } from "@/shared/api";
 import { useInvalidatingMutation } from "@/shared/api";
-import type { AlertListParams, AlertScopeParams } from "../model/schema";
+import type { AlertListParams } from "../model/schema";
 import { alerts } from "./alerts";
 
 const ALERT_REFETCH_INTERVAL_MS = 5000;
@@ -31,8 +31,4 @@ export function useAlerts(params: AlertListParams = {}) {
 
 export function useDeleteAlert(options: ApiMutationOptions<void, string> = {}) {
   return useInvalidatingMutation(alerts.delete, alertQueryKeys.root, options);
-}
-
-export function useClearAlerts(options: ApiMutationOptions<void, AlertScopeParams> = {}) {
-  return useInvalidatingMutation(alerts.clear, alertQueryKeys.root, options);
 }

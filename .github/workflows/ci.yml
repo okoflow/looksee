@@ -38,23 +38,8 @@ jobs:
       - name: Install dependencies
         run: uv sync --all-packages --extra cpu --locked
 
-      - name: Lint
-        run: uv run ruff check .
-
-      - name: Formatting
-        run: uv run ruff format --check .
-
-      - name: Types
-        run: uv run pyright
-
-      - name: Tests
-        run: uv run pytest -q
-
-      - name: Apply migrations
-        run: uv run --package looksee-api alembic -c apps/api/alembic.ini upgrade head
-
-      - name: Migrations match the ORM
-        run: uv run --package looksee-api alembic -c apps/api/alembic.ini check
+      - name: Checks
+        run: scripts/checks.sh python
 
     timeout-minutes: 20
 
@@ -87,41 +72,25 @@ jobs:
     name: Studio
     runs-on: ubuntu-latest
 
-    defaults:
-      run:
-        working-directory: apps/studio
-
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          package_json_file: apps/studio/package.json
+          bun-version-file: apps/studio/package.json
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 26
-          cache: pnpm
-          cache-dependency-path: apps/studio/pnpm-lock.yaml
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: bun install --frozen-lockfile
+        working-directory: apps/studio
 
-      - name: Lint
-        run: pnpm lint
-
-      - name: Architecture lint
-        run: pnpm lint:fsd
-
-      - name: Typecheck
-        run: pnpm typecheck
-
-      - name: Build
-        run: pnpm build
-        env:
-          NEXT_TELEMETRY_DISABLED: "1"
+      - name: Checks
+        run: scripts/checks.sh studio
 
     timeout-minutes: 20
 
@@ -134,12 +103,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Compose file resolves
-        run: docker compose --env-file .env.example config --quiet
-        env:
-          POSTGRES_PASSWORD: ci-config-check
-          MTX_MEDIA_PASSWORD: ci-config-check
-          STORAGE_PASSWORD: ci-config-check
+      - name: Checks
+        run: scripts/checks.sh compose
 
     timeout-minutes: 5
 

@@ -43,7 +43,7 @@ export function CountThresholdFilterForm({ data, onChange, upstreamSource }: Nod
           previewTitle="Count zone on camera preview"
           shape="polygon"
           unitLabel="corners"
-          upstreamSource={upstreamSource ?? null}
+          upstreamSource={upstreamSource}
         />
       </Field>
 

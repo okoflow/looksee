@@ -5,6 +5,8 @@ from dotenv import find_dotenv
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from shared import ModelId
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
@@ -35,6 +37,10 @@ class Settings(BaseSettings):
     media_mount_dir: str = "/media"
 
     models_dir: Path = Path("./models")
+    # Bundle installed into an empty models directory on first start; an empty URL skips it.
+    default_model_id: ModelId = "dfine-s-coco"
+    default_model_url: str = ""
+    default_model_sha256: str = Field(default="", pattern=r"^([0-9a-fA-F]{64})?$")
     event_cooldown_seconds: float = Field(default=2.0, ge=0.0, allow_inf_nan=False)
     event_timezone: ZoneInfo = ZoneInfo("UTC")
 

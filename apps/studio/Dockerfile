@@ -1,21 +1,21 @@
 ARG NODE_IMAGE=node:26-slim
-ARG PNPM_VERSION=12.22.0
+ARG BUN_IMAGE=oven/bun:1.4.4-slim
+
+FROM ${BUN_IMAGE} AS bun
 
 FROM ${NODE_IMAGE} AS base
 
-ARG PNPM_VERSION
+ENV NEXT_TELEMETRY_DISABLED=1
 
-ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH NEXT_TELEMETRY_DISABLED=1
-
-RUN npm install --global pnpm@${PNPM_VERSION}
+COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 
 WORKDIR /repo/apps/studio
 
 FROM base AS deps
 
-COPY apps/studio/package.json apps/studio/pnpm-lock.yaml apps/studio/pnpm-workspace.yaml ./
+COPY apps/studio/package.json apps/studio/bun.lock apps/studio/bunfig.toml ./
 
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --ignore-scripts
+RUN --mount=type=cache,id=bun,target=/root/.bun/install/cache bun install --frozen-lockfile --ignore-scripts
 
 FROM base AS builder
 
@@ -24,7 +24,7 @@ ENV NODE_ENV=production
 COPY --from=deps /repo/apps/studio/node_modules ./node_modules
 COPY apps/studio/ ./
 
-RUN pnpm build
+RUN bun run build
 
 FROM ${NODE_IMAGE} AS runner
 

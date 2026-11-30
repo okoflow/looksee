@@ -19,7 +19,6 @@ export {
   loadGraphAtom,
   nodeFocusRequestAtom,
   redoAtom,
-  type SelectedNode,
   selectedNodeAtom,
   selectedNodeModelIdsAtom,
   selectedNodeUpstreamSourceAtom,

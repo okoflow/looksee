@@ -20,7 +20,7 @@ interface ShapePreviewDialogProps {
   shape: "line" | "polygon";
   title: string;
   unitLabel: string;
-  upstreamSource: CameraSourceNodeData | null;
+  upstreamSource?: CameraSourceNodeData | null;
 }
 
 export function ShapePreviewDialog({

@@ -1,0 +1,14 @@
+id: react-boolean-state-name
+
+valid:
+  - const [isOpen, setIsOpen] = useState(false);
+  - const [hasConsented, setHasConsented] = useState(false);
+  - const [isPinned, setIsPinned] = useState<boolean>(true);
+  - const [query, setQuery] = useState("");
+  - const [count, setCount] = useState(0);
+
+invalid:
+  - const [open, setOpen] = useState(false);
+  - const [onboardingOpen, setOnboardingOpen] = useState(false);
+  - const [isVisible, setVisible] = useState(false);
+  - const [muted, setMutedState] = useState<boolean>(false);
