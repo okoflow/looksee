@@ -9,8 +9,11 @@ from pydantic import (
     ConfigDict,
     Field,
     StringConstraints,
+    TypeAdapter,
     model_validator,
 )
+
+from shared.contracts.values import ModelId
 
 ClassId = Annotated[int, Field(ge=0)]
 ClassLabel = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=128)]
@@ -18,11 +21,12 @@ EventKind = Annotated[str, Field(pattern=r"^[A-Z][A-Z0-9_]*$", max_length=64)]
 
 MODEL_FILENAME = "model.onnx"
 MANIFEST_FILENAME = "manifest.json"
+_MODEL_ID = TypeAdapter(ModelId)
 
 
 def bundle_model_path(models_dir: Path, model_id: str) -> Path:
     """Path of the ONNX weights inside a model bundle directory."""
-    return models_dir / model_id / MODEL_FILENAME
+    return models_dir / _MODEL_ID.validate_python(model_id) / MODEL_FILENAME
 
 
 def read_manifest(bundle_dir: Path) -> "ModelManifest":

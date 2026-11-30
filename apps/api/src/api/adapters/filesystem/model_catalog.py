@@ -17,7 +17,6 @@ from shared import (
     MANIFEST_FILENAME,
     MODEL_FILENAME,
     EventKind,
-    ModelId,
     bundle_model_path,
     read_manifest,
 )
@@ -27,7 +26,6 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-_model_id_adapter = TypeAdapter(ModelId)
 _event_kind_adapter = TypeAdapter(EventKind)
 _EVENT_SEPARATOR = re.compile(r"[^A-Z0-9]+")
 
@@ -89,23 +87,22 @@ class ModelCatalog:
 
     def get(self, model_id: str) -> ModelDescriptor | None:
         try:
-            validated_id = _model_id_adapter.validate_python(model_id)
+            model_path = bundle_model_path(self._models_dir, model_id)
         except ValueError:
             return None
 
         with self._lock:
-            cached = self._cache.get(validated_id)
+            cached = self._cache.get(model_id)
             if cached is not None:
                 return cached.model
 
-            model_path = bundle_model_path(self._models_dir, validated_id)
             if not model_path.is_file():
                 return None
 
             try:
                 fingerprint = self._fingerprint(model_path)
-                model = self._load(validated_id, model_path)
-                self._cache[validated_id] = _CachedModel(fingerprint, model)
+                model = self._load(model_id, model_path)
+                self._cache[model_id] = _CachedModel(fingerprint, model)
 
                 return model
             except (OSError, ValueError) as exc:
