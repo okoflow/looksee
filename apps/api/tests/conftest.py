@@ -223,6 +223,7 @@ class FakeSession:
 
     async def commit(self) -> None:
         await self.flush()
+
         self._added.clear()
         self._deleted.clear()
         self.commits += 1
@@ -232,6 +233,7 @@ class FakeSession:
             self.rows[type(row)].remove(row)
         for row in self._deleted:
             self.rows[type(row)].append(row)
+
         self._added.clear()
         self._deleted.clear()
         self.rollbacks += 1
@@ -260,6 +262,7 @@ class FakeSession:
             raise self.fail_on_execute
 
         await self.flush()
+
         if isinstance(statement, Select):
             return self._select(statement)
         if isinstance(statement, Delete):
@@ -451,6 +454,7 @@ def effects(
 
     for module in (camera_runtime, reconcile, worker_status):
         monkeypatch.setattr(module, "publish_stream_command", publish)
+
     for module in (
         camera_runtime,
         reconcile,
@@ -459,6 +463,7 @@ def effects(
         persisted_credentials,
     ):
         monkeypatch.setattr(module, "session_factory", lambda: fake_session)
+
     for module in (reconcile, worker_status, alerts_action):
         monkeypatch.setattr(module, "runtime_state", recorder.runtime_state)
 

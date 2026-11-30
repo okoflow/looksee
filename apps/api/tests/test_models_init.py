@@ -11,6 +11,7 @@ from api.entrypoints import models_init
 def test_first_start_installs_the_same_pinned_model_as_studio(monkeypatch, tmp_path):
     for name in ("DEFAULT_MODEL_ID", "DEFAULT_MODEL_URL", "DEFAULT_MODEL_SHA256"):
         monkeypatch.delenv(name, raising=False)
+
     settings = Settings(_env_file=None, models_dir=tmp_path)
     monkeypatch.setattr(models_init, "settings", settings)
     installed = []

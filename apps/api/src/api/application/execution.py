@@ -69,6 +69,7 @@ class _EventExecutor:
     async def _walk(self, node_id: str) -> None:
         if node_id in self._visited:
             return
+
         self._visited.add(node_id)
 
         data = self._index.nodes_by_id.get(node_id)

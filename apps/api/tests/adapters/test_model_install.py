@@ -198,6 +198,7 @@ def test_ownership_failure_leaves_the_existing_catalog_unchanged(tmp_path, monke
 
     monkeypatch.setattr(model_install.os, "chown", deny_ownership)
     monkeypatch.setattr(model_install.os, "lchown", deny_ownership)
+
     with pytest.raises(PermissionError):
         install_default_model(tmp_path, pinned(data), download)
 
@@ -249,8 +250,10 @@ def test_an_unrecognized_directory_name_is_not_an_installed_model(tmp_path):
 
     assert not has_any_bundle(tmp_path)
     assert not installer.is_installed(other.name)
+
     with pytest.raises(ValueError):
         installer.remove(other.name)
+
     assert weights.read_bytes() == b"unmanaged"
 
 

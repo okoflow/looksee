@@ -89,6 +89,7 @@ class Detector:
     def __init__(self, model_path: Path, labels: dict[int, str]) -> None:
         options = _session_options()
         providers = _resolve_providers()
+
         try:
             session, self._adapter = _open(model_path, options, providers)
         except UnsupportedModelError:
@@ -98,6 +99,7 @@ class Detector:
             # base below Exception, so any failure here is treated as a provider one.
             if providers == _CPU_PROVIDERS:
                 raise
+
             logger.warning(
                 "providers %s failed on model %s, falling back to CPU: %s",
                 providers,
@@ -105,6 +107,7 @@ class Detector:
                 exc,
             )
             session, self._adapter = _open(model_path, options, _CPU_PROVIDERS)
+
         self._labels = labels
 
         logger.info(
@@ -176,6 +179,7 @@ class DetectorRegistry:
                 raise
 
             self._detectors[model_id] = current
+
             return current.detector
 
     def _current(self, model_path: Path, cached: _CachedDetector | None) -> _CachedDetector:

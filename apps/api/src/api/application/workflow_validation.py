@@ -105,6 +105,7 @@ def _validate_acyclic(index: WorkflowGraphIndex, source_node_ids: set[str]) -> N
         visiting.add(node_id)
         for target_id in index.adjacency.get(node_id, ()):
             visit(target_id)
+
         visiting.remove(node_id)
         visited.add(node_id)
 

@@ -75,6 +75,7 @@ async def create_workflow(
     session.add(workflow)
 
     plan = CameraRuntimePlan()
+
     try:
         await session.flush()
         await sync_workflow_cameras(session, workflow, index, plan)
@@ -148,6 +149,7 @@ async def update_workflow(
     workflow_name = workflow.name
 
     plan = CameraRuntimePlan()
+
     try:
         if graph_changed:
             await sync_workflow_cameras(session, workflow, index, plan)
@@ -190,6 +192,7 @@ async def _translate_integrity_error(
     workflow_name: str,
 ) -> NoReturn:
     await session.rollback()
+
     if not _is_workflow_name_conflict(exc):
         raise exc
     raise ResourceConflictError(f"Workflow named '{workflow_name}' already exists") from None

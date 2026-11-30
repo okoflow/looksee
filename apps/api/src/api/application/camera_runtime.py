@@ -115,6 +115,7 @@ async def sync_workflow_cameras(
             )
             session.add(camera)
             await session.flush()
+
             plan.upsert_path_ids.add(camera.id)
             continue
 

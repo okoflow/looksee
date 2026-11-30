@@ -51,6 +51,7 @@ def event_kind_for_label(label: str) -> str | None:
         if normalized.endswith(EVENT_KIND_DETECTED_SUFFIX)
         else f"{normalized}{EVENT_KIND_DETECTED_SUFFIX}"
     )
+
     try:
         return _event_kind_adapter.validate_python(kind)
     except ValueError:

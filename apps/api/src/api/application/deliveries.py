@@ -117,6 +117,7 @@ class QueueingActions:
             action=action,
             context={key: value for key, value in context.items() if key != "snapshot_jpeg"},
         )
+
         try:
             await self._queue.enqueue(request)
         except Exception:

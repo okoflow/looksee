@@ -25,6 +25,7 @@ def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
     # Release downloads redirect to signed URLs; keep them out of the logs.
     logging.getLogger("httpx").setLevel(logging.WARNING)
+
     try:
         remove_partial(settings.models_dir)
         _install_default()
@@ -62,6 +63,7 @@ def _install_default() -> None:
         url=settings.default_model_url,
         sha256=checksum,
     )
+
     try:
         install_default_model(settings.models_dir, model, download_archive)
     except (httpx.HTTPError, OSError) as exc:

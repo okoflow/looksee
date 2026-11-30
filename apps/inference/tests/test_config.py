@@ -19,6 +19,7 @@ OPTIONAL_SETTINGS = (
 def config(monkeypatch):
     for name in OPTIONAL_SETTINGS:
         monkeypatch.delenv(name, raising=False)
+
     monkeypatch.setenv("REDIS_URL", "redis://localhost:6379/0")
 
     return importlib.import_module("inference.config")

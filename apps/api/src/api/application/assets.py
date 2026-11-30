@@ -157,6 +157,7 @@ async def ensure_cached(key: str) -> str:
         return name
 
     partial = cache_dir / f".{name}.{uuid.uuid4().hex}.partial"
+
     try:
         await s3.download_asset(key, partial)
         await asyncio.to_thread(partial.replace, target)

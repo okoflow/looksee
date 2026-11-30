@@ -108,6 +108,7 @@ async def test_failed_install_is_reported_and_can_be_retried():
     installer.fail_with = None
     lib.start_install("coco", account())
     await lib.wait()
+
     assert lib.list()[0].state is InstallState.INSTALLED
 
 
@@ -121,6 +122,7 @@ async def test_installed_model_cannot_be_installed_again():
 async def test_manually_installed_model_has_no_stale_download_error_or_progress():
     installer = FakeInstaller(fail_with=RuntimeError("offline"))
     lib, _ = library(installer)
+
     lib.start_install("coco", account())
     await lib.wait()
 
@@ -207,4 +209,5 @@ async def test_cancelling_a_removal_keeps_the_model_reserved_until_the_disk_work
         await removal
     lib.start_install("coco", account())
     await lib.wait()
+
     assert changed == ["coco", "coco"]

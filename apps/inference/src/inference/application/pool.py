@@ -146,6 +146,7 @@ class WorkerPool:
             return
 
         await self._reap(stopped_camera)
+
         await self._publish_stopped(stopped_camera.command, command.revision)
         logger.info("camera stopped id=%s run=%s", command.camera_id, command.run_id)
 

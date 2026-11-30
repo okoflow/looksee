@@ -39,6 +39,7 @@ def _scope_user_id(scope: Scope) -> UUID | None:
         cookies.load(cookie_header.decode("latin-1"))
     except CookieError:
         return None
+
     morsel = cookies.get(SESSION_COOKIE)
     if morsel is None:
         return None

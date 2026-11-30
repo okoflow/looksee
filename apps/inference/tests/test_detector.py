@@ -155,6 +155,7 @@ async def test_a_replacement_during_load_cannot_mix_old_labels_with_new_weights(
 
     monkeypatch.setattr(detector_module.ort, "InferenceSession", open_while_replacing)
     registry = DetectorRegistry(tmp_path)
+
     detector = await registry.get("custom")
 
     assert detector.label_for(0) == "bus"

@@ -82,6 +82,7 @@ def install_bundle(
         raise ModelInstallError(f"{installed.name} already exists in the models directory")
 
     models_dir.mkdir(parents=True, exist_ok=True)
+
     with (
         _directory_lock(models_dir, fcntl.LOCK_SH),
         tempfile.TemporaryDirectory(dir=models_dir, prefix=".install-") as work,
@@ -92,12 +93,14 @@ def install_bundle(
 
         unpacked = Path(work) / "unpacked"
         _extract(archive, unpacked)
+
         bundle = unpacked / model_id
         _validate_bundle(bundle)
 
         if os.geteuid() == 0:
             owner = models_dir.stat()
             _chown_tree(bundle, owner.st_uid, owner.st_gid)
+
         bundle.rename(installed)
 
     return installed
@@ -111,6 +114,7 @@ def download_archive(url: str, destination: Path, progress: Progress | None = No
         destination.open("wb") as stream,
     ):
         response.raise_for_status()
+
         for chunk in response.iter_bytes(_CHUNK_BYTES):
             stream.write(chunk)
             written += len(chunk)

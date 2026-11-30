@@ -81,6 +81,7 @@ class SqlAlchemyRetentionSettings:
             )
             .returning(RetentionSettingsRow)
         )
+
         async with self._session_factory() as session:
             row = (await session.scalars(statement)).one()
             policy = _policy(row)
