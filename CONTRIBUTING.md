@@ -91,6 +91,10 @@ Install the git hooks once with `uv run lefthook install`. Before a commit they 
 - Integration tests use `TEST_DATABASE_URL` and `TEST_REDIS_URL`; without those variables they are skipped. Each PostgreSQL test creates and removes its own schema; Valkey tests use unique keys. CI supplies both services and runs them.
 - Name tests after the behaviour they prove, one module per source module.
 
+### Agents
+
+The repository ships its agent setup in `.claude/`: path-scoped rules in `.claude/rules` that mirror these guidelines, and a hook that shows the agent the Ruff, Biome, and ast-grep output for every file it edits. `scripts/lint_harness.py`, part of `scripts/checks.sh`, fails when `AGENTS.md`, `CLAUDE.md`, or `.claude/` point at a file, path, or script that does not exist. Change a rule here and in `.claude/rules` together.
+
 ## Commits
 
 Commits follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/): `type(scope): description`.

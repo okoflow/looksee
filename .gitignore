@@ -123,6 +123,8 @@ events.out.tfevents.*
 # Local
 
 .python-version.local
+.claude/settings.local.json
+.claude/worktrees/
 
 # Editors
 
