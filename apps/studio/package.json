@@ -21,7 +21,7 @@
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@dagrejs/dagre": "^3.1.4",
-    "@hookform/resolvers": "^7.0.0",
+    "@hookform/resolvers": "^7.0.8",
     "@tanstack/react-query": "^5.108.4",
     "@xyflow/react": "^12.12.1",
     "class-variance-authority": "^0.7.1",
@@ -63,7 +63,7 @@
     "postcss": ">=8.5.10",
     "sharp": ">=0.35.0"
   },
-  "packageManager": "bun@1.4.4",
+  "packageManager": "bun@1.4.5",
   "private": true,
   "trustedDependencies": [
     "@ast-grep/cli",
