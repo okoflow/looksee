@@ -1,0 +1,29 @@
+rule:
+  kind: call_expression
+  has:
+    regex: ^(React\.)?(useMemo|useCallback|memo)$
+    field: function
+  not:
+    matches: context-registration
+utils:
+  context-registration:
+    inside:
+      kind: variable_declarator
+      inside:
+        kind: statement_block
+        has:
+          kind: jsx_opening_element
+          has:
+            regex: Context$
+            field: name
+          stopBy: end
+        stopBy: end
+    has:
+      regex: ^useCallback$
+      field: function
+
+id: react-no-manual-memo
+language: Tsx
+
+message: "React Compiler memoizes on its own: do not write useMemo, useCallback or memo, except useCallback in a context provider."
+severity: error

@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ast-grep/ast-grep/main/schemas/project.json
+
+ruleDirs:
+  - config/ast-grep/rules
+
+testConfigs:
+  - testDir: config/ast-grep/tests
+
+utilDirs:
+  - config/ast-grep/utils
+
+languageGlobs:
+  tsx:
+    - "*.ts"

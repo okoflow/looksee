@@ -1,0 +1,13 @@
+rule:
+  pattern: $LEFT ?? $RIGHT
+  has:
+    pattern: $FIRST ?? $SECOND
+    stopBy:
+      not:
+        kind: parenthesized_expression
+
+id: ts-no-coalesce-chain
+language: Tsx
+
+message: A ?? chain hides branching; keep one ?? and move the rest into named steps or a function with early returns.
+severity: error

@@ -1,0 +1,27 @@
+id: layout-no-child-margins
+
+valid:
+  - <div className="flex gap-2"><span className="text-sm">{label}</span></div>
+  - <div className="flex gap-2"><span className="p-2" /></div>
+  - <div className="block"><span className="mt-2" /></div>
+  - <div className="flex-col"><span className="mt-2" /></div>
+  - <div className="grid"><section><span className="mt-2" /></section></div>
+  - <div className="max-w-md"><p className="mt-4">{text}</p></div>
+  - <div className="grid"><span className="mx-auto" /></div>
+  - <div className="grid"><h2 className="m-0">{title}</h2></div>
+  - '<div className={cn("flex")}><span className={cn("p-2", { hidden: isHidden })} /></div>'
+  - <nav className="flex justify-center"><ul className="flex gap-1">{links}</ul></nav>
+  - <FieldGroup><Field className="mx-auto" /></FieldGroup>
+
+invalid:
+  - <div className="flex"><p className="mt-0.5">{text}</p></div>
+  - <div className="flex gap-2"><span className="mt-2 text-sm">{label}</span></div>
+  - <div className="grid gap-4"><span className="mb-4" /></div>
+  - <ul className="inline-flex"><li className="mx-2">{item}</li></ul>
+  - <div className="md:flex"><span className="md:ml-4" /></div>
+  - <div className="flex"><p className="-mt-1">{text}</p></div>
+  - '<div className={cn("flex", className)}><span className={cn("mt-2", { hidden: isHidden })} /></div>'
+  - <div className="grid"><Card className={cn("mb-4")} /></div>
+  - '<div className={cn("flex")}><span className={cn("p-2", { "mt-2": isOffset })} /></div>'
+  - <nav className="flex justify-center"><ul className="mt-4 flex gap-1">{links}</ul></nav>
+  - <FieldGroup><Field className="mt-8" /></FieldGroup>

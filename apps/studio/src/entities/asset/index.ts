@@ -1,3 +1,3 @@
-export { assetQueryKeys, useAssets, useDeleteAsset, useUploadAsset } from "./api/queries";
+export { useAssets, useUploadAsset } from "./api/queries";
 export { assetContentUrl } from "./lib/asset-content-url";
-export { type Asset, assetSchema, assetsSchema } from "./model/schema";
+export type { Asset } from "./model/schema";

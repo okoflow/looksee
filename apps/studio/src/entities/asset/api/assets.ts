@@ -16,7 +16,4 @@ export const assets = {
 
     return assetSchema.parse(payload);
   },
-  delete: async (key: string) => {
-    await api.delete(`assets/${key}`);
-  },
 };

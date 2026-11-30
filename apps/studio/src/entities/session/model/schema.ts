@@ -13,7 +13,7 @@ export const authStatusSchema = z.object({
   requires_setup: z.boolean(),
 });
 
-export const loginSchema = z.object({
+const loginSchema = z.object({
   email: z.email(),
   password: z.string().min(1).max(256),
 });
@@ -30,6 +30,5 @@ export const setupSchema = z.object({
 });
 
 export type SessionUser = z.infer<typeof sessionUserSchema>;
-export type AuthStatus = z.infer<typeof authStatusSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type SetupInput = z.infer<typeof setupSchema>;

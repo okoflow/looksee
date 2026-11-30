@@ -23,7 +23,7 @@ export function ZoneFilterForm({ data, onChange, upstreamSource }: NodeFormProps
         previewTitle="Zone on camera preview"
         shape="polygon"
         unitLabel="corners"
-        upstreamSource={upstreamSource ?? null}
+        upstreamSource={upstreamSource}
       />
     </Field>
   );

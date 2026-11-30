@@ -4,7 +4,7 @@ import { useInvalidatingMutation } from "@/shared/api";
 import type { Credential, CredentialCreate, CredentialUpdate } from "../model/schema";
 import { credentials } from "./credentials";
 
-export const credentialQueryKeys = {
+const credentialQueryKeys = {
   root: ["credentials"] as const,
 };
 

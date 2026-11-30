@@ -1,13 +1,7 @@
 import { isHTTPError } from "ky";
 import { api } from "@/shared/api";
 import type { LoginInput, SessionUser, SetupInput } from "../model/schema";
-import { authStatusSchema, sessionUserSchema } from "../model/schema";
-
-export async function getAuthStatus() {
-  const payload: unknown = await api.get("auth/status").json();
-
-  return authStatusSchema.parse(payload);
-}
+import { sessionUserSchema } from "../model/schema";
 
 export async function getSessionUser(): Promise<SessionUser | null> {
   try {

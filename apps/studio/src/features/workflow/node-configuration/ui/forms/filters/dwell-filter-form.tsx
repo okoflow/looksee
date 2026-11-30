@@ -30,7 +30,7 @@ export function DwellFilterForm({ data, onChange, upstreamSource }: NodeFormProp
           previewTitle="Dwell zone on camera preview"
           shape="polygon"
           unitLabel="corners"
-          upstreamSource={upstreamSource ?? null}
+          upstreamSource={upstreamSource}
         />
       </Field>
 

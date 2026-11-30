@@ -21,7 +21,7 @@ interface EditCredentialDialogProps {
 
 export function EditCredentialDialog({ credential, onOpenChange, open }: EditCredentialDialogProps) {
   const [name, setName] = useState(credential.name);
-  const [replaceSecret, setReplaceSecret] = useState(false);
+  const [isReplacingSecret, setIsReplacingSecret] = useState(false);
   const [draft, setDraft] = useState<Record<string, string>>(() => {
     return emptyPayloadDraft(credential.type);
   });
@@ -40,7 +40,7 @@ export function EditCredentialDialog({ credential, onOpenChange, open }: EditCre
   const handleOpenChange = (nextOpen: boolean) => {
     if (nextOpen) {
       setName(credential.name);
-      setReplaceSecret(false);
+      setIsReplacingSecret(false);
       setDraft(emptyPayloadDraft(credential.type));
     }
 
@@ -51,7 +51,7 @@ export function EditCredentialDialog({ credential, onOpenChange, open }: EditCre
     event.preventDefault();
     updateCredential.mutate({
       name: name.trim(),
-      ...(replaceSecret ? { payload: buildPayload(credential.type, draft) } : {}),
+      ...(isReplacingSecret ? { payload: buildPayload(credential.type, draft) } : {}),
     });
   };
 
@@ -80,10 +80,10 @@ export function EditCredentialDialog({ credential, onOpenChange, open }: EditCre
           <Field orientation="horizontal">
             <FieldLabel htmlFor="credential-edit-replace">Replace stored secret</FieldLabel>
 
-            <Switch checked={replaceSecret} id="credential-edit-replace" onCheckedChange={setReplaceSecret} />
+            <Switch checked={isReplacingSecret} id="credential-edit-replace" onCheckedChange={setIsReplacingSecret} />
           </Field>
 
-          {replaceSecret ? (
+          {isReplacingSecret ? (
             <PayloadFields draft={draft} idPrefix="credential-edit" onChange={setDraft} type={credential.type} />
           ) : (
             <FieldDescription>The stored secret is write-only; it stays unchanged unless replaced.</FieldDescription>

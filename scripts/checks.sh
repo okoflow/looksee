@@ -78,6 +78,8 @@ python_checks() {
 studio_checks() {
   step "Studio lint" studio lint
   step "Studio architecture" studio lint:fsd
+  step "Studio rules" studio lint:sg
+  step "Studio unused code" studio lint:unused
   step "Studio types" studio typecheck
 
   if [[ $fast == false ]]; then

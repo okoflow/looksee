@@ -39,7 +39,7 @@ export function LineCrossingFilterForm({ data, onChange, upstreamSource }: NodeF
           previewTitle="Line on camera preview"
           shape="line"
           unitLabel="points"
-          upstreamSource={upstreamSource ?? null}
+          upstreamSource={upstreamSource}
         />
       </Field>
 
