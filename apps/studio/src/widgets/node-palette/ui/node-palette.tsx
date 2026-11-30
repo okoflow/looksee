@@ -26,6 +26,7 @@ function sectionsForQuery(query: string) {
 
 export function NodePalette() {
   const [query, setQuery] = useState("");
+
   const entitlements = useEntitlements();
 
   const sections = sectionsForQuery(query);

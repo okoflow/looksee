@@ -56,6 +56,7 @@ function resolveToolHotkey(event: KeyboardEvent): EditorTool | null {
 export function useEditorHotkeys() {
   const undo = useSetAtom(undoAtom);
   const redo = useSetAtom(redoAtom);
+
   const setActiveTool = useSetAtom(activeToolAtom);
 
   useEffect(() => {

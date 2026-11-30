@@ -48,6 +48,7 @@ export function CommentNode({ data, id, selected }: NodeProps<CommentFlowNode>) 
       isCancelingRef.current = true;
 
       setDraft(data.text);
+
       setIsEditing(false);
     }
   };

@@ -41,15 +41,18 @@ export async function playWhep(
   const close = () => {
     signal.removeEventListener("abort", close);
     peerConnection.removeEventListener("connectionstatechange", release);
+
     peerConnection.close();
     closeSession?.();
 
     video.srcObject = null;
   };
+
   const release = () => {
     if (peerConnection.connectionState === "closed") {
       signal.removeEventListener("abort", close);
       peerConnection.removeEventListener("connectionstatechange", release);
+
       closeSession?.();
     }
   };

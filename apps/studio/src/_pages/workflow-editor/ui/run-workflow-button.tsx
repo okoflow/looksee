@@ -42,6 +42,7 @@ export function RunWorkflowButton({ workflow }: RunWorkflowButtonProps) {
 
   const serializeGraph = useSetAtom(serializeGraphAtom);
   const acknowledgeSave = useSetAtom(acknowledgeSaveAtom);
+
   const focusNode = useSetAtom(focusNodeAtom);
 
   const handleRun = () => {

@@ -8,6 +8,7 @@ paths:
 - Feature-Sliced Design: `app`, `_pages`, `widgets`, `features`, `entities`, `shared`. Import another slice only through its `index.ts`, and export from `index.ts` only what another slice uses; `bun run lint:fsd` and `bun run lint:unused` (knip) check both.
 - React Compiler memoizes: no `useMemo`, `useCallback`, or `memo`, except `useCallback` in a context provider.
 - Separate hooks, standalone destructuring, derived values, and the return with one blank line. Keep consecutive related hooks and related calculations together.
+- Use the same spacing in handlers between actions with different purposes, such as releasing a camera and navigating. Keep related router calls together.
 - Boolean state is `is`, `has`, `can`, or `should` plus an adjective, with the setter named the same way.
 - Conditional classes go to `cn()` as an object. A flex or grid parent spaces its children with `gap` or `space-*`; children take no margin utilities.
 - Pass props through as they are, without `?? null`; keep one `??` per expression.

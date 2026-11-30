@@ -9,6 +9,7 @@ export async function getCameraMediaAuthorization(
   signal: AbortSignal
 ): Promise<string> {
   const id = uuidSchema.parse(cameraId);
+
   const payload: unknown = await api.post(`cameras/${id}/media-access`, { json: { action }, signal }).json();
 
   const { token } = mediaAccessSchema.parse(payload);

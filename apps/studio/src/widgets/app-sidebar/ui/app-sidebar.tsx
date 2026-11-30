@@ -32,11 +32,13 @@ export function AppSidebar() {
   const githubUrl = getGithubUrl();
 
   const stars = useGithubStars(githubUrl);
+
   const session = useSessionUser();
 
   const logout = useLogout({
     onSuccess: () => {
       stopAllWebcamSessions();
+
       router.push("/login");
       router.refresh();
     },

@@ -164,6 +164,7 @@ async function attemptPublish(cameraId: string, session: PublishSession): Promis
 
       session.closePeer?.();
       session.closePeer = null;
+
       scheduleReconnect(cameraId, session, null);
     });
 
@@ -210,6 +211,7 @@ async function ensureSessionStream(cameraId: string, session: PublishSession): P
 
         session.closePeer?.();
         session.closePeer = null;
+
         scheduleReconnect(cameraId, session, null);
       },
       { once: true }
@@ -230,6 +232,7 @@ function scheduleReconnect(cameraId: string, session: PublishSession, caught: un
     emit();
 
     releaseSessionStream(session);
+
     toast.error("Webcam access denied");
 
     return;

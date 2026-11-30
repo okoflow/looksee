@@ -9,6 +9,7 @@ export default async function StudioLayout({ children }: PropsWithChildren) {
   const cookieStore = await cookies();
 
   const user = await fetchServerSessionUser(cookieStore.toString());
+
   if (user === null) {
     const status = await fetchServerAuthStatus();
 

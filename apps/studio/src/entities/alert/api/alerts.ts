@@ -17,6 +17,7 @@ function definedSearchParams(params: AlertListParams): Record<string, string | n
 export const alerts = {
   list: async (params: AlertListParams = {}) => {
     const searchParams = definedSearchParams(alertListParamsSchema.parse(params));
+
     const payload: unknown = await api.get("alerts", { searchParams }).json();
 
     return alertsSchema.parse(payload);

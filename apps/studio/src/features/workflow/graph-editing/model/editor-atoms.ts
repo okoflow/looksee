@@ -151,6 +151,7 @@ function pushRemovalHistory(get: Getter, set: Setter) {
   }
 
   set(lastRemovalPushAtAtom, now);
+
   pushHistory(get, set, snapshotOf(get));
 }
 
@@ -164,8 +165,10 @@ export const undoAtom = atom(null, (get, set) => {
 
   set(pastAtom, past.slice(0, -1));
   set(futureAtom, [...get(futureAtom), snapshotOf(get)]);
+
   set(flowNodesAtom, snapshot.nodes);
   set(flowEdgesAtom, snapshot.edges);
+
   set(isDirtyAtom, true);
 });
 
@@ -179,8 +182,10 @@ export const redoAtom = atom(null, (get, set) => {
 
   set(futureAtom, future.slice(0, -1));
   set(pastAtom, [...get(pastAtom), snapshotOf(get)]);
+
   set(flowNodesAtom, snapshot.nodes);
   set(flowEdgesAtom, snapshot.edges);
+
   set(isDirtyAtom, true);
 });
 
@@ -210,6 +215,7 @@ export const loadGraphAtom = atom(null, (get, set, graph: WorkflowGraph) => {
     })
   );
   set(flowEdgesAtom, toReactFlowEdges(graph));
+
   set(dragStartSnapshotAtom, null);
 });
 
@@ -244,6 +250,7 @@ export const applyNodeChangesAtom = atom(null, (get, set, changes: NodeChange<Ed
 
   if (dragEnded) {
     pushHistory(get, set, get(dragStartSnapshotAtom) ?? beforeChanges);
+
     set(dragStartSnapshotAtom, null);
   }
 
@@ -280,6 +287,7 @@ export const connectEdgeAtom = atom(null, (get, set, connection: Connection) => 
   const branch = resolveWorkflowEdgeBranch(connection.sourceHandle, false);
 
   set(flowEdgesAtom, addEdge({ ...connection, ...branchPresentation(branch) }, get(flowEdgesAtom)));
+
   set(isDirtyAtom, true);
 });
 
@@ -308,6 +316,7 @@ export const addNodeAtom = atom(null, (get, set, { data, position }: AddNodeArgs
   };
 
   set(flowNodesAtom, [...withClearedSelection(nodes), nextNode]);
+
   set(isDirtyAtom, true);
 });
 
@@ -331,7 +340,9 @@ export const addCommentAtom = atom(null, (get, set, position: XYPosition) => {
   };
 
   set(flowNodesAtom, [...withClearedSelection(nodes), comment]);
+
   set(isDirtyAtom, true);
+
   set(activeToolAtom, "select");
 });
 
@@ -349,6 +360,7 @@ export const updateCommentTextAtom = atom(null, (get, set, { commentId, text }: 
       return isCommentFlowNode(node) && node.id === commentId ? { ...node, data: { text } } : node;
     })
   );
+
   set(isDirtyAtom, true);
 });
 
@@ -363,6 +375,7 @@ export const applyNodePositionsAtom = atom(null, (get, set, positions: ReadonlyM
       return position === undefined ? node : { ...node, position };
     })
   );
+
   set(isDirtyAtom, true);
 });
 
@@ -380,6 +393,7 @@ export const updateNodeDataAtom = atom(null, (get, set, { data, nodeId }: Update
       return isGraphFlowNode(node) && node.id === nodeId ? { ...node, data: { config: data } } : node;
     })
   );
+
   set(isDirtyAtom, true);
 });
 
@@ -398,6 +412,7 @@ export const deleteNodeAtom = atom(null, (get, set, nodeId: string) => {
       return edge.source !== nodeId && edge.target !== nodeId;
     })
   );
+
   set(isDirtyAtom, true);
 });
 

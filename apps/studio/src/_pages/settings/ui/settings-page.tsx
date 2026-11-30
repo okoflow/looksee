@@ -7,6 +7,7 @@ import { RetentionForm } from "@/features/settings/edit-retention";
 
 function RetentionSection() {
   const settings = useRetentionSettings();
+
   const session = useSessionUser();
 
   if (session.isPending || !settings.data) {

@@ -49,6 +49,7 @@ export function EditCredentialDialog({ credential, onOpenChange, open }: EditCre
 
   const handleSubmit: FormEventHandler<HTMLFormElement> = (event) => {
     event.preventDefault();
+
     updateCredential.mutate({
       name: name.trim(),
       ...(isReplacingSecret ? { payload: buildPayload(credential.type, draft) } : {}),

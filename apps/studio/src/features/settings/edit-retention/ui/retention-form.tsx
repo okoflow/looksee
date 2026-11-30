@@ -28,6 +28,7 @@ interface RetentionFormProps {
 
 export function RetentionForm({ editable, settings }: RetentionFormProps) {
   const [draft, setDraft] = useState<Partial<Record<RetentionKey, string>>>({});
+
   const update = useUpdateRetentionSettings({
     onError: (error) => {
       toast.error(error.message);
