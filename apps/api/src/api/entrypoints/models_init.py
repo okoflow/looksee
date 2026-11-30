@@ -16,7 +16,7 @@ from api.adapters.filesystem.model_install import (
     install_default_model,
     remove_partial,
 )
-from api.config import settings
+from api.config import COCO_MODEL_SHA256, COCO_MODEL_URL, settings
 
 logger = logging.getLogger("api.models_init")
 
@@ -49,14 +49,17 @@ def _install_default() -> None:
         logger.info("DEFAULT_MODEL_URL is empty; skipping the default model")
         return
 
-    if not settings.default_model_sha256:
+    checksum = settings.default_model_sha256
+    if checksum is None and settings.default_model_url == COCO_MODEL_URL:
+        checksum = COCO_MODEL_SHA256
+    if not checksum:
         logger.error("DEFAULT_MODEL_SHA256 is required with DEFAULT_MODEL_URL; skipping")
         return
 
     model = DefaultModel(
         model_id=settings.default_model_id,
         url=settings.default_model_url,
-        sha256=settings.default_model_sha256,
+        sha256=checksum,
     )
     remove_partial(settings.models_dir)
     try:

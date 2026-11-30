@@ -7,6 +7,12 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from shared import ModelId
 
+COCO_MODEL_ID = "dfine-s-coco"
+COCO_MODEL_URL = (
+    "https://github.com/okoflow/looksee/releases/download/model-dfine-s-coco-v1/dfine-s-coco.tar.gz"
+)
+COCO_MODEL_SHA256 = "dd55398761eb38a7d7a476d386cc7c97494bd85ca53ac51962a73bd4e5ffd07c"
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
@@ -38,9 +44,9 @@ class Settings(BaseSettings):
 
     models_dir: Path = Path("./models")
     # Bundle installed into an empty models directory on first start; an empty URL skips it.
-    default_model_id: ModelId = "dfine-s-coco"
-    default_model_url: str = ""
-    default_model_sha256: str = Field(default="", pattern=r"^([0-9a-fA-F]{64})?$")
+    default_model_id: ModelId = COCO_MODEL_ID
+    default_model_url: str = COCO_MODEL_URL
+    default_model_sha256: str | None = Field(default=None, pattern=r"^([0-9a-fA-F]{64})?$")
     # models-init gives the models directory to this uid:gid so the API can install and remove.
     models_owner_uid: int | None = Field(default=None, ge=0)
     models_owner_gid: int | None = Field(default=None, ge=0)
