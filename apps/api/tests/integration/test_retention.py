@@ -2,8 +2,9 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import func, select, update
 
-from api.adapters.persistence.models import Alert, Delivery
-from api.adapters.persistence.retention import SqlAlchemyRetention
+from api.adapters.persistence.models import Alert, Delivery, RetentionSettingsRow
+from api.adapters.persistence.retention import SqlAlchemyRetention, SqlAlchemyRetentionSettings
+from api.application.retention import RetentionPolicy
 
 
 async def _age(sessions, model, row_id, *, days):
@@ -58,3 +59,17 @@ async def test_only_finished_deliveries_expire(postgres_sessions):
     async with postgres_sessions() as session:
         left = set(await session.scalars(select(Delivery.status)))
     assert left == {"pending", "processing"}
+
+
+async def test_settings_default_to_thirty_days_and_persist_changes(postgres_sessions):
+    settings = SqlAlchemyRetentionSettings(postgres_sessions)
+
+    assert await settings.get() == RetentionPolicy()
+
+    await settings.save(RetentionPolicy(snapshots_days=7, alerts_days=0, deliveries_days=90))
+    await settings.save(RetentionPolicy(snapshots_days=14, alerts_days=0, deliveries_days=90))
+
+    assert await SqlAlchemyRetentionSettings(postgres_sessions).get() == RetentionPolicy(
+        snapshots_days=14, alerts_days=0, deliveries_days=90
+    )
+    assert await _count(postgres_sessions, RetentionSettingsRow) == 1
