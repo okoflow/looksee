@@ -1,6 +1,7 @@
 "use client";
 
-import { XIcon } from "lucide-react";
+import { SparklesIcon, XIcon } from "lucide-react";
+import { cn } from "@/shared/lib/cn";
 import { formatClockTime } from "@/shared/lib/format-time";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
@@ -45,13 +46,22 @@ export function WorkflowAlerts({ workflowId }: WorkflowAlertsProps) {
       <ul className="divide-y">
         {alerts.data.map((alert) => {
           const snapshotUrl = resolveSnapshotUrl(alert.payload.snapshot_url);
+          const { ai_answer: aiAnswer, ai_description: aiDescription } = alert.payload;
+
+          const hasAiDetails = aiAnswer !== undefined || Boolean(aiDescription);
 
           const handleDelete = () => {
             deleteAlert.mutate(alert.id);
           };
 
           return (
-            <li className="flex items-center gap-2 px-3 py-1.5" key={alert.id}>
+            <li
+              className={cn("flex gap-2 px-3", {
+                "items-center py-1.5": !hasAiDetails,
+                "items-start py-2": hasAiDetails,
+              })}
+              key={alert.id}
+            >
               <span className="text-muted-foreground shrink-0 font-mono text-xs">
                 {formatClockTime(alert.created_at)}
               </span>
@@ -60,7 +70,27 @@ export function WorkflowAlerts({ workflowId }: WorkflowAlertsProps) {
 
               {snapshotUrl ? <SnapshotPreview caption={eventKindLabel(alert.kind)} url={snapshotUrl} /> : null}
 
-              <span className="truncate text-sm">{alert.message}</span>
+              {hasAiDetails ? (
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="truncate text-sm">{alert.message}</span>
+
+                  <p className="text-muted-foreground line-clamp-2 text-xs leading-5" title={aiDescription}>
+                    {aiAnswer === undefined ? null : (
+                      <Badge
+                        className="mr-1.5 bg-fuchsia-500/15 align-middle text-fuchsia-700"
+                        title="Answer of the AI check"
+                      >
+                        <SparklesIcon data-icon="inline-start" />
+                        AI: {aiAnswer}
+                      </Badge>
+                    )}
+
+                    {aiDescription}
+                  </p>
+                </div>
+              ) : (
+                <span className="truncate text-sm">{alert.message}</span>
+              )}
 
               <Button
                 aria-label="Delete alert"

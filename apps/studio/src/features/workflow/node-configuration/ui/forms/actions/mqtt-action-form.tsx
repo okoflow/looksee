@@ -6,6 +6,7 @@ import { HintedFieldLabel } from "@/shared/ui/hint";
 import { Input } from "@/shared/ui/input";
 import { Textarea } from "@/shared/ui/textarea";
 import { TEXT_LIMITS } from "@/entities/workflow";
+import { TEMPLATE_PLACEHOLDERS_HINT } from "../../../config/template-placeholders";
 import { CredentialSelectField } from "../../fields/credential-select-field";
 import type { NodeFormProps } from "../../form-props";
 
@@ -42,10 +43,7 @@ export function MqttActionForm({ data, onChange }: NodeFormProps<"mqtt_action">)
       </Field>
 
       <Field>
-        <HintedFieldLabel
-          hint={"Placeholders: {kind}, {camera_id}, {ts}, {count}, {snapshot_url}."}
-          htmlFor="mqtt-payload"
-        >
+        <HintedFieldLabel hint={TEMPLATE_PLACEHOLDERS_HINT} htmlFor="mqtt-payload">
           Payload template
         </HintedFieldLabel>
 

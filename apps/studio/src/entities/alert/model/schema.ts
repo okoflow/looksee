@@ -8,7 +8,11 @@ const alertSchema = z.object({
   kind: z.string(),
   severity: alertSeveritySchema,
   message: z.string(),
-  payload: z.looseObject({ snapshot_url: z.string().optional() }),
+  payload: z.looseObject({
+    snapshot_url: z.string().optional(),
+    ai_answer: z.enum(["yes", "no", "unavailable"]).optional(),
+    ai_description: z.string().optional(),
+  }),
   created_at: isoTimestampSchema,
 });
 
