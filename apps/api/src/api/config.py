@@ -55,6 +55,11 @@ class Settings(BaseSettings):
 
     snapshots_dir: Path = Path("./data/snapshots")
 
+    # AI check nodes: model calls run beside the frame path, at most this many at once.
+    ai_check_concurrency: int = Field(default=2, ge=1, le=32)
+    ai_check_queue_size: int = Field(default=32, ge=1, le=1024)
+    ai_check_timeout_seconds: float = Field(default=30.0, gt=0.0, le=600.0, allow_inf_nan=False)
+
     retention_interval_seconds: float = Field(default=3600.0, gt=0.0, allow_inf_nan=False)
 
     secret_key: str | None = None

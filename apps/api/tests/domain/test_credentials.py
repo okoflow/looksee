@@ -10,6 +10,7 @@ from api.domain.credentials import (
     CredentialPayload,
     DiscordWebhookPayload,
     MqttPayload,
+    OpenAiCompatiblePayload,
     SlackWebhookPayload,
     SmtpPayload,
     TelegramBotPayload,
@@ -158,8 +159,14 @@ def test_payloads_require_their_primary_field(payload_type, fields):
         ),
         ("smtp", SmtpPayload(host="smtp.example.com"), "smtp.example.com:587"),
         ("mqtt", MqttPayload(host="broker.local", port=8883), "broker.local:8883"),
+        (
+            "openai_compatible",
+            OpenAiCompatiblePayload(base_url="http://localhost:11434/v1"),
+            "localhost:11434",
+        ),
+        ("openai_compatible", OpenAiCompatiblePayload(base_url="https://api.openai.com/v1"), "api.openai.com:443"),
     ],
-    ids=["telegram", "slack", "discord", "smtp", "mqtt"],
+    ids=["telegram", "slack", "discord", "smtp", "mqtt", "ollama", "openai"],
 )
 def test_summary_is_the_non_secret_hint(credential_type, payload, expected):
     assert summarize_payload(credential_type, payload) == expected
@@ -173,8 +180,9 @@ def test_summary_is_the_non_secret_hint(credential_type, payload, expected):
         ("discord_webhook", DiscordWebhookPayload(webhook_url="https://discord.com/api/hunter2")),
         ("smtp", SmtpPayload(host="smtp.example.com", username="bob", password="hunter2")),
         ("mqtt", MqttPayload(host="broker.local", username="bob", password="hunter2")),
+        ("openai_compatible", OpenAiCompatiblePayload(base_url="https://api.openai.com/v1", api_key="hunter2")),
     ],
-    ids=["telegram", "slack", "discord", "smtp", "mqtt"],
+    ids=["telegram", "slack", "discord", "smtp", "mqtt", "openai"],
 )
 def test_summary_never_leaks_secrets(credential_type, payload):
     summary = summarize_payload(credential_type, payload)
@@ -190,3 +198,15 @@ def test_summary_falls_back_to_the_type_for_unknown_payloads():
     summary = summarize_payload("mqtt", OpaquePayload())
 
     assert summary == "mqtt"
+
+
+def test_openai_compatible_key_is_optional_for_local_servers():
+    payload = OpenAiCompatiblePayload(base_url="http://localhost:11434/v1")
+
+    assert payload.api_key is None
+
+
+@pytest.mark.parametrize("base_url", ["", "localhost:11434", "ftp://models.local/v1"])
+def test_openai_compatible_requires_an_http_base_url(base_url):
+    with pytest.raises(ValidationError):
+        OpenAiCompatiblePayload(base_url=base_url)

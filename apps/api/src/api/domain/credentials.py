@@ -1,6 +1,6 @@
 """Credential type vocabulary and per-type secret payload contracts.
 
-A credential is a named, encrypted payload referenced by action nodes through
+A credential is a named, encrypted payload referenced by action and AI check nodes through
 `credential_id`. Payloads are validated against the strict models below on
 create and on decrypt; the API never returns a stored payload back to clients.
 """
@@ -15,6 +15,7 @@ CredentialType = Literal[
     "discord_webhook",
     "smtp",
     "mqtt",
+    "openai_compatible",
 ]
 
 CREDENTIAL_TYPES: tuple[CredentialType, ...] = (
@@ -23,6 +24,7 @@ CREDENTIAL_TYPES: tuple[CredentialType, ...] = (
     "discord_webhook",
     "smtp",
     "mqtt",
+    "openai_compatible",
 )
 
 Host = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=253)]
@@ -61,12 +63,21 @@ class MqttPayload(CredentialPayload):
     password: str | None = None
 
 
+class OpenAiCompatiblePayload(CredentialPayload):
+    """Any server that speaks the OpenAI chat completions API, such as Ollama, vLLM, or OpenAI itself."""
+
+    base_url: HttpUrl
+    # Local servers such as Ollama accept requests without a key.
+    api_key: str | None = Field(default=None, max_length=512)
+
+
 CREDENTIAL_PAYLOADS: dict[CredentialType, type[CredentialPayload]] = {
     "telegram_bot": TelegramBotPayload,
     "slack_webhook": SlackWebhookPayload,
     "discord_webhook": DiscordWebhookPayload,
     "smtp": SmtpPayload,
     "mqtt": MqttPayload,
+    "openai_compatible": OpenAiCompatiblePayload,
 }
 
 CREDENTIAL_TYPE_BY_PAYLOAD: dict[type[CredentialPayload], CredentialType] = {
@@ -86,5 +97,11 @@ def summarize_payload(credential_type: CredentialType, payload: CredentialPayloa
 
     if isinstance(payload, SmtpPayload | MqttPayload):
         return f"{payload.host}:{payload.port}"
+
+    if isinstance(payload, OpenAiCompatiblePayload):
+        host = payload.base_url.host
+        port = payload.base_url.port
+
+        return f"{host}:{port}" if host is not None else credential_type
 
     return credential_type

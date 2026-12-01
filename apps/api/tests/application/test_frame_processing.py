@@ -1,5 +1,6 @@
 """Accepted frames: realtime fan-out, cooldown, and run fencing against persisted state."""
 
+import asyncio
 from dataclasses import replace
 from datetime import timedelta
 from uuid import uuid4
@@ -7,11 +8,18 @@ from uuid import uuid4
 import pytest
 
 from api.adapters.persistence.models import Camera, Workflow
+from api.application.ai_checks import PendingCheck
 from api.application.errors import RetryableFrameError
 from api.application.execution import ExecutionIdentity
-from api.application.frame_processing import handle_detection_frame, process_frame
+from api.application.frame_processing import (
+    CameraFrameContext,
+    handle_detection_frame,
+    process_frame,
+    resume_checked_event,
+)
 from api.domain.enums import CameraSource, CameraStatus
 from api.domain.graph import WorkflowGraphIndex
+from api.domain.workflow import AiCheckData
 from shared import StartStream, StopStream, WorkflowConfig
 
 
@@ -294,3 +302,89 @@ class TestHandleDetectionFrame:
 
         assert effects.commands == []
         assert "camera/workflow lookup failed" in caplog.text
+
+
+class TestResumeCheckedEvent:
+    """An answered AI check continues the walk only for the run that asked it."""
+
+    def pending(self, build_graph, basic_nodes, identity, make_event, camera_id):
+        basic_nodes["ask"] = {"kind": "ai_check", "question": "q", "model": "m"}
+        index = WorkflowGraphIndex.build(
+            build_graph(basic_nodes, [("cam", "det"), ("det", "ask"), ("ask", "alert", "if")])
+        )
+
+        return PendingCheck(
+            index=index,
+            identity=replace(identity, node_id="ask"),
+            event=make_event(camera_id=camera_id),
+            check=AiCheckData(question="q", model="m"),
+            context={},
+            jpeg=b"frame",
+        )
+
+    def contexts(self, identity, camera_id, *, run_id=None, enabled=True):
+        start = StartStream(
+            camera_id=camera_id,
+            workflow_id=identity.workflow_id,
+            revision=1,
+            run_id=run_id or identity.run_id,
+            config=WorkflowConfig(model_id="people"),
+        )
+        row = CameraFrameContext(
+            workflow_id=identity.workflow_id,
+            node_id="cam",
+            name="Front door",
+            start_command=start.model_dump(mode="json"),
+            enabled=enabled,
+            graph={},
+        )
+
+        class Contexts:
+            async def load(self, requested_camera_id):
+                return row if requested_camera_id == camera_id else None
+
+        return Contexts()
+
+    async def test_current_run_walks_the_answered_branch(self, effects, build_graph, basic_nodes, identity, make_event):
+        camera_id = uuid4()
+        pending = self.pending(build_graph, basic_nodes, identity, make_event, camera_id)
+        dependencies = replace(effects.frames, contexts=self.contexts(identity, camera_id))
+
+        await resume_checked_event(pending, "if", {"ai_answer": "yes"}, dependencies)
+
+        assert [(action.kind, context) for _, _, action, context in effects.actions] == [
+            ("log_alert_action", {"ai_answer": "yes"})
+        ]
+
+    @pytest.mark.parametrize("change", ["new run", "disabled", "camera gone"])
+    async def test_answer_for_a_finished_run_is_dropped(
+        self, effects, build_graph, basic_nodes, identity, make_event, change
+    ):
+        camera_id = uuid4()
+        pending = self.pending(build_graph, basic_nodes, identity, make_event, camera_id)
+        contexts = {
+            "new run": self.contexts(identity, camera_id, run_id=uuid4()),
+            "disabled": self.contexts(identity, camera_id, enabled=False),
+            "camera gone": self.contexts(identity, uuid4()),
+        }[change]
+
+        await resume_checked_event(pending, "if", {}, replace(effects.frames, contexts=contexts))
+
+        assert effects.actions == []
+
+    async def test_resume_waits_for_the_frame_in_progress(
+        self, effects, build_graph, basic_nodes, identity, make_event
+    ):
+        camera_id = uuid4()
+        pending = self.pending(build_graph, basic_nodes, identity, make_event, camera_id)
+        dependencies = replace(effects.frames, contexts=self.contexts(identity, camera_id))
+
+        async with dependencies.frame_lock:
+            task = asyncio.create_task(resume_checked_event(pending, "if", {}, dependencies))
+            await asyncio.sleep(0.01)
+
+            assert effects.actions == []
+
+        await task
+
+        assert len(effects.actions) == 1

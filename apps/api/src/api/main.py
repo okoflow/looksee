@@ -3,6 +3,7 @@
 import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, suppress
+from functools import partial
 from importlib.metadata import version
 
 from fastapi import FastAPI
@@ -12,6 +13,7 @@ from api.adapters.http.client import close_client
 from api.adapters.persistence.db import engine
 from api.adapters.redis.broker import broker
 from api.adapters.redis.frame_store import close_frame_store
+from api.application.frame_processing import resume_checked_event
 from api.application.reconcile import reconcile_once, run_reconcile_loop
 from api.application.retention import run_retention_loop
 from api.bootstrap import build_runtime, session_user_exists
@@ -46,6 +48,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         name="camera-reconcile",
     )
     delivery_task = asyncio.create_task(app.state.runtime.deliveries.run(), name="deliveries")
+    ai_check_task = asyncio.create_task(
+        app.state.runtime.ai_checks.run(partial(resume_checked_event, dependencies=app.state.runtime.frames)),
+        name="ai-checks",
+    )
     retention_task = asyncio.create_task(
         run_retention_loop(
             settings.retention_interval_seconds,
@@ -61,6 +67,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         retention_task.cancel()
         with suppress(asyncio.CancelledError):
             await retention_task
+
+        ai_check_task.cancel()
+        with suppress(asyncio.CancelledError):
+            await ai_check_task
 
         delivery_task.cancel()
         with suppress(asyncio.CancelledError):

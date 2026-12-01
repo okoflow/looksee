@@ -10,6 +10,7 @@ import { SlackActionForm } from "./forms/actions/slack-action-form";
 import { SnapshotActionForm } from "./forms/actions/snapshot-action-form";
 import { TelegramActionForm } from "./forms/actions/telegram-action-form";
 import { WebhookActionForm } from "./forms/actions/webhook-action-form";
+import { AiCheckForm } from "./forms/checks/ai-check-form";
 import { DetectForm } from "./forms/detection/detect-form";
 import { ClassFilterForm } from "./forms/filters/class-filter-form";
 import { CountThresholdFilterForm } from "./forms/filters/count-threshold-filter-form";
@@ -53,6 +54,8 @@ export function NodeForm({ data, modelIds, onChange, upstreamSource }: NodeFormC
       return <CountThresholdFilterForm data={data} onChange={onChange} upstreamSource={upstreamSource} />;
     case "size_filter":
       return <SizeFilterForm data={data} onChange={onChange} />;
+    case "ai_check":
+      return <AiCheckForm data={data} onChange={onChange} />;
     case "telegram_action":
       return <TelegramActionForm data={data} onChange={onChange} />;
     case "webhook_action":

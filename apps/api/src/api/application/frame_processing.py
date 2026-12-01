@@ -4,13 +4,19 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Protocol
 
 from api.application.camera_policy import matches_desired_run, parse_start_command
 from api.application.errors import RetryableFrameError
 from api.application.events import derive_events
-from api.application.execution import ActionRunner, ExecutionIdentity, execute_event
+from api.application.execution import (
+    ActionRunner,
+    AiCheckScheduler,
+    ExecutionIdentity,
+    execute_event,
+    resume_event,
+)
 from api.domain.errors import WorkflowGraphError
 from api.domain.graph import WorkflowGraphIndex
 from api.domain.workflow import RuntimeState, WorkflowGraph
@@ -22,8 +28,10 @@ if TYPE_CHECKING:
     from uuid import UUID
     from zoneinfo import ZoneInfo
 
+    from api.application.ai_checks import PendingCheck
     from api.application.workflow_validation import ModelCatalogReader
     from api.domain.models import ModelDescriptor
+    from api.domain.workflow.nodes import EdgeBranch
     from shared import EventKind
 
 logger = logging.getLogger(__name__)
@@ -72,6 +80,9 @@ class FrameProcessingDependencies:
     event_timezone: ZoneInfo
     publish_realtime: RealtimePublisher
     run_action: ActionRunner
+    schedule_check: AiCheckScheduler
+    # Graph walks share in-memory runtime windows, so frames and resumed AI checks take turns.
+    frame_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
 
 
 @dataclass(frozen=True, slots=True)
@@ -162,7 +173,45 @@ async def process_frame(
                 dependencies.event_timezone,
                 dependencies.runtime_state,
                 dependencies.run_action,
+                schedule_check=dependencies.schedule_check,
             )
+
+
+async def resume_checked_event(
+    pending: PendingCheck,
+    branch: EdgeBranch,
+    context: dict[str, Any],
+    dependencies: FrameProcessingDependencies,
+) -> None:
+    """Continue the walk after an AI check answered, unless the camera's run changed meanwhile."""
+    async with dependencies.frame_lock:
+        if not await _run_is_current(pending.identity, pending.event.camera_id, dependencies.contexts):
+            logger.debug("dropping AI check answer for a finished run camera=%s", pending.event.camera_id)
+
+            return
+
+        with dependencies.runtime_state.transaction():
+            await resume_event(
+                pending.index,
+                pending.identity,
+                pending.event,
+                branch,
+                context,
+                dependencies.event_timezone,
+                dependencies.runtime_state,
+                dependencies.run_action,
+                schedule_check=dependencies.schedule_check,
+            )
+
+
+async def _run_is_current(identity: ExecutionIdentity, camera_id: UUID, contexts: FrameContextReader) -> bool:
+    row = await contexts.load(camera_id)
+    if row is None or not row.enabled or row.workflow_id != identity.workflow_id:
+        return False
+
+    desired = parse_start_command(camera_id, row.start_command)
+
+    return desired is not None and desired.run_id == identity.run_id
 
 
 async def _load_frame_context(frame: DetectionFrame, contexts: FrameContextReader) -> tuple[_FrameContext | None, bool]:

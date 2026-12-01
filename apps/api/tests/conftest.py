@@ -355,6 +355,7 @@ class EffectRecorder:
     deleted_paths: list[UUID] = field(default_factory=list)
     realtime: list[tuple[UUID, dict[str, Any]]] = field(default_factory=list)
     actions: list[tuple[ExecutionIdentity, DetectionEvent, Any, dict[str, Any]]] = field(default_factory=list)
+    checks: list[tuple[ExecutionIdentity, DetectionEvent, Any, dict[str, Any]]] = field(default_factory=list)
     path_names: set[str] = field(default_factory=set)
     cached_names: dict[str, str] = field(default_factory=dict)
     frames: FrameProcessingDependencies | None = None
@@ -443,6 +444,15 @@ def effects(
     ) -> None:
         recorder.actions.append((identity, event, action, context))
 
+    async def schedule_check(
+        index: Any,
+        identity: ExecutionIdentity,
+        event: DetectionEvent,
+        check: Any,
+        context: dict[str, Any],
+    ) -> None:
+        recorder.checks.append((identity, event, check, context))
+
     for module in (camera_runtime, reconcile, worker_status):
         monkeypatch.setattr(module, "publish_stream_command", publish)
 
@@ -473,6 +483,7 @@ def effects(
         event_timezone=ZoneInfo("UTC"),
         publish_realtime=realtime,
         run_action=run_action,
+        schedule_check=schedule_check,
     )
 
     return recorder

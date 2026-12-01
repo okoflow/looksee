@@ -23,7 +23,6 @@ _RECOVERY_IDLE_MS = 60_000
 
 def create_router(dependencies: FrameProcessingDependencies) -> RedisRouter:
     router = RedisRouter()
-    frame_lock = asyncio.Lock()
 
     @router.subscriber(
         stream=StreamSub(
@@ -53,7 +52,7 @@ def create_router(dependencies: FrameProcessingDependencies) -> RedisRouter:
         await process_detection_frame(frame)
 
     async def process_detection_frame(frame: DetectionFrame) -> None:
-        async with frame_lock:
+        async with dependencies.frame_lock:
             while True:
                 try:
                     await handle_detection_frame(frame, dependencies)

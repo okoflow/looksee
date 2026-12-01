@@ -14,6 +14,7 @@ export const NODE_ROLES = {
   dwell_filter: "filter",
   count_threshold_filter: "filter",
   size_filter: "filter",
+  ai_check: "filter",
   telegram_action: "action",
   webhook_action: "action",
   log_alert_action: "action",

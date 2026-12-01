@@ -27,6 +27,18 @@ def test_template_fills_every_supported_placeholder(make_event):
     assert rendered == (f"PERSON_DETECTED|{event.camera_id}|{event.ts.isoformat()}|3|/snapshots/a.jpg")
 
 
+def test_template_fills_the_ai_check_answer_and_description(make_event):
+    context = {"ai_answer": "no", "ai_description": "A man without a hard hat"}
+
+    rendered = format_template("AI: {ai_answer} — {ai_description}", make_event(), context)
+
+    assert rendered == "AI: no — A man without a hard hat"
+
+
+def test_ai_placeholders_are_empty_without_an_ai_check(make_event):
+    assert format_template("[{ai_answer}|{ai_description}]", make_event(), {}) == "[|]"
+
+
 def test_count_falls_back_to_detection_count_and_snapshot_to_empty(make_event, make_detection):
     event = make_event(metadata={}, detections=[make_detection(), make_detection()])
 
@@ -70,3 +82,12 @@ def test_event_payload_metadata_is_a_copy(make_event):
     payload["metadata"]["count"] = 99
 
     assert event.metadata["count"] == 1
+
+
+def test_event_payload_carries_the_ai_check_answer_only_after_one_ran(make_event):
+    event = make_event()
+
+    payload = event_payload(event, {"ai_answer": "yes", "ai_description": "Door is open"})
+
+    assert (payload["ai_answer"], payload["ai_description"]) == ("yes", "Door is open")
+    assert "ai_answer" not in event_payload(event, {})

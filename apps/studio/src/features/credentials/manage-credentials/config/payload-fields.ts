@@ -50,6 +50,16 @@ export const PAYLOAD_FIELDS: Record<CredentialType, PayloadFieldConfig[]> = {
     { key: "username", label: "Username", kind: "text" },
     { key: "password", label: "Password", kind: "password" },
   ],
+  openai_compatible: [
+    {
+      key: "base_url",
+      label: "Base URL",
+      kind: "text",
+      placeholder: "http://localhost:11434/v1",
+      required: true,
+    },
+    { key: "api_key", label: "API key", kind: "password", placeholder: "Not needed for Ollama" },
+  ],
 };
 
 export function emptyPayloadDraft(type: CredentialType): Record<string, string> {

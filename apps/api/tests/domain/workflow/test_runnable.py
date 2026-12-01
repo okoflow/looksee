@@ -16,6 +16,7 @@ from api.domain.workflow.actions import (
     TelegramActionData,
     WebhookActionData,
 )
+from api.domain.workflow.checks import AiCheckData
 from api.domain.workflow.detect import DetectData
 from api.domain.workflow.filters import (
     ClassFilterData,
@@ -49,6 +50,7 @@ RUNNABLE_NODES = [
     DebounceFilterData(),
     TimeWindowFilterData(),
     SizeFilterData(),
+    AiCheckData(credential_id=CREDENTIAL_ID, model="llava", question="Is the door open?"),
     TelegramActionData(credential_id=CREDENTIAL_ID, chat_id="42"),
     WebhookActionData(url="https://hooks.example.com/x"),
     LogAlertActionData(),
@@ -74,6 +76,9 @@ NOT_RUNNABLE = [
     (ZoneFilterData(), "zone_filter.polygon"),
     (ZoneFilterData(polygon=TRIANGLE[:2]), "zone_filter.polygon"),
     (TimeWindowFilterData(weekdays=[]), "time_window_filter.weekdays"),
+    (AiCheckData(model="llava", question="Door open?"), "ai_check.credential_id"),
+    (AiCheckData(credential_id=CREDENTIAL_ID, question="Door open?"), "ai_check.model"),
+    (AiCheckData(credential_id=CREDENTIAL_ID, model="llava", question="   "), "ai_check.question"),
     (TelegramActionData(chat_id="42"), "telegram_action.credential_id"),
     (TelegramActionData(credential_id=CREDENTIAL_ID), "telegram_action.chat_id"),
     (WebhookActionData(), "webhook_action.url"),

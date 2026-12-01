@@ -11,6 +11,7 @@ from api.domain.workflow.actions import (
     TelegramActionData,
     WebhookActionData,
 )
+from api.domain.workflow.checks import AiCheckData
 from api.domain.workflow.detect import DetectData
 from api.domain.workflow.extensions import LICENSED_FEATURES_BY_KIND
 from api.domain.workflow.filters import ClassFilterData, FilterNodeData, IfElseFilterData
@@ -23,6 +24,7 @@ __all__ = [
     "LICENSED_FEATURES_BY_KIND",
     "ActionData",
     "ActionNodeData",
+    "AiCheckData",
     "CameraSourceData",
     "ClassFilterData",
     "DetectData",

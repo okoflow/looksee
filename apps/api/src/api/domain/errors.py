@@ -30,7 +30,9 @@ _MESSAGES: dict[GraphErrorCode, str] = {
     GraphErrorCode.DUPLICATE_NODE_IDS: "duplicate node ids: {names}",
     GraphErrorCode.DUPLICATE_EDGE_ID: "duplicate edge id: {edge_id}",
     GraphErrorCode.EDGE_NODE_MISSING: "edge '{edge_id}' references a missing node",
-    GraphErrorCode.BRANCH_ON_NON_FILTER: ("edge '{edge_id}' uses branch '{branch}' but its source is not a filter"),
+    GraphErrorCode.BRANCH_ON_NON_FILTER: (
+        "edge '{edge_id}' uses branch '{branch}' but its source is not a filter or AI check"
+    ),
     GraphErrorCode.NO_CAMERA_SOURCE: "workflow requires at least one camera source",
     GraphErrorCode.GRAPH_CYCLE: "workflow contains a cycle through node '{node_id}'",
     GraphErrorCode.NODE_NOT_RUNNABLE: "node '{node_id}' is not runnable: {reason}",

@@ -35,6 +35,15 @@ const filterPolicy: NodePolicy = {
   ],
 };
 
+// Same wiring as a filter: the model's yes takes the If edge, its no the Else edge.
+const aiCheckPolicy: NodePolicy = {
+  input: "many",
+  outputs: [
+    { id: "if", label: "Yes", maxConnections: "many", targets: FILTER_TARGET_ROLES },
+    { id: "else", label: "No", maxConnections: "many", targets: FILTER_TARGET_ROLES },
+  ],
+};
+
 const snapshotPolicy: NodePolicy = {
   input: "many",
   outputs: [{ id: "out", maxConnections: "many", targets: ["action"] }],
@@ -57,6 +66,7 @@ export const NODE_POLICIES = {
   dwell_filter: filterPolicy,
   count_threshold_filter: filterPolicy,
   size_filter: filterPolicy,
+  ai_check: aiCheckPolicy,
   telegram_action: sinkPolicy,
   webhook_action: sinkPolicy,
   log_alert_action: sinkPolicy,

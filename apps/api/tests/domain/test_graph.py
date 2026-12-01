@@ -6,7 +6,7 @@ import pytest
 
 from api.domain.errors import GraphErrorCode, WorkflowGraphError
 from api.domain.graph import SelectedDetect, WorkflowGraphIndex
-from api.domain.workflow import CameraSourceData, DetectData, WorkflowEdge, WorkflowGraph
+from api.domain.workflow import AiCheckData, CameraSourceData, DetectData, WorkflowEdge, WorkflowGraph
 from api.domain.workflow.actions import LogAlertActionData
 from api.domain.workflow.filters import ClassFilterData
 from api.domain.workflow.nodes import NodePosition, WorkflowNode
@@ -162,9 +162,10 @@ def test_branch_label_requires_a_filter_source(data):
     assert "'else'" in str(excinfo.value)
 
 
-def test_branch_labels_are_allowed_on_filter_sources():
+@pytest.mark.parametrize("data", [ClassFilterData(), AiCheckData()], ids=["filter", "ai_check"])
+def test_branch_labels_are_allowed_on_filter_and_ai_check_sources(data):
     nodes = [
-        node("filter", ClassFilterData()),
+        node("filter", data),
         node("a", LogAlertActionData()),
         node("b", LogAlertActionData()),
     ]

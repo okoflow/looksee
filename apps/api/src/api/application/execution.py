@@ -13,6 +13,7 @@ from pydantic.dataclasses import dataclass
 from api.application.errors import RetryableFrameError
 from api.domain.workflow import (
     ActionNodeData,
+    AiCheckData,
     CameraSourceData,
     DetectData,
     FilterNodeData,
@@ -25,6 +26,7 @@ if TYPE_CHECKING:
     from api.domain.events import DetectionEvent
     from api.domain.graph import WorkflowGraphIndex
     from api.domain.workflow import RuntimeState, WorkflowEdge
+    from api.domain.workflow.nodes import EdgeBranch
 
 logger = logging.getLogger(__name__)
 
@@ -42,6 +44,12 @@ type ActionRunner = Callable[
     Awaitable[None],
 ]
 
+# Hands an AI check to the model off the frame path; resume_event continues the walk once it answers.
+type AiCheckScheduler = Callable[
+    [WorkflowGraphIndex, ExecutionIdentity, DetectionEvent, AiCheckData, dict[str, Any]],
+    Awaitable[None],
+]
+
 
 class _EventExecutor:
     def __init__(
@@ -52,6 +60,8 @@ class _EventExecutor:
         event_timezone: ZoneInfo,
         runtime_state: RuntimeState,
         run_action: ActionRunner,
+        schedule_check: AiCheckScheduler,
+        context: dict[str, Any] | None = None,
     ) -> None:
         self._index = index
         self._identity = identity
@@ -59,12 +69,18 @@ class _EventExecutor:
         self._event_timezone = event_timezone
         self._runtime_state = runtime_state
         self._action_runner = run_action
+        self._schedule_check = schedule_check
         self._visited: set[str] = set()
-        self._context: dict[str, Any] = {}
+        self._context: dict[str, Any] = {} if context is None else context
 
     async def run(self, source_node_id: str) -> None:
         if source_node_id in self._index.nodes_by_id:
             await self._walk(source_node_id)
+
+    async def resume(self, node_id: str, branch: EdgeBranch) -> None:
+        self._visited.add(node_id)
+
+        await self._walk_branch(node_id, branch)
 
     async def _walk(self, node_id: str) -> None:
         if node_id in self._visited:
@@ -78,6 +94,17 @@ class _EventExecutor:
 
         if isinstance(data, FilterNodeData):
             await self._walk_filter(node_id, data)
+
+            return
+
+        if isinstance(data, AiCheckData):
+            await self._schedule_check(
+                self._index,
+                replace(self._identity, node_id=node_id),
+                self._event,
+                data,
+                dict(self._context),
+            )
 
             return
 
@@ -101,9 +128,10 @@ class _EventExecutor:
         )
         selected_branch = "if" if data.passes(self._event, runtime) else "else"
 
-        edges = (
-            edge for edge in self._index.outgoing_edges.get(node_id, ()) if edge.effective_branch == selected_branch
-        )
+        await self._walk_branch(node_id, selected_branch)
+
+    async def _walk_branch(self, node_id: str, branch: EdgeBranch) -> None:
+        edges = (edge for edge in self._index.outgoing_edges.get(node_id, ()) if edge.effective_branch == branch)
         await self._walk_edges(edges)
 
     async def _walk_edges(self, edges: Iterable[WorkflowEdge]) -> None:
@@ -136,6 +164,8 @@ async def execute_event(
     event_timezone: ZoneInfo,
     runtime_state: RuntimeState,
     run_action: ActionRunner,
+    *,
+    schedule_check: AiCheckScheduler,
 ) -> None:
     executor = _EventExecutor(
         index,
@@ -144,5 +174,32 @@ async def execute_event(
         event_timezone,
         runtime_state=runtime_state,
         run_action=run_action,
+        schedule_check=schedule_check,
     )
     await executor.run(source_node_id)
+
+
+async def resume_event(
+    index: WorkflowGraphIndex,
+    identity: ExecutionIdentity,
+    event: DetectionEvent,
+    branch: EdgeBranch,
+    context: dict[str, Any],
+    event_timezone: ZoneInfo,
+    runtime_state: RuntimeState,
+    run_action: ActionRunner,
+    *,
+    schedule_check: AiCheckScheduler,
+) -> None:
+    """Continue an event's walk from an answered AI check (`identity.node_id`) along one branch."""
+    executor = _EventExecutor(
+        index,
+        identity,
+        event,
+        event_timezone,
+        runtime_state=runtime_state,
+        run_action=run_action,
+        schedule_check=schedule_check,
+        context=context,
+    )
+    await executor.resume(identity.node_id, branch)

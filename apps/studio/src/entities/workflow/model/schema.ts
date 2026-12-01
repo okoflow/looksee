@@ -32,6 +32,8 @@ export const sourceTypeSchema = z.enum(["rtsp", "rtmp", "srt", "webrtc", "whep",
 
 export const cameraStatusSchema = z.enum(["pending", "active", "error", "disabled"]);
 
+const aiCheckOnErrorSchema = z.enum(["stop", "yes", "no"]);
+
 const numericConditionOperatorSchema = z.enum(["eq", "neq", "gt", "gte", "lt", "lte"]);
 const nodeIdSchema = z.string().min(1).max(128);
 const edgeIdSchema = z.string().min(1).max(256);
@@ -122,6 +124,13 @@ const nodeDataSchema = z.discriminatedUnion("kind", [
       message: "Maximum area must be greater than or equal to minimum area",
       path: ["max_area"],
     }),
+  z.object({
+    kind: z.literal("ai_check"),
+    credential_id: z.string().max(TEXT_LIMITS.credentialId),
+    model: z.string().max(TEXT_LIMITS.aiModel),
+    question: z.string().max(TEXT_LIMITS.aiQuestion),
+    on_error: aiCheckOnErrorSchema,
+  }),
   z.object({
     kind: z.literal("telegram_action"),
     credential_id: z.string().max(TEXT_LIMITS.credentialId),
@@ -230,6 +239,7 @@ export const workflowUpdateSchema = workflowCreateSchema.extend({ enabled: z.boo
 export type SourceType = z.infer<typeof sourceTypeSchema>;
 export type CameraStatus = z.infer<typeof cameraStatusSchema>;
 export type IfElseCondition = z.infer<typeof ifElseConditionSchema>;
+export type AiCheckOnError = z.infer<typeof aiCheckOnErrorSchema>;
 export type NodeData = z.infer<typeof nodeDataSchema>;
 export type NodeKind = NodeData["kind"];
 export type WorkflowNodeModel = z.infer<typeof workflowNodeSchema>;

@@ -42,6 +42,7 @@ export {
 } from "./model/node-policies";
 export { NODE_ROLES } from "./model/node-roles";
 export {
+  type AiCheckOnError,
   cameraStatusSchema,
   type IfElseCondition,
   type NodeData,
