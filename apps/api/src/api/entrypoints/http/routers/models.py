@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, status
 from api.domain.models import ModelDescriptor
 from api.entrypoints.http.dependencies import (
     CurrentUserDep,
+    EntitlementsDep,
     ModelCatalogDep,
     ModelLibraryDep,
     ModelUsageDep,
@@ -27,15 +28,17 @@ def list_models(catalog: ModelCatalogDep) -> list[ModelDescriptor]:
 
 
 @router.get("/library")
-def list_library(library: ModelLibraryDep) -> list[LibraryModelRead]:
+async def list_library(library: ModelLibraryDep, entitlements: EntitlementsDep) -> list[LibraryModelRead]:
     """Models Looksee can download, with install state and download progress."""
 
-    return [LibraryModelRead.from_listing(listing) for listing in library.list()]
+    return [LibraryModelRead.from_listing(listing) for listing in await library.list(entitlements)]
 
 
 @router.post("/library/{model_id}/install", status_code=status.HTTP_202_ACCEPTED)
-async def install_model(model_id: str, library: ModelLibraryDep, user: CurrentUserDep) -> LibraryModelRead:
-    return LibraryModelRead.from_listing(library.start_install(model_id, user))
+async def install_model(
+    model_id: str, library: ModelLibraryDep, user: CurrentUserDep, entitlements: EntitlementsDep
+) -> LibraryModelRead:
+    return LibraryModelRead.from_listing(await library.start_install(model_id, user, entitlements))
 
 
 @router.delete("/{model_id}", status_code=status.HTTP_204_NO_CONTENT)

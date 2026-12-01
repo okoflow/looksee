@@ -48,6 +48,8 @@ class Settings(BaseSettings):
     # models-init gives the models directory to this uid:gid so the API can install and remove.
     models_owner_uid: int | None = Field(default=None, ge=0)
     models_owner_gid: int | None = Field(default=None, ge=0)
+    # Looksee model service that serves licensed models; empty lists only the free ones.
+    model_hub_url: str = ""
     event_cooldown_seconds: float = Field(default=2.0, ge=0.0, allow_inf_nan=False)
     event_timezone: ZoneInfo = ZoneInfo("UTC")
 
