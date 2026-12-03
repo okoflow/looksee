@@ -27,6 +27,7 @@ BUILTIN_KINDS = {
     "debounce_filter",
     "time_window_filter",
     "size_filter",
+    "ai_check",
     "telegram_action",
     "webhook_action",
     "log_alert_action",

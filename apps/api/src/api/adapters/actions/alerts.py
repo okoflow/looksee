@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from api.adapters.actions.formatting import humanize_event_kind
+from api.adapters.actions.formatting import ai_check_fields, humanize_event_kind
 from api.adapters.persistence.db import session_factory
 from api.adapters.persistence.models import Alert
 from api.adapters.realtime.broadcaster import broadcaster
@@ -46,6 +46,8 @@ async def run_log_alert(
     if "snapshot_url" in context:
         payload["snapshot_url"] = context["snapshot_url"]
 
+    payload.update(ai_check_fields(context))
+
     async with session_factory() as session:
         alert = Alert(
             workflow_id=identity.workflow_id,
@@ -69,5 +71,6 @@ async def run_log_alert(
             "message": alert.message,
             "ts": alert.created_at.isoformat(),
             "snapshot_url": context.get("snapshot_url"),
+            **ai_check_fields(context),
         },
     )

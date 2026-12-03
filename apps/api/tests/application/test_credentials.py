@@ -27,6 +27,7 @@ CREDENTIAL_ID = "5f1c6d4a-2d7e-4c1a-9b1e-3c2f1a0b9d8e"
         ("discord_webhook", {"webhook_url": "https://discord.com/api/webhooks/1/x"}, "discord.com"),
         ("smtp", {"host": "smtp.example.com"}, "smtp.example.com:587"),
         ("mqtt", {"host": "broker.local", "port": 8883}, "broker.local:8883"),
+        ("openai_compatible", {"base_url": "http://ollama:11434/v1"}, "ollama:11434"),
     ],
 )
 async def test_create_stores_summary_and_encrypted_payload(fake_session, credential_type, payload, summary):
@@ -205,3 +206,16 @@ class TestValidateCredentialsAvailable:
         )
 
         await credentials.validate_credentials_available(fake_session, index)
+
+    async def test_ai_check_needs_an_openai_compatible_connection(self, fake_session, build_graph, basic_nodes):
+        credential = Credential(name="bot", type="telegram_bot", summary="s", encrypted_payload="x")
+        fake_session.seed(credential)
+        basic_nodes["ask"] = {"kind": "ai_check", "credential_id": str(credential.id), "model": "m", "question": "q"}
+        index = WorkflowGraphIndex.build(build_graph(basic_nodes, [("cam", "det"), ("det", "ask")]))
+
+        with pytest.raises(WorkflowGraphError) as excinfo:
+            await credentials.validate_credentials_available(fake_session, index)
+
+        assert excinfo.value.code is GraphErrorCode.CREDENTIAL_TYPE_MISMATCH
+        assert excinfo.value.node_id == "ask"
+        assert "'openai_compatible'" in str(excinfo.value)

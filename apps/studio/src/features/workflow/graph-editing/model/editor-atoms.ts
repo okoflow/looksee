@@ -281,8 +281,16 @@ export const connectEdgeAtom = atom(null, (get, set, connection: Connection) => 
   pushHistory(get, set, snapshotOf(get));
 
   const branch = resolveWorkflowEdgeBranch(connection.sourceHandle, false);
+  const sourceNode = get(flowNodesAtom)
+    .filter(isGraphFlowNode)
+    .find((node) => {
+      return node.id === connection.source;
+    });
 
-  set(flowEdgesAtom, addEdge({ ...connection, ...branchPresentation(branch) }, get(flowEdgesAtom)));
+  set(
+    flowEdgesAtom,
+    addEdge({ ...connection, ...branchPresentation(branch, sourceNode?.data.config.kind) }, get(flowEdgesAtom))
+  );
 
   set(isDirtyAtom, true);
 });

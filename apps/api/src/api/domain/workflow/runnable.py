@@ -22,6 +22,7 @@ from api.domain.workflow.actions import (
     RunnableWebhookAction,
     SnapshotActionData,
 )
+from api.domain.workflow.checks import RunnableAiCheck
 from api.domain.workflow.detect import RunnableDetectData
 from api.domain.workflow.extensions import NODE_EXTENSIONS
 from api.domain.workflow.filters import (
@@ -52,6 +53,7 @@ else:
         | DebounceFilterData
         | RunnableTimeWindowFilter
         | SizeFilterData
+        | RunnableAiCheck
         | RunnableTelegramAction
         | RunnableWebhookAction
         | LogAlertActionData

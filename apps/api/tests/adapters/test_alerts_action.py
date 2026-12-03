@@ -70,3 +70,14 @@ async def test_zero_cooldown_records_every_event(effects, fake_session, identity
     await run_log_alert(identity, event, config, {})
 
     assert len(fake_session.rows[Alert]) == 2
+
+
+async def test_alert_keeps_the_ai_check_answer_and_description(effects, fake_session, identity, make_event):
+    context = {"ai_answer": "no", "ai_description": "A man without a hard hat"}
+
+    await run_log_alert(replace(identity, node_id="alert"), make_event(), LogAlertActionData(), context)
+
+    alert = fake_session.rows[Alert][0]
+    assert alert.payload["ai_answer"] == "no"
+    assert alert.payload["ai_description"] == "A man without a hard hat"
+    assert effects.realtime[0][1]["ai_description"] == "A man without a hard hat"

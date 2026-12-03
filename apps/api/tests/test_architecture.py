@@ -12,6 +12,7 @@ from api.main import app
 ROOT = Path(__file__).resolve().parents[3]
 API = ROOT / "apps/api/src/api"
 CORE_MODULES = (
+    "ai_checks",
     "auth",
     "camera_policy",
     "deliveries",

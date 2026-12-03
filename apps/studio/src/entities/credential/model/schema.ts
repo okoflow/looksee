@@ -1,7 +1,14 @@
 import { z } from "zod";
 import { isoTimestampSchema, uuidSchema } from "@/shared/api";
 
-export const credentialTypeSchema = z.enum(["telegram_bot", "slack_webhook", "discord_webhook", "smtp", "mqtt"]);
+export const credentialTypeSchema = z.enum([
+  "telegram_bot",
+  "slack_webhook",
+  "discord_webhook",
+  "smtp",
+  "mqtt",
+  "openai_compatible",
+]);
 
 export const CREDENTIAL_TYPE_LABELS: Record<CredentialType, string> = {
   telegram_bot: "Telegram bot",
@@ -9,6 +16,7 @@ export const CREDENTIAL_TYPE_LABELS: Record<CredentialType, string> = {
   discord_webhook: "Discord webhook",
   smtp: "SMTP",
   mqtt: "MQTT",
+  openai_compatible: "OpenAI-compatible model",
 };
 
 export const credentialSchema = z.object({

@@ -12,6 +12,7 @@ import {
   ScalingIcon,
   ScanSearchIcon,
   SendIcon,
+  SparklesIcon,
   SplitIcon,
   TagsIcon,
   TimerIcon,
@@ -38,6 +39,8 @@ export interface NodeDefinition {
   kind: NodeKind;
   label: string;
   paletteCategory: PaletteCategory;
+  // The canvas card is wider and wraps its summary over two lines.
+  showsLongSummary?: boolean;
 }
 
 const NODE_DEFINITIONS_BY_KIND = {
@@ -167,6 +170,23 @@ const NODE_DEFINITIONS_BY_KIND = {
     icon: ScalingIcon,
     iconClassName: "bg-teal-500/15 text-teal-600",
     defaults: { kind: "size_filter", min_area: 0, max_area: 1 },
+  },
+  ai_check: {
+    kind: "ai_check",
+    paletteCategory: "logic",
+    label: "AI check",
+    description:
+      "Asks a vision model a yes/no question about the event frame and routes the event by its answer. Each event is one model call, so put a Debounce before it.",
+    icon: SparklesIcon,
+    iconClassName: "bg-fuchsia-500/15 text-fuchsia-600",
+    showsLongSummary: true,
+    defaults: {
+      kind: "ai_check",
+      credential_id: "",
+      model: "",
+      question: "",
+      on_error: "stop",
+    },
   },
   telegram_action: {
     kind: "telegram_action",

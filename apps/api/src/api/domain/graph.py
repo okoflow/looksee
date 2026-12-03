@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 from api.domain.errors import GraphErrorCode, WorkflowGraphError
 from api.domain.workflow import (
+    AiCheckData,
     CameraSourceData,
     DetectData,
     FilterNodeData,
@@ -60,7 +61,7 @@ class WorkflowGraphIndex:
             if edge.source not in nodes_by_id or edge.target not in nodes_by_id:
                 raise WorkflowGraphError(GraphErrorCode.EDGE_NODE_MISSING, edge_id=edge.id)
 
-            if edge.branch is not None and not isinstance(nodes_by_id[edge.source], FilterNodeData):
+            if edge.branch is not None and not isinstance(nodes_by_id[edge.source], FilterNodeData | AiCheckData):
                 raise WorkflowGraphError(
                     GraphErrorCode.BRANCH_ON_NON_FILTER,
                     edge_id=edge.id,

@@ -40,6 +40,7 @@ export function FlowNode({ data, selected }: NodeProps<FlowGraphNode>) {
     <div
       className={cn("bg-card text-card-foreground relative min-w-44 rounded-lg border shadow-xs transition", {
         "border-ring ring-ring/40 ring-3": selected,
+        "w-64": definition.showsLongSummary,
       })}
     >
       {shouldShowTarget ? (
@@ -52,14 +53,21 @@ export function FlowNode({ data, selected }: NodeProps<FlowGraphNode>) {
       ) : null}
 
       <div className={cn("flex items-center gap-2 p-2.5", { "pr-14": shouldShowPortLabels })}>
-        <div className={cn("flex size-7 items-center justify-center rounded-md", definition.iconClassName)}>
+        <div className={cn("flex size-7 shrink-0 items-center justify-center rounded-md", definition.iconClassName)}>
           <Icon className="size-4" />
         </div>
 
         <div className="flex min-w-0 flex-col">
           <span className="truncate text-sm font-medium">{definition.label}</span>
 
-          <span className="text-muted-foreground truncate text-xs">{summarizeNodeData(config)}</span>
+          <span
+            className={cn("text-muted-foreground text-xs", {
+              truncate: !definition.showsLongSummary,
+              "line-clamp-2 leading-snug": definition.showsLongSummary,
+            })}
+          >
+            {summarizeNodeData(config)}
+          </span>
         </div>
       </div>
 

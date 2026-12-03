@@ -1,6 +1,6 @@
 import type { Connection, Edge, Node } from "@xyflow/react";
 import type { ConnectionVerdict, NodeData, WorkflowEdgeBranch, WorkflowGraph } from "@/entities/workflow";
-import { effectiveOutputPortId, NODE_ROLES, validateConnection } from "@/entities/workflow";
+import { effectiveOutputPortId, NODE_POLICIES, NODE_ROLES, validateConnection } from "@/entities/workflow";
 
 export const NODE_TYPE_KEY = "looksee";
 export const COMMENT_TYPE_KEY = "comment";
@@ -69,13 +69,29 @@ export function resolveWorkflowEdgeBranch(
   }
 }
 
-export function branchPresentation(branch: WorkflowEdgeBranch | undefined): Partial<Edge> {
+// An AI check names its branches Yes and No; its output ports carry those labels.
+function branchLabel(branch: WorkflowEdgeBranch, sourceKind: NodeData["kind"] | undefined): string {
+  if (sourceKind === undefined) {
+    return BRANCH_LABELS[branch];
+  }
+
+  const port = NODE_POLICIES[sourceKind].outputs.find((output) => {
+    return output.id === branch;
+  });
+
+  return port?.label ?? BRANCH_LABELS[branch];
+}
+
+export function branchPresentation(
+  branch: WorkflowEdgeBranch | undefined,
+  sourceKind: NodeData["kind"] | undefined
+): Partial<Edge> {
   if (!branch) {
     return {};
   }
 
   return {
-    label: BRANCH_LABELS[branch],
+    label: branchLabel(branch, sourceKind),
     labelBgBorderRadius: 4,
     labelBgPadding: [4, 2],
     labelBgStyle: { fill: "var(--card)", fillOpacity: 0.95 },
@@ -97,9 +113,13 @@ function filterNodeIds(nodes: readonly KindedNode[]): Set<string> {
 }
 
 export function toReactFlowEdges(graph: WorkflowGraph): Edge[] {
-  const filters = filterNodeIds(
-    graph.nodes.map((node) => {
-      return { id: node.id, kind: node.data.kind };
+  const kindedNodes = graph.nodes.map((node) => {
+    return { id: node.id, kind: node.data.kind };
+  });
+  const filters = filterNodeIds(kindedNodes);
+  const kindsById = new Map(
+    kindedNodes.map((node) => {
+      return [node.id, node.kind] as const;
     })
   );
 
@@ -111,7 +131,7 @@ export function toReactFlowEdges(graph: WorkflowGraph): Edge[] {
       source: edge.source,
       target: edge.target,
       sourceHandle: branch,
-      ...branchPresentation(branch),
+      ...branchPresentation(branch, kindsById.get(edge.source)),
     };
   });
 }

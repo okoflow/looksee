@@ -8,6 +8,7 @@ from pydantic import Field
 
 from api.domain.workflow.actions import ActionData, ActionNodeData
 from api.domain.workflow.base import WorkflowModel
+from api.domain.workflow.checks import AiCheckData
 from api.domain.workflow.detect import DetectData
 from api.domain.workflow.extensions import NODE_EXTENSIONS
 from api.domain.workflow.filters import FilterData, FilterNodeData
@@ -16,12 +17,12 @@ from api.domain.workflow.sources import CameraSourceData
 if TYPE_CHECKING:
     # Commercial drafts join the union at import time, so the checker sees the
     # bases every extension subclasses instead of the concrete members.
-    NodeDataUnion = CameraSourceData | DetectData | FilterNodeData | ActionNodeData
+    NodeDataUnion = CameraSourceData | DetectData | FilterNodeData | AiCheckData | ActionNodeData
 else:
     NodeDataUnion = reduce(
         or_,
         (extension.draft for extension in NODE_EXTENSIONS),
-        CameraSourceData | DetectData | FilterData | ActionData,
+        CameraSourceData | DetectData | FilterData | AiCheckData | ActionData,
     )
 NodeData = Annotated[NodeDataUnion, Field(discriminator="kind")]
 
@@ -54,7 +55,7 @@ class WorkflowEdge(WorkflowModel):
 
     @property
     def effective_branch(self) -> EdgeBranch:
-        """An unlabeled edge out of a filter follows the positive branch."""
+        """An unlabeled edge out of a filter or AI check follows the positive branch."""
         if self.branch is None:
             return "if"
 

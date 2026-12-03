@@ -23,7 +23,6 @@ from api.domain.credentials import (
     summarize_payload,
 )
 from api.domain.errors import GraphErrorCode, WorkflowGraphError
-from api.domain.workflow import ActionNodeData
 
 if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncSession
@@ -118,21 +117,22 @@ async def delete_credential(session: AsyncSession, credential_id: UUID) -> None:
 
 
 async def validate_credentials_available(session: AsyncSession, index: WorkflowGraphIndex) -> None:
-    """Every action that references a credential must resolve to one of its type."""
+    """Every node that references a credential (actions, AI checks) must resolve to one of its type."""
     for node_id in sorted(index.nodes_by_id):
         data = index.nodes_by_id[node_id]
-        if not isinstance(data, ActionNodeData) or data.credential_type is None:
+        expected_type: CredentialType | None = getattr(data, "credential_type", None)
+        if expected_type is None:
             continue
 
         credential = await _find_credential(session, getattr(data, "credential_id", ""))
         if credential is None:
             raise WorkflowGraphError(GraphErrorCode.CREDENTIAL_UNAVAILABLE, node_id=node_id)
 
-        if credential.type != data.credential_type:
+        if credential.type != expected_type:
             raise WorkflowGraphError(
                 GraphErrorCode.CREDENTIAL_TYPE_MISMATCH,
                 node_id=node_id,
-                expected=data.credential_type,
+                expected=expected_type,
                 actual=credential.type,
             )
 

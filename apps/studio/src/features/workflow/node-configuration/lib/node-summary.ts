@@ -31,6 +31,8 @@ export function summarizeNodeData(config: NodeData): string {
       )}`;
     case "size_filter":
       return `${Math.round(config.min_area * 100)}–${Math.round(config.max_area * 100)}% area`;
+    case "ai_check":
+      return textOrPlaceholder(config.question.trim(), "no question");
     case "webhook_action":
       return textOrPlaceholder(config.url, "no url");
     case "log_alert_action":

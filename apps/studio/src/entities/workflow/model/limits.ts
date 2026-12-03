@@ -13,6 +13,8 @@ export const AREA_FRACTION_LIMITS: NumericLimits = { min: 0, max: 1 };
 export const WEEKDAY_LIMITS: NumericLimits = { min: 0, max: 6 };
 
 export const TEXT_LIMITS = {
+  aiModel: 128,
+  aiQuestion: 500,
   cameraName: 128,
   classLabel: 128,
   commentText: 2000,
