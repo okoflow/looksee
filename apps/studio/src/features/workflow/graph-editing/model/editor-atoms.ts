@@ -1,5 +1,5 @@
-import type { Connection, Edge, EdgeChange, NodeChange, XYPosition } from "@xyflow/react";
-import { addEdge, applyEdgeChanges, applyNodeChanges } from "@xyflow/react";
+import type { Connection, Edge, EdgeChangeset, NodeChangeset, XYPosition } from "@xyflow/react";
+import { addEdge } from "@xyflow/react";
 import type { Getter, Setter } from "jotai";
 import { atom, createStore } from "jotai";
 import { selectAtom } from "jotai/utils";
@@ -219,24 +219,20 @@ export const loadGraphAtom = atom(null, (get, set, graph: WorkflowGraph) => {
   set(dragStartSnapshotAtom, null);
 });
 
-function isDragStartChange(change: NodeChange<EditorFlowNode>): boolean {
-  return change.type === "position" && change.dragging === true;
+function hasDragStart(changes: NodeChangeset<EditorFlowNode>): boolean {
+  return changes.getByType("position").some((change) => change.dragging === true);
 }
 
-function isDragEndChange(change: NodeChange<EditorFlowNode>): boolean {
-  return change.type === "position" && change.dragging === false;
+function hasDragEnd(changes: NodeChangeset<EditorFlowNode>): boolean {
+  return changes.getByType("position").some((change) => change.dragging === false);
 }
 
-function isRemoveChange(change: NodeChange<EditorFlowNode> | EdgeChange): boolean {
-  return change.type === "remove";
-}
-
-export const applyNodeChangesAtom = atom(null, (get, set, changes: NodeChange<EditorFlowNode>[]) => {
-  if (changes.some(isDragStartChange) && get(dragStartSnapshotAtom) === null) {
+export const applyNodeChangesAtom = atom(null, (get, set, changes: NodeChangeset<EditorFlowNode>) => {
+  if (hasDragStart(changes) && get(dragStartSnapshotAtom) === null) {
     set(dragStartSnapshotAtom, snapshotOf(get));
   }
 
-  const removed = changes.some(isRemoveChange);
+  const removed = changes.getByType("remove").length > 0;
 
   if (removed) {
     pushRemovalHistory(get, set);
@@ -244,9 +240,9 @@ export const applyNodeChangesAtom = atom(null, (get, set, changes: NodeChange<Ed
 
   const beforeChanges = snapshotOf(get);
 
-  set(flowNodesAtom, applyNodeChanges(changes, get(flowNodesAtom)));
+  set(flowNodesAtom, changes.applyTo(get(flowNodesAtom)));
 
-  const dragEnded = changes.some(isDragEndChange);
+  const dragEnded = hasDragEnd(changes);
 
   if (dragEnded) {
     pushHistory(get, set, get(dragStartSnapshotAtom) ?? beforeChanges);
@@ -259,14 +255,14 @@ export const applyNodeChangesAtom = atom(null, (get, set, changes: NodeChange<Ed
   }
 });
 
-export const applyEdgeChangesAtom = atom(null, (get, set, changes: EdgeChange[]) => {
-  const removed = changes.some(isRemoveChange);
+export const applyEdgeChangesAtom = atom(null, (get, set, changes: EdgeChangeset<Edge>) => {
+  const removed = changes.getByType("remove").length > 0;
 
   if (removed) {
     pushRemovalHistory(get, set);
   }
 
-  set(flowEdgesAtom, applyEdgeChanges(changes, get(flowEdgesAtom)));
+  set(flowEdgesAtom, changes.applyTo(get(flowEdgesAtom)));
 
   if (removed) {
     set(isDirtyAtom, true);

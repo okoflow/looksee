@@ -47,7 +47,9 @@ function CanvasInner() {
         connectionLineType={ConnectionLineType.Bezier}
         edges={flowEdges}
         elementsSelectable={activeTool !== "pan"}
+        elevateEdgesOnSelect={false}
         fitView
+        forceColorMode="light"
         isValidConnection={isValidConnection}
         nodes={flowNodes}
         nodesDraggable={activeTool !== "pan"}
