@@ -39,6 +39,8 @@ export const libraryModelSchema = z.object({
   class_count: z.number().int().nonnegative(),
   size_bytes: z.number().int().nonnegative(),
   license: z.string(),
+  requires_license: z.boolean(),
+  locked: z.boolean(),
   state: libraryModelStateSchema,
   downloaded_bytes: z.number().int().nonnegative(),
   error: z.string().nullable(),

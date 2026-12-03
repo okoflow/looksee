@@ -2,6 +2,7 @@
 
 import { Trash2Icon } from "lucide-react";
 import { useState } from "react";
+import { cn } from "@/shared/lib/cn";
 import { formatBytes } from "@/shared/lib/format-bytes";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
@@ -49,6 +50,10 @@ function ModelStatus({ installed, library }: { installed: boolean; library: Libr
     return <Badge variant="secondary">Installed</Badge>;
   }
 
+  if (library?.locked) {
+    return <span className="text-muted-foreground text-xs">Requires Enterprise</span>;
+  }
+
   if (library?.state === "failed") {
     return <span className="text-destructive text-xs">{library.error ?? "Download failed"}</span>;
   }
@@ -67,10 +72,11 @@ export function ModelRow({ canManage, row }: ModelRowProps) {
   const { library } = row;
 
   const isInstalled = library === null || library.state === "installed";
-  const canInstall = canManage && !isInstalled && library.state !== "downloading";
+  const isLocked = !isInstalled && library.locked;
+  const canInstall = canManage && !(isInstalled || isLocked) && library.state !== "downloading";
 
   return (
-    <TableRow>
+    <TableRow className={cn({ "text-muted-foreground": isLocked })}>
       <TableCell className="whitespace-normal">
         <div className="font-medium">{row.name}</div>
 
