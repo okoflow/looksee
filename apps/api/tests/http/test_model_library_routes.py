@@ -1,7 +1,8 @@
 import pytest
 
+from api.application.entitlements import Entitlements
 from api.application.model_library import AvailableModel, ModelLibrary
-from api.entrypoints.http.dependencies import get_model_library, get_model_usage
+from api.entrypoints.http.dependencies import get_entitlements, get_model_library, get_model_usage
 from api.main import app
 
 MODEL = AvailableModel(
@@ -14,6 +15,26 @@ MODEL = AvailableModel(
     sha256="0" * 64,
     license="Apache-2.0",
 )
+
+LICENSED_MODEL = AvailableModel(
+    id="objects365",
+    name="Objects365",
+    description="365 classes",
+    class_count=365,
+    size_bytes=200,
+    url="",
+    sha256="1" * 64,
+    license="Apache-2.0",
+    feature="model_catalog",
+)
+
+
+class FakeHub:
+    async def catalog(self):
+        return [LICENSED_MODEL]
+
+    async def download_url(self, model_id):
+        return f"https://signed.example.test/{model_id}.tar.gz"
 
 
 class FakeInstaller:
@@ -74,6 +95,8 @@ def test_library_lists_models_without_download_details(client, owner, library):
             "class_count": 80,
             "size_bytes": 100,
             "license": "Apache-2.0",
+            "requires_license": False,
+            "locked": False,
             "state": "available",
             "downloaded_bytes": 0,
             "error": None,
@@ -109,3 +132,38 @@ def test_unused_model_is_removed(client, owner, library, installer):
 
     assert client.delete("/models/coco").status_code == 204
     assert not installer.is_installed("coco")
+
+
+@pytest.fixture
+def hub_library(client, installer, usage):
+    model_library = ModelLibrary([MODEL], installer, lambda _model_id: None, hub=FakeHub())
+    app.dependency_overrides[get_model_library] = lambda: model_library
+    app.dependency_overrides[get_model_usage] = lambda: usage
+
+    return model_library
+
+
+def test_licensed_model_is_listed_as_locked_without_a_license(client, owner, hub_library):
+    licensed = client.get("/models/library").json()[1]
+
+    assert licensed["id"] == "objects365"
+    assert licensed["requires_license"] is True
+    assert licensed["locked"] is True
+
+
+def test_locked_model_install_is_forbidden(client, owner, hub_library, installer):
+    response = client.post("/models/library/objects365/install")
+
+    assert response.status_code == 403
+    assert not installer.is_installed("objects365")
+
+
+def test_licensed_deployment_installs_a_licensed_model(client, owner, hub_library, installer):
+    app.dependency_overrides[get_entitlements] = lambda: Entitlements(
+        edition="enterprise", features=frozenset({"model_catalog"})
+    )
+
+    response = client.post("/models/library/objects365/install")
+
+    assert response.status_code == 202
+    assert client.get("/models/library").json()[1]["state"] == "installed"

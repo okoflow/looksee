@@ -12,6 +12,8 @@ class LibraryModelRead(BaseModel):
     class_count: int
     size_bytes: int
     license: str
+    requires_license: bool
+    locked: bool
     state: InstallState
     downloaded_bytes: int
     error: str | None
@@ -27,6 +29,8 @@ class LibraryModelRead(BaseModel):
             class_count=model.class_count,
             size_bytes=model.size_bytes,
             license=model.license,
+            requires_license=model.feature is not None,
+            locked=listing.locked,
             state=listing.state,
             downloaded_bytes=listing.downloaded_bytes,
             error=listing.error,
