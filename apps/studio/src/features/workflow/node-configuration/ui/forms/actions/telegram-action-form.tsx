@@ -6,6 +6,7 @@ import { HintedFieldLabel } from "@/shared/ui/hint";
 import { Input } from "@/shared/ui/input";
 import { Textarea } from "@/shared/ui/textarea";
 import { TEXT_LIMITS } from "@/entities/workflow";
+import { TEMPLATE_PLACEHOLDERS_HINT } from "../../../config/template-placeholders";
 import { CredentialSelectField } from "../../fields/credential-select-field";
 import type { NodeFormProps } from "../../form-props";
 
@@ -42,7 +43,7 @@ export function TelegramActionForm({ data, onChange }: NodeFormProps<"telegram_a
       </Field>
 
       <Field>
-        <HintedFieldLabel hint={"Placeholders: {kind}, {camera_id}, {ts}."} htmlFor="telegram-message">
+        <HintedFieldLabel hint={TEMPLATE_PLACEHOLDERS_HINT} htmlFor="telegram-message">
           Message template
         </HintedFieldLabel>
 

@@ -5,6 +5,7 @@ import { Field } from "@/shared/ui/field";
 import { HintedFieldLabel } from "@/shared/ui/hint";
 import { Textarea } from "@/shared/ui/textarea";
 import { TEXT_LIMITS } from "@/entities/workflow";
+import { TEMPLATE_PLACEHOLDERS_HINT } from "../../../config/template-placeholders";
 import { CredentialSelectField } from "../../fields/credential-select-field";
 import type { NodeFormProps } from "../../form-props";
 
@@ -25,7 +26,7 @@ export function SlackActionForm({ data, onChange }: NodeFormProps<"slack_action"
       />
 
       <Field>
-        <HintedFieldLabel hint={"Placeholders: {kind}, {camera_id}, {ts}."} htmlFor="slack-message">
+        <HintedFieldLabel hint={TEMPLATE_PLACEHOLDERS_HINT} htmlFor="slack-message">
           Message template
         </HintedFieldLabel>
 

@@ -6,6 +6,7 @@ import { HintedFieldLabel } from "@/shared/ui/hint";
 import { Input } from "@/shared/ui/input";
 import { Textarea } from "@/shared/ui/textarea";
 import { TEXT_LIMITS } from "@/entities/workflow";
+import { TEMPLATE_PLACEHOLDERS_HINT } from "../../../config/template-placeholders";
 import { CredentialSelectField } from "../../fields/credential-select-field";
 import type { NodeFormProps } from "../../form-props";
 
@@ -58,10 +59,7 @@ export function EmailActionForm({ data, onChange }: NodeFormProps<"email_action"
       </Field>
 
       <Field>
-        <HintedFieldLabel
-          hint={"Placeholders: {kind}, {camera_id}, {ts}, {count}, {snapshot_url}."}
-          htmlFor="email-body"
-        >
+        <HintedFieldLabel hint={TEMPLATE_PLACEHOLDERS_HINT} htmlFor="email-body">
           Body
         </HintedFieldLabel>
 
