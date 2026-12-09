@@ -1,11 +1,11 @@
 # Dependencies
 
-.venv/
-venv/
-ENV/
 __pypackages__/
+ENV/
 node_modules/
 .npm/
+.venv/
+venv/
 .yarn/cache/
 .yarn/unplugged/
 
@@ -13,124 +13,127 @@ node_modules/
 
 build/
 dist/
-out/
-.next/
-.eggs/
 *.egg-info/
+.eggs/
+.next/
+out/
 *.so
 
 # Generated
 
-*.tsbuildinfo
 next-env.d.ts
+*.tsbuildinfo
 
 # Runtime
 
 /logs/
 *.log
 npm-debug.log*
+*.pid.lock
+*.pid
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 yarn-debug.log*
 yarn-error.log*
-*.pid
-*.pid.lock
-report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 
 # Cache
 
-__pycache__/
-*.py[codz]
 *$py.class
+__pycache__/
+/.cache/
+.eslintcache
+.hypothesis/
+.ipynb_checkpoints/
+.mypy_cache/
+.nox/
+*.py[codz]
+.pyright/
 .pytest_cache/
 .ruff_cache/
-.mypy_cache/
-.pyright/
-.hypothesis/
+.stylelintcache
+.swc/
 .tox/
-.nox/
-.ipynb_checkpoints/
-/.cache/
 .turbo/
 .vercel/
-.swc/
-.eslintcache
-.stylelintcache
 
 # Tests
 
-.coverage
 .coverage.*
 coverage.xml
 coverage/
+.coverage
 htmlcov/
 .nyc_output/
 
 # Data
 
 /data/
-*.sqlite
-*.sqlite3
 *.sqlite-journal
 *.sqlite3-journal
+*.sqlite3
+*.sqlite
 
 # Models
 
-*.onnx
-*.ort
-*.engine
-*.plan
-*.pt
-*.pth
+/artifacts/
+/checkpoints/
 *.ckpt
-*.safetensors
-*.torchscript
-*.tflite
-*.pb
+/datasets/
+.dvc/cache/
+.dvc/tmp/
+*.engine
+events.out.tfevents.*
 *.h5
 *.hdf5
 *.joblib
-*.pkl
-*.pickle
 *.labels.json
-/artifacts/
-/checkpoints/
-/datasets/
 /lightning_logs/
 /mlruns/
+*.onnx
+*.ort
 /outputs/
+*.pb
+*.pickle
+*.pkl
+*.plan
+*.pth
+*.pt
 /runs/
+*.safetensors
 /tensorboard/
+*.tflite
+*.torchscript
 /wandb/
 *.wandb
-events.out.tfevents.*
-.dvc/cache/
-.dvc/tmp/
 
 # Secrets
 
-.env
+.direnv/
 .env.*
 !.env.example
 .envrc
-.direnv/
-*.pem
+.env
 *.key
 *.p12
+*.pem
 *.pfx
 
 # Local
 
 .python-version.local
+
+# Agents
+
 .claude/settings.local.json
 .claude/worktrees/
 
 # Editors
 
-.idea/
-.vscode/
 .fleet/
+.idea/
 *.iml
-*.swp
 *.swo
+*.swp
+.vscode/
 *~
 
 # System

@@ -1,74 +1,70 @@
-# Version control
-
-.git
-.gitignore
-.gitattributes
-
 # Dependencies
 
+**/node_modules
 **/.venv
 
-# Build output
+# Build
 
 **/dist
+**/.next
 
-# Tool caches
+# Generated
+
+**/*.tsbuildinfo
+
+# Runtime
+
+**/*.log
+
+# Cache
 
 **/__pycache__
 **/.pytest_cache
 **/.ruff_cache
-**/*.tsbuildinfo
 
-# Test coverage
+# Tests
 
 **/.coverage
 **/.coverage.*
 **/coverage.xml
 **/htmlcov
-
-# Tests
-
 **/tests
 
-# Environment
+# Data
+
+/data/
+
+# Models
+
+models/*
+
+# Secrets
 
 **/.env
 **/.env.*
 !**/.env.example
-
-# Secrets
-
 **/*.pem
-
-# Logs
-
-**/*.log
-
-# Editors
-
-**/.idea
-**/.vscode
-
-# Operating system
-
-**/.DS_Store
 
 # Documentation
 
 **/*.md
-
-# Node apps
-
-**/node_modules
-**/.next
-
-# Runtime data is mounted separately
-
-/data/
-models/*
 
 # Infrastructure
 
 compose.yaml
 docker
 
+# Version Control
+
+.git
+.gitattributes
+.gitignore
+
+# Editors
+
+**/.idea
+**/.vscode
+
+# System
+
+**/.DS_Store
