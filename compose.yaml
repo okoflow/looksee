@@ -36,7 +36,7 @@ services:
       RUSTFS_ACCESS_KEY: looksee
       RUSTFS_SECRET_KEY: ${STORAGE_PASSWORD:?set STORAGE_PASSWORD in .env}
       RUSTFS_CONSOLE_ENABLE: "false"
-    image: rustfs/rustfs:1.0.6
+    image: rustfs/rustfs:1.0.7
     volumes:
       - storage_data:/data
     healthcheck:
@@ -115,7 +115,7 @@ services:
       MTX_WEBRTCLOCALUDPADDRESS: ":${MTX_WEBRTC_ICE_PORT:-8189}"
       MTX_WEBRTCADDITIONALHOSTS: ${WEBRTC_HOST_IP:?set WEBRTC_HOST_IP in .env (127.0.0.1 locally, the box LAN IP on-prem)}
     # The -ffmpeg variant ships ffmpeg for looping file sources via runOnDemand.
-    image: bluenviron/mediamtx:1.21.4-ffmpeg
+    image: bluenviron/mediamtx:1.22.0-ffmpeg
     volumes:
       - ./docker/mediamtx/mediamtx.yml:/mediamtx.yml:ro
       - media-cache:/media:ro
