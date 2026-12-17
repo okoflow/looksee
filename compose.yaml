@@ -115,7 +115,7 @@ services:
       MTX_WEBRTCLOCALUDPADDRESS: ":${MTX_WEBRTC_ICE_PORT:-8189}"
       MTX_WEBRTCADDITIONALHOSTS: ${WEBRTC_HOST_IP:?set WEBRTC_HOST_IP in .env (127.0.0.1 locally, the box LAN IP on-prem)}
     # The -ffmpeg variant ships ffmpeg for looping file sources via runOnDemand.
-    image: bluenviron/mediamtx:1.22.0-ffmpeg
+    image: bluenviron/mediamtx:1.22.1-ffmpeg
     volumes:
       - ./docker/mediamtx/mediamtx.yml:/mediamtx.yml:ro
       - media-cache:/media:ro
